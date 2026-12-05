@@ -493,6 +493,7 @@ local cfg = {
 		bqdel2 = false,
 		bqdelconf = false,
 		realpot = false,
+		vietnamese = false,
 	},
 	planters = {
 		enabled = false,
@@ -852,6 +853,7 @@ local state = {
 	honeyatstart = localPlayer.CoreStats.Honey.Value,
 	beesmas = workspace.Toys:FindFirstChild("Beesmas Tree") ~= nil,
 	start = os.clock(),
+	language = "en",
 }
 
 local function getRootPart()
@@ -1695,6 +1697,1265 @@ connections.CancelAll = function(manager)
 	end
 end
 
+local i18n
+do
+	local viDict = {
+		[" Mod(s)"] = " Chỉ số",
+		[" after pollen"] = " sau khi lấy phấn",
+		[" already exists"] = " đã tồn tại",
+		[" drives fed to Digital / hour: "] = " Drive đã cho Digital / giờ: ",
+		[" left"] = " còn lại",
+		[" | Jelly spent: "] = " | Jelly đã dùng: ",
+		[" | link threshold: "] = " | ngưỡng liên kết: ",
+		[" | velocity: "] = " | vận tốc: ",
+		["+ Attack"] = "+ Sát thương (Attack)",
+		["+ Bee step"] = "+ Thêm bước ong",
+		["+ Convert Amount"] = "+ Lượng Convert",
+		["+ Gather Amount"] = "+ Lượng thu hoạch",
+		["+ Movespeed"] = "+ Tốc độ di chuyển",
+		["+% Attack"] = "+% Sát thương (Attack)",
+		["+% Bee Ability Rate"] = "+% Tỉ lệ kỹ năng ong",
+		["+% Convert Amount"] = "+% Lượng Convert",
+		["+% Critical Chance"] = "+% Tỉ lệ chí mạng",
+		["+% Energy"] = "+% Năng lượng (Energy)",
+		["+% Gather Amount"] = "+% Lượng thu hoạch",
+		["+% Instant Conversion"] = "+% Chuyển hóa tức thì",
+		["0 allows replacement only when the bee is ungifted."] = "Số 0 chỉ cho phép thay thế khi con ong đó chưa Gifted.",
+		["?"] = "?",
+		["ADD GEAR"] = "THÊM TRANG BỊ",
+		["API Key"] = "Mã API Key",
+		["Accounts finish puffs in their field before moving"] = "Các acc đánh xong Puff ở bãi hiện tại rồi mới di chuyển",
+		["Add Leaves Stickers"] = "Thêm các Sticker Lá",
+		["Add Sticker"] = "Thêm Sticker",
+		["Add Stickers In Inventory"] = "Thêm Sticker trong túi đồ",
+		["Add a gear or bee step to begin."] = "Thêm một bước trang bị hoặc số ong để bắt đầu.",
+		["Add gear below, or add a bee target. Steps run from top to bottom."] = "Thêm trang bị bên dưới hoặc thêm mục tiêu số ong. Các bước chạy từ trên xuống dưới.",
+		["Adjust character density/friction and damp grounded sideways drift and overshoot. Applies across walking activities and respawns."] = "Điều chỉnh độ bám/ma sát nhân vật và giảm trượt ngang hoặc quá đà trên mặt đất. Áp dụng cho mọi hoạt động đi bộ và khi hồi sinh.",
+		["After at least 45s in the field/round, use Glitter if selected quest progress stalls this long."] = "Sau ít nhất 45s trong bãi/round, dùng Glitter nếu tiến độ nhiệm vụ đã chọn đứng yên lâu chừng này.",
+		["After pollen is complete, move under the nearest required Mechsquito (5) or Mega Mechsquito (15), circling and dodging."] = "Sau khi đủ pollen, di chuyển xuống dưới Mechsquito (5) hoặc Mega Mechsquito (15) gần nhất để xoay vòng và né.",
+		["Aim an active Star Saw at checked enemies during RBC. Uses visible client geometry; returns to normal movement if no saw is detected."] = "Điều khiển Star Saw đang bật nhắm vào quái đã chọn trong RBC. Dựa theo hình thể hiển thị; quay lại di chuyển bình thường nếu không thấy saw.",
+		["All gifted, mythic and event bees are protected."] = "Mọi ong Gifted, Mythic và Event đều được bảo vệ.",
+		["Allow Convert For Cogs"] = "Cho phép Convert để lấy Cog",
+		["Allow Gather Interrupt"] = "Cho phép ngắt khi đang farm",
+		["Allowed Badges"] = "Huy hiệu cho phép",
+		["Allowed Bees To RJ"] = "Ong được phép dùng RJ",
+		["Allowed Boosters"] = "Các loại Booster được phép",
+		["Allowed Duped Tokens"] = "Token nhân bản cho phép",
+		["Allowed Fields"] = "Các bãi được phép",
+		["Allowed Planters"] = "Planter cho phép",
+		["Allowed Rounds"] = "Các Round được phép",
+		["Allowed Slots"] = "Số ô được phép",
+		["Always Delete"] = "Luôn xóa",
+		["Always-visible arrows show the current command and up to two queued farming destinations. Priority targets can change the route."] = "Mũi tên luôn hiển thị lệnh hiện tại và tối đa hai điểm farm kế tiếp. Mục tiêu ưu tiên có thể đổi hướng.",
+		["Amount"] = "Số lượng",
+		["Amount Left: "] = "Còn lại: ",
+		["Amount Left: ?"] = "Còn lại: ?",
+		["Amount Of Conversions"] = "Số lần chuyển mật (Convert)",
+		["Amount To Plant"] = "Số lượng cần trồng",
+		["Amulet Progression"] = "Tiến trình Amulet",
+		["Amulet Settings"] = "Cài đặt Amulet",
+		["Amulet Type"] = "Loại Amulet",
+		["Amulet history could not be saved; generation paused."] = "Không thể lưu lịch sử Amulet; đã tạm dừng tạo Amulet.",
+		["Amulet progression is off."] = "Tiến trình Amulet đang tắt.",
+		["Amulet progression is paused while RBC is enabled."] = "Tiến trình Amulet tạm dừng khi RBC đang bật.",
+		["Anonymous Mode"] = "Chế độ ẩn danh",
+		["Ant Amulet"] = "Ant Amulet",
+		["Ant Challenge"] = "Ant Challenge",
+		["Ant: unlocks at 20 bees."] = "Ant: mở khóa khi đạt 20 ong.",
+		["Ant: waiting for an Ant Pass and a free challenge."] = "Ant: đang chờ Ant Pass và lượt thử thách trống.",
+		["Anti Lag"] = "Giảm Lag (Anti Lag)",
+		["Anti-Slide Movement"] = "Chống trượt khi di chuyển",
+		["Any Common"] = "Bất kỳ Common",
+		["Any Epic"] = "Bất kỳ Epic",
+		["Any Legendary"] = "Bất kỳ Legendary",
+		["Any Mythic"] = "Bất kỳ Mythic",
+		["Any Rare"] = "Bất kỳ Rare",
+		["Applied best drive farming settings"] = "Đã áp dụng cài đặt farm Drive tốt nhất",
+		["Applied round-25 optimization settings"] = "Đã áp dụng cài đặt tối ưu Round 25",
+		["Apply Count To Selected Bees"] = "Áp dụng số lượng cho ong đã chọn",
+		["Apply Higher Level To Selected Cell"] = "Áp dụng cấp cao hơn cho ô đã chọn",
+		["Apply Higher Level To Selected Types"] = "Áp dụng cấp cao hơn cho loại đã chọn",
+		["At destination: "] = "Đã tới đích: ",
+		["Atlas Console"] = "Bảng điều khiển Atlas",
+		["Atlas by T-Roblox"] = "Atlas by T-Roblox",
+		["Attach a locally rendered PNG of rare materials gained/used per active RBC hour. No treats or royal jelly."] = "Đính kèm ảnh PNG vẽ tại máy về vật phẩm hiếm nhận/dùng mỗi giờ RBC. Không tính Treat hay Royal Jelly.",
+		["Auto Activate"] = "Tự động kích hoạt",
+		["Auto Ant Amulet"] = "Tự lấy Ant Amulet",
+		["Auto Ant Challenge"] = "Tự động Ant Challenge",
+		["Auto Ant Pass Dispenser"] = "Tự động nhận Ant Pass Dispenser",
+		["Auto Avoid Mobs"] = "Tự né Quái",
+		["Auto Bee Bear"] = "Tự làm Bee Bear",
+		["Auto Beequips"] = "Tự động Beequip",
+		["Auto Beesmas Feast"] = "Tự động nhận Beesmas Feast",
+		["Auto Black Bear"] = "Tự làm Black Bear",
+		["Auto Blueberry Dispenser"] = "Tự động nhận Blueberry Dispenser",
+		["Auto Boosters"] = "Tự động dùng Booster",
+		["Auto Brown Bear"] = "Tự làm Brown Bear",
+		["Auto Bucko Bee"] = "Tự làm Bucko Bee",
+		["Auto Buy Ant Pass"] = "Tự mua Ant Pass",
+		["Auto Buy Beequips"] = "Tự động mua Beequip",
+		["Auto Buy Robo Pass"] = "Tự động mua Robo Pass",
+		["Auto Buy Royal Jelly"] = "Tự động mua Royal Jelly",
+		["Auto Buy Treats Needed For Level Goals"] = "Tự mua Treat đủ cho mục tiêu cấp",
+		["Auto Buy Upgrades"] = "Tự động mua nâng cấp",
+		["Auto Candles"] = "Tự động nhận Candles",
+		["Auto Claim Badges"] = "Tự nhận Huy hiệu",
+		["Auto Claim Quests"] = "Tự nhận/trả Nhiệm vụ",
+		["Auto Cloud Vial - No Clouds In Field"] = "Tự thả Cloud Vial khi bãi không có mây",
+		["Auto Coconut Dispenser"] = "Tự động nhận Coconut Dispenser",
+		["Auto Cog Amulet"] = "Tự động Cog Amulet",
+		["Auto Collect Hidden Stickers"] = "Tự động nhặt Sticker ẩn",
+		["Auto Dapper Bear"] = "Tự làm Dapper Bear",
+		["Auto Delete Beequips"] = "Tự động xóa Beequip",
+		["Auto Delete Stickers"] = "Tự động xóa Sticker",
+		["Auto Demon Mask"] = "Tự mặc Demon Mask",
+		["Auto Dig"] = "Tự động Đào",
+		["Auto Donate Cloud Vials"] = "Tự hiến Cloud Vial",
+		["Auto Equip Mask"] = "Tự động đeo Mask",
+		["Auto Equip Tool"] = "Tự động cầm Tool",
+		["Auto Extreme Memory Match"] = "Tự động Extreme Memory Match",
+		["Auto Gifted Basic Bee"] = "Tự động quay Gifted Basic Bee",
+		["Auto Gifted Basic is still running"] = "Tự động Gifted Basic vẫn đang chạy",
+		["Auto Gingerbread House"] = "Tự động nhận Gingerbread House",
+		["Auto Glitter"] = "Tự động dùng Glitter",
+		["Auto Glue Dispenser"] = "Tự động nhận Glue Dispenser",
+		["Auto Guiding Star"] = "Tự động Guiding Star",
+		["Auto Gummy Beacon"] = "Tự động Gummy Beacon",
+		["Auto Gummy Bear"] = "Tự làm Gummy Bear",
+		["Auto Gummy Star"] = "Tự động Gummy Star",
+		["Auto Harvest"] = "Tự thu hoạch",
+		["Auto Homepage"] = "Tự động chọn Homepage",
+		["Auto Honey Bee"] = "Tự làm Honey Bee",
+		["Auto Honey Dispenser"] = "Tự động nhận Honey Dispenser",
+		["Auto Honey Mask For Balloon"] = "Tự mặc Honey Mask khi đổi Bóng",
+		["Auto Honey Mask For Honey Wreath"] = "Tự mặc Honey Mask cho Vòng hoa Mật",
+		["Auto Honeystorm"] = "Tự động gọi Honeystorm",
+		["Auto Jellybean Sharing Buff"] = "Tự rải Jellybean lấy buff chia sẻ",
+		["Auto Keep Old"] = "Tự giữ Amulet cũ",
+		["Auto Kill Aphid"] = "Tự đánh Aphid",
+		["Auto Kill Coconut Crab"] = "Tự đánh Coconut Crab",
+		["Auto Kill Commando Chick"] = "Tự đánh Commando Chick",
+		["Auto Kill King Beetle"] = "Tự đánh King Beetle",
+		["Auto Kill Ladybug"] = "Tự đánh Ladybug",
+		["Auto Kill Mantis"] = "Tự đánh Mantis",
+		["Auto Kill Mondo Chick"] = "Tự đánh Mondo Chick",
+		["Auto Kill Rhino Beetle"] = "Tự đánh Rhino Beetle",
+		["Auto Kill Scorpion"] = "Tự đánh Scorpion",
+		["Auto Kill Spider"] = "Tự đánh Spider",
+		["Auto Kill Tunnel Bear"] = "Tự đánh Tunnel Bear",
+		["Auto Kill Vicious Bee"] = "Tự đánh Vicious Bee",
+		["Auto Kill Werewolf"] = "Tự đánh Werewolf",
+		["Auto Kill Windy Bee"] = "Tự đánh Windy Bee",
+		["Auto King Beetle Amulet"] = "Tự lấy King Beetle Amulet",
+		["Auto Level Up"] = "Tự động nâng cấp ong",
+		["Auto Line Up X-Flame"] = "Tự động xếp hàng X-Flame",
+		["Auto Mega Memory Match"] = "Tự động Mega Memory Match",
+		["Auto Memory Match"] = "Tự động Memory Match thường",
+		["Auto Meteor Shower"] = "Tự động gọi Meteor Shower",
+		["Auto Monthly Rewards"] = "Tự nhận Thưởng tháng",
+		["Auto Moon Amulet"] = "Tự động Moon Amulet",
+		["Auto Moon Amulet is still running"] = "Tự động Moon Amulet vẫn đang chạy",
+		["Auto Mother Bear"] = "Tự làm Mother Bear",
+		["Auto Mutations"] = "Tự động quay Mutation",
+		["Auto Mutations is still running"] = "Tự động Đột biến (Mutations) vẫn đang chạy",
+		["Auto Nectar Condenser"] = "Tự động Nectar Condenser",
+		["Auto Night Memory Match"] = "Tự động Night Memory Match",
+		["Auto Oil"] = "Tự dùng Oil",
+		["Auto Onett"] = "Tự làm Onett",
+		["Auto Onett's Lid Art"] = "Tự động nhận Onett's Lid Art",
+		["Auto Panda Bear"] = "Tự làm Panda Bear",
+		["Auto Plant"] = "Tự trồng",
+		["Auto Plant Sprouts"] = "Tự trồng Sprout",
+		["Auto Planters"] = "Tự động Planter",
+		["Auto Polar Bear"] = "Tự làm Polar Bear",
+		["Auto Pop Star"] = "Tự động Pop Star",
+		["Auto Preferred Hive Color"] = "Tự động xây màu tổ ong ưu tiên",
+		["Auto Progress Towards SSA"] = "Tự động tiến tới SSA",
+		["Auto Progression"] = "Tự động Tiến trình",
+		["Auto Quest"] = "Tự làm Nhiệm vụ",
+		["Auto Quest Planters"] = "Planter nhiệm vụ tự động",
+		["Auto RBC"] = "Tự động RBC",
+		["Auto Rejoin"] = "Tự động vào lại (Auto Rejoin)",
+		["Auto Riley Bee"] = "Tự làm Riley Bee",
+		["Auto Robo Party"] = "Tự động Robo Party",
+		["Auto Robo Pass Dispenser"] = "Tự động nhận Robo Pass Dispenser",
+		["Auto Royal Jelly"] = "Tự động quay Royal Jelly",
+		["Auto Royal Jelly Dispenser"] = "Tự động nhận Royal Jelly Dispenser",
+		["Auto Royal Jelly is still running"] = "Tự động Royal Jelly vẫn đang chạy",
+		["Auto Samovar"] = "Tự động nhận Samovar",
+		["Auto Science Bear"] = "Tự làm Science Bear",
+		["Auto Scorching Star"] = "Tự động Scorching Star",
+		["Auto Shell Amulet"] = "Tự lấy Shell Amulet",
+		["Auto Snow Machine"] = "Tự động bật Snow Machine",
+		["Auto Snowbear"] = "Tự đánh Snowbear",
+		["Auto Spawn"] = "Tự triệu hồi",
+		["Auto Spawn Robo Party"] = "Tự triệu hồi Robo Party",
+		["Auto Spirit Bear"] = "Tự làm Spirit Bear",
+		["Auto Sprinkler"] = "Tự động đặt Sprinkler",
+		["Auto Sprout Summoner"] = "Tự động triệu hồi Sprout",
+		["Auto Star Amulet"] = "Tự động Star Amulet",
+		["Auto Star Amulet is still running"] = "Tự động Star Amulet vẫn đang chạy",
+		["Auto Star Saw"] = "Tự động Star Saw",
+		["Auto Stick Bug"] = "Tự động Stick Bug",
+		["Auto Stick Bug Amulet"] = "Tự lấy Stick Bug Amulet",
+		["Auto Sticker Printer"] = "Tự động Sticker Printer",
+		["Auto Sticker Stacker"] = "Tự động Sticker Stacker",
+		["Auto Stingers"] = "Tự dùng Stinger",
+		["Auto Stockings"] = "Tự động nhận Stockings",
+		["Auto Strawberry Dispenser"] = "Tự động nhận Strawberry Dispenser",
+		["Auto Toys"] = "Tự động dùng Toys",
+		["Auto Treat Dispenser"] = "Tự động nhận Treat Dispenser",
+		["Auto Use Materials"] = "Tự động dùng Materials",
+		["Auto Vicious Bee"] = "Tự động Vicious Bee",
+		["Auto Wealth Clock"] = "Tự động nhận Wealth Clock",
+		["Auto Wind Shrine"] = "Tự động hiến Wind Shrine",
+		["Auto Winter Memory Match"] = "Tự động Winter Memory Match",
+		["Auto toys also needs to be enabled"] = "Cần bật cả Tự động Đồ chơi (Auto Toys)",
+		["Auto-detect Route"] = "Tự động nhận diện lộ trình",
+		["Auto-detect route"] = "Tự động nhận diện lộ trình",
+		["Autofarm"] = "Tự động Cày",
+		["Autoload For Username"] = "Tự tải cho tên tài khoản",
+		["Avoid Crowded Farming Routes"] = "Tránh đường farm đông quái",
+		["BQs To Buy"] = "Beequip cần mua",
+		["BQs To Delete"] = "Beequip cần xóa",
+		["Badges"] = "Huy hiệu (Badges)",
+		["Basic"] = "Thường",
+		["Bear Morph"] = "Bear Morph",
+		["Bear morph: "] = "Biến hình Gấu: ",
+		["Bee Types"] = "Loại ong",
+		["Bee Types To Keep"] = "Loại ong cần giữ",
+		["Bee is not radioactive"] = "Ong chưa bị nhiễm phóng xạ (Radioactive)",
+		["Bee is not radioactive and no neonberries"] = "Ong chưa bị nhiễm phóng xạ và không có Neonberry",
+		["Bee target"] = "Mục tiêu số ong",
+		["Bee targets must be 1–50."] = "Mục tiêu số ong phải từ 1–50.",
+		["Beequips To Buy"] = "Beequip cần mua",
+		["Bees"] = "Ong",
+		["Beesmas"] = "Beesmas",
+		["Best Blue Field"] = "Bãi Blue tốt nhất",
+		["Best Blue Mask"] = "Mask Blue tốt nhất",
+		["Best Blue Tool"] = "Tool Blue tốt nhất",
+		["Best Red Field"] = "Bãi Red tốt nhất",
+		["Best Red Mask"] = "Mask Red tốt nhất",
+		["Best Red Tool"] = "Tool Red tốt nhất",
+		["Best White Field"] = "Bãi White tốt nhất",
+		["Best White Mask"] = "Mask White tốt nhất",
+		["Best White Tool"] = "Tool White tốt nhất",
+		["Best-effort dodging of observed shots; yields to movement if no safe dodge exists."] = "Cố gắng né các phát bắn quan sát được; nhường quyền di chuyển nếu không có hướng né an toàn.",
+		["Better Lineups"] = "Xếp Buff tốt hơn",
+		["Better Refresh Flames"] = "Làm mới lửa (Flames) thông minh",
+		["Bitterberry"] = "Bitterberry",
+		["Bitterberry Feed Amount"] = "Số lượng Bitterberry mỗi lần",
+		["Blacklisted Items"] = "Vật phẩm bỏ qua (Blacklist)",
+		["Blue"] = "Xanh dương",
+		["Blue Pollen"] = "Pollen Xanh (Blue)",
+		["Blue preset keeps four ungifted Frostys and four ungifted Bubbles unless you set custom counts. Gifted bees always stay protected."] = "Mẫu Blue giữ 4 Frosty thường và 4 Bubble thường trừ khi bạn đặt số lượng riêng. Ong Gifted luôn được bảo vệ.",
+		["BodyGyro"] = "BodyGyro",
+		["Boosters"] = "Máy Boost",
+		["Boss Timers"] = "Hồi sinh Boss",
+		["Bosses"] = "Boss",
+		["Both"] = "Cả hai",
+		["Bottom"] = "Dưới",
+		["Bottom Left"] = "Dưới trái",
+		["Bottom Right"] = "Dưới phải",
+		["Bronze"] = "Đồng",
+		["Buy Cog Upgrades"] = "Mua nâng cấp Cog",
+		["Buy Maximum Affordable Royal Jelly"] = "Mua tối đa Royal Jelly đủ tiền",
+		["Buy Royal Jelly Now"] = "Mua Royal Jelly ngay",
+		["Buy max can spend all available honey."] = "Mua tối đa có thể tiêu hết toàn bộ Honey hiện có.",
+		["Buy offered cog-income upgrades and lock unaffordable ones until they can be purchased. Prevents rerolls while saving a desired offer."] = "Mua các nâng cấp tăng Cog và khóa món chưa đủ tiền cho tới khi mua được. Tránh reroll làm mất nâng cấp ngon.",
+		["Buys a batch when your Royal Jelly stock reaches the configured reserve or below."] = "Mua thêm một đợt khi lượng Royal Jelly xuống bằng hoặc thấp hơn mức dự trữ.",
+		["Buys the treat shortfall for your level goals, within the remaining treat budget. Subtracts inventory, retains your reserve, and learns bond per treat from feeding before a bulk purchase."] = "Mua lượng Treat còn thiếu cho mục tiêu cấp trong giới hạn ngân sách. Trừ sẵn lượng trong túi, giữ mức dự trữ và đo lượng Bond/Treat trước khi mua sỉ.",
+		["CURRENT RBC UPGRADES"] = "NÂNG CẤP RBC HIỆN TẠI",
+		["Cancel Queued Royal Jelly Purchase"] = "Hủy lệnh mua Royal Jelly",
+		["Cancel Target Roll"] = "Hủy quay ô ong mục tiêu",
+		["Cannot delete currently loaded config"] = "Không thể xóa Config đang được tải",
+		["Caustic Wax Planters"] = "Planter cày Caustic Wax",
+		["Center"] = "Giữa",
+		["Chance: "] = "Tỉ lệ: ",
+		["Change Field During Combo (Alt)"] = "Đổi bãi khi đang Combo (Alt)",
+		["Character is not ready. Press Start after respawning."] = "Nhân vật chưa sẵn sàng. Hãy bấm Bắt đầu sau khi hồi sinh.",
+		["Chase to 15 Bee Zone"] = "Đuổi về khu 15 Ong",
+		["Chase: alts on the same PC split into their own fields"] = "Đuổi Puff: các acc phụ cùng PC sẽ tách ra từng bãi riêng",
+		["Chases puffs anywhere until one hits the level in the zone"] = "Đuổi Puff khắp nơi cho tới khi có Puff đạt cấp trong khu vực",
+		["Check Favour"] = "Kiểm tra Favour",
+		["Check enemy clearance, projectile corridors, field edges, and obstacles before moving."] = "Kiểm tra khoảng cách quái, đường đạn, mép bãi và vật cản trước khi di chuyển.",
+		["Checking selected amulets..."] = "Đang kiểm tra các Amulet đã chọn...",
+		["Checks your equipped tier and generator requirements. Generates each new tier once and accepts the replacement. History is saved per account across configurations."] = "Kiểm tra bậc đang đeo và điều kiện máy tạo. Tạo mỗi bậc mới một lần và tự nhận thay thế. Lịch sử được lưu theo từng tài khoản qua các config.",
+		["Choose Highest Cog Quest"] = "Chọn nhiệm vụ nhiều Cog nhất",
+		["Choose planters and fields for selected nectars; harvest using growth and nectar time left. Manual settings are kept when off."] = "Tự chọn Planter và bãi cho các Nectar đã chọn; thu hoạch theo độ lớn và thời gian Nectar còn lại. Cài đặt thủ công vẫn được giữ khi tắt.",
+		["Choose these bee types before other offered bees; ties use the existing preset ranking."] = "Chọn các loại ong này trước các ong khác được đề xuất; nếu hòa sẽ theo bảng xếp hạng preset.",
+		["Claim a hive first"] = "Hãy nhận một tổ ong trước",
+		["Claims its egg, then waits for a NEW purchased empty slot."] = "Nhận trứng Vicious, sau đó chờ một ô tổ trống MỚI mua.",
+		["Clear Decision History"] = "Xóa lịch sử quyết định",
+		["Clear Higher Level Overrides"] = "Xóa ghi đè cấp cao hơn",
+		["Click a bee in the hive view to select its cell."] = "Nhấn vào một ô ong trong sơ đồ tổ để chọn ô đó.",
+		["Close"] = "Đóng",
+		["Cloud Vial Budget Per Execution"] = "Giới hạn Cloud Vial mỗi lần chạy",
+		["Cloud Vial Materials"] = "Vật phẩm Cloud Vial",
+		["Cloud Vial Minimum Round"] = "Round tối thiểu dùng Cloud Vial",
+		["Cloud Vial Reserve"] = "Giữ lại tối thiểu (Cloud Vial)",
+		["Cloud Vial Rounds"] = "Các Round dùng Cloud Vial",
+		["Cloud Vial Stall Delay (seconds)"] = "Độ trễ đứng tiến độ dùng Cloud Vial (giây)",
+		["Cloud Vial Trigger"] = "Điều kiện dùng Cloud Vial",
+		["Coconut Crab"] = "Coconut Crab",
+		["Coconut Crab: 0?"] = "Coconut Crab: 0?",
+		["Cog Amulet"] = "Cog Amulet",
+		["Cogmowers"] = "Cogmower",
+		["Cogturrets"] = "Cogturret",
+		["Collect Festive Blessing"] = "Nhặt Festive Blessing",
+		["Collect Loot"] = "Nhặt đồ",
+		["Collect Mondo Chick Loot"] = "Nhặt đồ Mondo Chick",
+		["Collect Tokens"] = "Nhặt Token",
+		["Collect available nearby buff tokens before claiming a smiley. Preparation is limited to 5 seconds or the known token expiry."] = "Nhặt các token buff gần đó trước khi ăn Smiley. Thời gian chuẩn bị tối đa 5 giây hoặc đến khi token sắp hết hạn.",
+		["Combat"] = "Chiến đấu",
+		["Combat Tracking"] = "Theo dõi chiến đấu",
+		["Commando Chick"] = "Commando Chick",
+		["Commando Chick: 0?"] = "Commando Chick: 0?",
+		["Common"] = "Thường",
+		["Config"] = "Cấu hình",
+		["Config Error"] = "Lỗi Config",
+		["Config Warning"] = "Cảnh báo Config",
+		["Config name too long"] = "Tên Config quá dài",
+		["Config not found"] = "Không tìm thấy Config",
+		["Configure Amulet"] = "Cấu hình Amulet",
+		["Configure Delete"] = "Cấu hình xóa",
+		["Configure Materials"] = "Cấu hình Materials",
+		["Configure Mutations"] = "Cấu hình Mutation",
+		["Configure Upgrades"] = "Cấu hình nâng cấp",
+		["Control Panel"] = "Bảng điều khiển",
+		["Control Panel  (?) - bug finding and fixing"] = "Bảng điều khiển (?) - tìm và sửa lỗi",
+		["Convert Balloon At (blessing minutes)"] = "Đổi Bóng khi Blessing đạt (phút)",
+		["Convert Balloon When Bag Full"] = "Đổi Bóng khi đầy túi",
+		["Convert Balloon When Bag Full + 6x Bubble Bloat"] = "Đổi Bóng khi đầy túi + 6x Bubble Bloat",
+		["Convert Hive Balloon"] = "Đổi Bóng bay ở tổ",
+		["Convert Honey"] = "Đổi mật",
+		["Convert Honey At"] = "Đổi mật khi túi đạt (%)",
+		["Convert Only When In Field"] = "Chỉ đổi mật khi đang ở bãi",
+		["Convert Pollen"] = "Chuyển hóa Pollen",
+		["Convert Settings"] = "Cài đặt Đổi mật",
+		["Copied custom pattern "] = "Đã sao chép mẫu tùy chỉnh ",
+		["Copied dashboard link to clipboard"] = "Đã sao chép liên kết Dashboard vào clipboard",
+		["Copied the current diagnostic snapshot"] = "Đã sao chép bản chẩn đoán hiện tại",
+		["Copied the invite! (discord.gg/syncrypt)"] = "Đã sao chép lời mời! (discord.gg/syncrypt)",
+		["Copy Diagnostics"] = "Sao chép chẩn đoán",
+		["Copy Discord"] = "Sao chép link Discord",
+		["Copy Link"] = "Sao chép liên kết",
+		["Copy existing route"] = "Chép lộ trình hiện có",
+		["Craft"] = "Chế tạo (Craft)",
+		["Craft Items"] = "Chế tạo vật phẩm",
+		["Create Config"] = "Tạo Config mới",
+		["Create a route or continue using your existing route."] = "Tạo lộ trình mới hoặc tiếp tục dùng lộ trình hiện tại.",
+		["Custom"] = "Tùy chỉnh",
+		["Custom Pattern"] = "Mẫu tùy chỉnh",
+		["Cycle "] = "Chu kỳ ",
+		["Cycle 1"] = "Chu kỳ 1",
+		["Cycle 2"] = "Chu kỳ 2",
+		["Cycle 3"] = "Chu kỳ 3",
+		["Cycle 4"] = "Chu kỳ 4",
+		["Cycle 5"] = "Chu kỳ 5",
+		["Cycles"] = "Chu kỳ",
+		["Daily Round 25 Optimization"] = "Tối ưu Round 25 hằng ngày",
+		["Dapper Bear Shop"] = "Cửa hàng Dapper Bear",
+		["Dark Scythe: with Scorching Star, aim at flames with at most 1.25s left; otherwise wait 1s before refreshing. Uses existing auto-dig."] = "Dark Scythe: khi có Scorching Star, nhắm vào lửa còn tối đa 1.25s; bình thường chờ 1s trước khi làm mới. Dùng auto-dig hiện có.",
+		["Dashboard"] = "Dashboard",
+		["Dashboard Settings"] = "Cài đặt Dashboard",
+		["Debug"] = "Gỡ lỗi",
+		["Default"] = "Mặc định",
+		["Default Mask"] = "Mặt nạ mặc định",
+		["Default mask is located in\nconvert settings"] = "Mặt nạ mặc định nằm trong\nCài đặt Đổi mật",
+		["Default route is blue."] = "Lộ trình mặc định là tổ ong xanh (Blue).",
+		["Defeat Enemies"] = "Tiêu diệt Quái",
+		["Delete Config"] = "Xóa Config",
+		["Delete Pattern"] = "Xóa mẫu (Pattern)",
+		["Deleted custom pattern "] = "Đã xóa mẫu tùy chỉnh ",
+		["Demon Mask Whitelist"] = "Danh sách dùng Demon Mask",
+		["Destroy Balloons"] = "Xóa Bóng bay (Balloons)",
+		["Destroy Decorations"] = "Xóa vật trang trí (Decorations)",
+		["Destroy Textures"] = "Xóa chất liệu bề mặt (Textures)",
+		["Destroy Totems"] = "Phá Totem",
+		["Detect Amulets"] = "Nhận diện Amulet",
+		["Detect Beequips"] = "Nhận diện Beequip",
+		["Detected Features"] = "Tính năng dễ bị phát hiện",
+		["Dev"] = "Dev",
+		["Diamond"] = "Kim cương",
+		["Disable 3D Rendering"] = "Tắt hiển thị 3D",
+		["Disable RBC After Round"] = "Tắt RBC sau khi xong Round",
+		["Disconnect Ping ID"] = "ID Discord cần tag khi mất kết nối",
+		["Discord"] = "Discord",
+		["Dispensers"] = "Máy phát quà",
+		["Dn"] = "Xuống",
+		["Do Duped Tokens"] = "Làm Token nhân bản",
+		["Do Memory Match"] = "Chơi Memory Match",
+		["Do Wind Shrine"] = "Hiến Wind Shrine",
+		["Do Xmas Quests"] = "Làm nhiệm vụ Xmas",
+		["Dodge"] = "Né đòn",
+		["Dodge Mechsquito Toxin"] = "Né độc Mechsquito",
+		["Dodging Mechsquito toxin"] = "Đang né độc Mechsquito",
+		["Don't Harvest Smoking"] = "Không thu hoạch khi đang bốc khói",
+		["Donatable stickers added to list"] = "Đã thêm các Sticker có thể hiến vào danh sách",
+		["Drive Runs"] = "Chạy farm Drive",
+		["Drives To Buy"] = "Drive cần mua",
+		["Drives To Use"] = "Drive cần dùng",
+		["During RBC, favor safe escape steps when health falls below the threshold. Returns to farming if no safe escape exists."] = "Trong RBC, ưu tiên bước né an toàn khi máu xuống dưới ngưỡng. Nếu không có đường thoát an toàn sẽ quay lại farm.",
+		["Dynamic Walk Speed"] = "Tốc độ đi bộ linh hoạt",
+		["Early Game Hive Color"] = "Màu tổ ong đầu game",
+		["East"] = "Đông",
+		["Egg Types"] = "Loại Trứng (Egg)",
+		["Either"] = "Một trong hai",
+		["Enable Walk Speed"] = "Bật chỉnh tốc độ đi bộ",
+		["Enable Webhook"] = "Bật Webhook",
+		["Enable amulet progression to check your next available amulet."] = "Bật tiến trình Amulet để kiểm tra Amulet tiếp theo có thể lấy.",
+		["Enable farming to hunt Vicious until 250 stingers."] = "Bật farm để săn Vicious cho tới khi đủ 250 Stinger.",
+		["Enable to use gumdrops during\ninfinite gumdrop ability"] = "Bật để dùng Gumdrops trong lúc\nkích hoạt kỹ năng Gumdrop vô hạn",
+		["Enabled"] = "Đang bật",
+		["Enemy Distance (studs)"] = "Khoảng cách tới quái (studs)",
+		["Enter a bee target from 1 to 50."] = "Nhập mục tiêu số ong từ 1 đến 50.",
+		["Entire UI Color Hue"] = "Sắc độ màu toàn bộ giao diện",
+		["Epic"] = "Sử thi",
+		["Epic+"] = "Sử thi+",
+		["Equipment Settings"] = "Cài đặt trang bị",
+		["Est. harvest in "] = "Dự kiến thu hoạch sau ",
+		["Expected an ordered route with at most 200 steps."] = "Cần lộ trình theo thứ tự tối đa 200 bước.",
+		["Export Config To Clipboard"] = "Xuất Config ra Clipboard",
+		["Export Pattern"] = "Xuất mẫu",
+		["Export Route"] = "Xuất lộ trình",
+		["Export route"] = "Xuất lộ trình",
+		["Exported route to clipboard"] = "Đã xuất lộ trình vào clipboard",
+		["Extra Enemy Clearance (studs)"] = "Khoảng cách né quái thêm (studs)",
+		["Face Balloons During Tidal Surge"] = "Hướng mặt về Bóng khi Tidal Surge",
+		["Face Blooms"] = "Hướng mặt về Bloom",
+		["Face Bubbles"] = "Hướng mặt về Bong bóng",
+		["Face Center"] = "Hướng mặt về giữa bãi",
+		["Face Fires"] = "Hướng mặt về Lửa",
+		["Face Golden Balloons During Tidal Surge"] = "Hướng mặt về Bóng Vàng khi Tidal Surge",
+		["Face Golden Bubbles"] = "Hướng mặt về Bong bóng Vàng",
+		["Face Method"] = "Cách xoay hướng",
+		["Face Settings"] = "Cài đặt Hướng mặt",
+		["Face fires must be enabled"] = "Phải bật Hướng về Lửa (Face Fires)",
+		["Failed to hook function:\n"] = "Không thể hook hàm:\n",
+		["Failed to import config"] = "Nhập Config thất bại",
+		["Failed to import custom pattern"] = "Không thể nhập mẫu tùy chỉnh",
+		["Failed to import route"] = "Nhập lộ trình thất bại",
+		["Failed to load config"] = "Tải Config thất bại",
+		["Failed to load planter monthly timers"] = "Không thể tải bộ đếm Planter hàng tháng",
+		["Failed to load timers"] = "Không thể tải bộ đếm thời gian",
+		["Failed to save"] = "Lưu thất bại",
+		["Farm "] = "Cày ",
+		["Farm Ants"] = "Đánh Kiến",
+		["Farm Badges"] = "Cày Huy hiệu",
+		["Farm Blooms"] = "Cày Bloom",
+		["Farm Bubbles"] = "Cày Bong bóng",
+		["Farm Caustic Wax"] = "Cày Caustic Wax",
+		["Farm Coconuts"] = "Cày Dừa",
+		["Farm Combo Coconuts"] = "Cày Combo Dừa",
+		["Farm Comforting Nectar"] = "Cày Comforting Nectar",
+		["Farm Duped Tokens"] = "Cày Token nhân bản",
+		["Farm Fireflies"] = "Cày Đom đóm",
+		["Farm Fires"] = "Cày Lửa",
+		["Farm Fuzz Bombs"] = "Cày Bom Fuzz",
+		["Farm Goo"] = "Cày Goo",
+		["Farm In Field"] = "Cày trong bãi có Planter",
+		["Farm Invigorating Nectar"] = "Cày Invigorating Nectar",
+		["Farm Leaves"] = "Cày Lá",
+		["Farm Marks"] = "Cày Mark",
+		["Farm Meteor Showers"] = "Cày Mưa sao băng",
+		["Farm Mobs"] = "Đánh Quái",
+		["Farm Motivating Nectar"] = "Cày Motivating Nectar",
+		["Farm Multiple Fields"] = "Farm nhiều bãi luân phiên",
+		["Farm Near Position"] = "Cày gần vị trí cố định",
+		["Farm Petals"] = "Cày Cánh hoa",
+		["Farm Pollen"] = "Cày Phấn",
+		["Farm Precise"] = "Cày Bia Precise",
+		["Farm Precise Mark"] = "Cày Mark Precise",
+		["Farm Puffshrooms"] = "Cày Puffshroom",
+		["Farm Puppy Ball"] = "Cày Bóng Puppy",
+		["Farm Rage Tokens"] = "Nhặt Token Rage",
+		["Farm Refreshing Nectar"] = "Cày Refreshing Nectar",
+		["Farm Satisfying Nectar"] = "Cày Satisfying Nectar",
+		["Farm Settings"] = "Cài đặt Cày",
+		["Farm Showers"] = "Cày Mưa sao",
+		["Farm Sprouts"] = "Cày Sprout",
+		["Farm Super Smoothie"] = "Cày Super Smoothie",
+		["Farm Swirled Wax"] = "Cày Swirled Wax",
+		["Farm Triangulate"] = "Cày Triangulate",
+		["Farm Under Balloons"] = "Cày dưới Bóng bay",
+		["Farm Under Clouds"] = "Cày dưới Mây",
+		["Farm Winds"] = "Farm theo gió (Winds)",
+		["Farm With Shift Lock"] = "Cày bằng Shift Lock",
+		["Farm flags: "] = "Cờ cày: ",
+		["Farming"] = "Cày phấn",
+		["Farming flowers"] = "Đang cày hoa",
+		["Fast Coconut Tween"] = "Tween nhanh nhặt Coconut",
+		["Fast Shower Tween"] = "Tween nhanh nhặt Star Shower",
+		["Fast Tween To Rares"] = "Tween nhanh tới vật phẩm hiếm",
+		["Favor normal farming destinations nearer any RBC enemy. Token and smiley collection retain priority."] = "Ưu tiên các điểm farm gần quái RBC hơn. Nhặt token và smiley vẫn được ưu tiên.",
+		["Feed Bees"] = "Cho Ong ăn",
+		["Feed Neonberry"] = "Cho ăn Neonberry",
+		["Feed Settings"] = "Cài đặt Cho ăn & Nâng cấp",
+		["Feed Type"] = "Kiểu cho ăn",
+		["Field"] = "Bãi",
+		["Field "] = "Bãi ",
+		["Field 1"] = "Bãi 1",
+		["Field 2"] = "Bãi 2",
+		["Field 3"] = "Bãi 3",
+		["Field 4"] = "Bãi 4",
+		["Field Cogmowers"] = "Cogmower ngoài bãi",
+		["Field Interval (minutes)"] = "Thời gian đổi bãi (phút)",
+		["Field Mechsquitoes"] = "Mechsquito ngoài bãi",
+		["Field Mega Mechsquitoes"] = "Mega Mechsquito ngoài bãi",
+		["Field Position"] = "Vị trí trên bãi",
+		["Field tokens: "] = "Token trên bãi: ",
+		["Field: "] = "Bãi: ",
+		["Fire cannot be dodged if hide flowers is enabled"] = "Không thể né lửa nếu đang bật ẩn hoa",
+		["Flower Health Radius"] = "Bán kính quét hoa",
+		["Flower Health Routing"] = "Ưu tiên vùng hoa nhiều phấn",
+		["Focusing "] = "Đang tập trung ",
+		["Follow Player"] = "Đi theo người chơi",
+		["For When Struggling/Either mode. Requires unchanged pollen/goo progress for this duration and at least 45s elapsed in the round."] = "Dùng cho chế độ Khi gặp khó / Cả hai. Cần tiến độ pollen/goo đứng yên trong thời gian này và đã qua ít nhất 45 giây của round.",
+		["GUI Brightness"] = "Độ sáng giao diện",
+		["GUI Colors and Outlines"] = "Màu sắc & Viền giao diện",
+		["Gather Interrupt Whitelist"] = "Danh sách ưu tiên ngắt farm",
+		["Generator information is not available yet."] = "Thông tin máy tạo Amulet chưa khả dụng.",
+		["Generator is not available yet."] = "Máy tạo Amulet chưa khả dụng.",
+		["Get Ant Amulet at 20 Bees"] = "Lấy Ant Amulet khi đủ 20 ong",
+		["Get First Moon Amulet"] = "Lấy Moon Amulet đầu tiên",
+		["Gifted"] = "Gifted",
+		["Gifted Bee Types Allowed"] = "Các loại ong Gifted được giữ",
+		["Gifted Vicious Only"] = "Chỉ đánh Gifted Vicious",
+		["Gifted quotas are goals; existing gifted bees stay protected."] = "Chỉ tiêu Gifted là mục tiêu; các ong Gifted hiện có luôn được bảo vệ.",
+		["Gifted types observed: waiting for hive"] = "Số loại ong Gifted đã thấy: đang chờ tổ ong",
+		["Glitched"] = "Glitched",
+		["Glitter Stall Delay (seconds)"] = "Độ trễ đứng tiến độ dùng Glitter (giây)",
+		["Glitter Trigger"] = "Điều kiện dùng Glitter",
+		["Glitter for off-color RBC quest"] = "Dùng Glitter cho nhiệm vụ RBC khác màu",
+		["Gold"] = "Vàng",
+		["Golden Cogmowers"] = "Cogmower Vàng",
+		["Goo"] = "Goo",
+		["Goo Method"] = "Cách farm Goo",
+		["Goo Under Smileys"] = "Rải Goo dưới Smiley",
+		["Good Auto Buy Cog Upgrades"] = "Tự mua nâng cấp Cog thông minh",
+		["Graph Settings"] = "Cài đặt biểu đồ",
+		["Guiding Star Settings"] = "Cài đặt Guiding Star",
+		["Gumdrops"] = "Gumdrops",
+		["Gummy"] = "Gummy",
+		["Gummy Beacon"] = "Đèn hiệu Gummy Beacon",
+		["Harvest After Time"] = "Thu hoạch theo thời gian",
+		["Harvest At"] = "Thu hoạch khi đạt (%)",
+		["Harvest At Percentage"] = "Thu hoạch theo phần trăm",
+		["Harvest ETA unavailable"] = "Chưa ước tính được thời gian thu hoạch",
+		["Harvest paused (Auto Planters off)"] = "Tạm dừng thu hoạch (Tự động Planter đang tắt)",
+		["Harvest paused (smoking)"] = "Tạm dừng thu hoạch (đang bốc khói)",
+		["Hatching requires an empty slot"] = "Ấp trứng cần một ô tổ trống",
+		["Help Alt"] = "Hỗ trợ acc phụ",
+		["Hidden Items and Field Buffs"] = "Vật phẩm ẩn và Buff bãi",
+		["Hidden item route cancelled"] = "Đã hủy lộ trình nhặt vật phẩm ẩn",
+		["Hidden item route is already running"] = "Lộ trình nhặt vật phẩm ẩn đang chạy",
+		["Hidden item route queued at tween speed 40"] = "Đã xếp hàng nhặt vật phẩm ẩn ở tốc độ Tween 40",
+		["Hidden item route stopped"] = "Đã dừng lộ trình nhặt vật phẩm ẩn",
+		["Hidden items queued. Resume the macro to start."] = "Đã xếp hàng nhặt vật phẩm ẩn. Tiếp tục macro để bắt đầu.",
+		["Hide BSS UI"] = "Ẩn giao diện gốc BSS",
+		["Hide Bees"] = "Ẩn Ong",
+		["Hide Duped Tokens"] = "Ẩn Duped Token",
+		["Hide Flowers"] = "Ẩn Hoa",
+		["Hide Marks"] = "Ẩn vòng Mark",
+		["Hide Other Players"] = "Ẩn người chơi khác",
+		["Hide Particles"] = "Ẩn hiệu ứng hạt (Particles)",
+		["Hide Precise Targets"] = "Ẩn mục tiêu Precise",
+		["Hide Tokens"] = "Ẩn Token",
+		["High Level Priority"] = "Ưu tiên cấp cao",
+		["Higher Level Bee Types"] = "Loại ong nâng cấp cao hơn",
+		["Higher Level Target"] = "Mục tiêu cấp cao hơn",
+		["Highest Level"] = "Cấp cao nhất",
+		["Highlight Rare Item Tokens"] = "Làm nổi bật Token vật phẩm hiếm",
+		["Highlight Rare Puffshrooms Through Walls"] = "Hiện Puffshroom hiếm xuyên tường",
+		["Hive"] = "Tổ ong (Hive)",
+		["Hive Color"] = "Màu Tổ ong",
+		["Hive data is not available yet."] = "Dữ liệu tổ ong chưa sẵn sàng.",
+		["Home"] = "Trang chủ",
+		["Honey"] = "Honey (Mật)",
+		["Honey per Hour: "] = "Mật mỗi giờ: ",
+		["Honey per Hour: 0?"] = "Mật mỗi giờ: 0?",
+		["I Have A Fuzzy Alt"] = "Tôi có acc phụ Fuzzy",
+		["If Struggling"] = "Khi gặp khó khăn",
+		["If no offered quest matches, reroll once when available; then choose by current bees, upgrades and amulet bonuses."] = "Nếu không có nhiệm vụ nào khớp, quay lại 1 lần nếu có; sau đó tự chọn theo ong, nâng cấp và chỉ số Amulet hiện tại.",
+		["If to stop farming when planters\nor other things are ready"] = "Có dừng farm khi Planter\nhoặc các thứ khác sẵn sàng không",
+		["If you join a vip from a link you will rejoin a\npublic server.\nAre you sure you want to enable it?"] = "Nếu bạn vào server VIP qua link, khi rejoin\nbạn sẽ vào server thường.\nBạn có chắc muốn bật không?",
+		["If your character is sliding or stuck on ledges change it"] = "Nếu nhân vật bị trượt hoặc kẹt ở mép gờ hãy chỉnh lại",
+		["Ignore Everything And Farm Puff"] = "Bỏ qua mọi thứ để cày Puff",
+		["Ignore Everything For"] = "Bỏ qua mọi thứ với độ hiếm",
+		["Ignore Field Degradation"] = "Bỏ qua suy giảm bãi",
+		["Ignore Honey Tokens"] = "Bỏ qua Token Mật",
+		["Import Config"] = "Nhập Config",
+		["Import Pattern"] = "Nhập mẫu (Pattern)",
+		["Import Route"] = "Nhập lộ trình",
+		["Improved Dodging"] = "Né tránh cải tiến",
+		["Includes normal and golden cogmowers."] = "Bao gồm cả Cogmower thường và vàng.",
+		["Inspire"] = "Inspire",
+		["Instant Convert"] = "Đổi mật tức thì",
+		["Instant Convert Type"] = "Loại đổi mật tức thì",
+		["Intent: "] = "Mục tiêu: ",
+		["Interval (mins)"] = "Khoảng thời gian (phút)",
+		["Interval (secs)"] = "Khoảng thời gian (giây)",
+		["Invalid config data"] = "Dữ liệu Config không hợp lệ",
+		["Invalid config name"] = "Tên Config không hợp lệ",
+		["Invalid route data"] = "Dữ liệu lộ trình không hợp lệ",
+		["Invalid route step."] = "Bước lộ trình không hợp lệ.",
+		["Invalid username"] = "Tên người dùng không hợp lệ",
+		["Invalid webhook URL"] = "URL Webhook không hợp lệ",
+		["Item Name"] = "Tên vật phẩm",
+		["Item route is already running"] = "Lộ trình nhặt vật phẩm đang chạy",
+		["Item route: waiting for your character to respawn"] = "Lộ trình vật phẩm: đang chờ nhân vật hồi sinh",
+		["Jellybean Budget Per Execution"] = "Giới hạn Jellybean mỗi lần chạy",
+		["Keep Frosty and Bubble Bees"] = "Giữ ong Frosty và Bubble",
+		["Kill Gold Cogmowers"] = "Diệt Gold Cogmower",
+		["Kill Method"] = "Cách đánh",
+		["King Beetle Amulet"] = "King Beetle Amulet",
+		["King Beetle: 0?"] = "King Beetle: 0?",
+		["LIVE SCRIPT DECISIONS AND STATE"] = "TRẠNG THÁI & QUYẾT ĐỊNH SCRIPT TRỰC TIẾP",
+		["Leave Zone After (seconds)"] = "Rời khu vực sau (giây)",
+		["Leaves added to list"] = "Đã thêm các Sticker Lá vào danh sách",
+		["Left"] = "Trái",
+		["Legendary"] = "Huyền thoại",
+		["Legendary / Mythic Puffshroom Alerts"] = "Cảnh báo Puffshroom Legendary / Mythic",
+		["Level Preferred Color First"] = "Ưu tiên nâng cấp màu tổ trước",
+		["Level Up Bees"] = "Nâng cấp Ong",
+		["Limit buff-token detours during Better Lineups. The five-second deadline still applies."] = "Giới hạn khoảng cách rẽ nhặt token buff khi căn hàng (Better Lineups). Giới hạn 5 giây vẫn áp dụng.",
+		["Limit ordinary flower-farming steps to 14 studs so new targets can be reconsidered sooner. Token targets keep their destinations."] = "Giới hạn bước farm hoa thường tối đa 14 studs để sớm đổi mục tiêu mới. Mục tiêu token vẫn giữ nguyên.",
+		["Lineup Buffs"] = "Buff chuẩn bị",
+		["Load Config"] = "Tải Config",
+		["Loaded custom pattern "] = "Đã tải mẫu tùy chỉnh ",
+		["Lock Upgrade"] = "Khóa nâng cấp",
+		["Low Health Retreat"] = "Rút lui khi máu thấp",
+		["Low-health retreat"] = "Rút lui do máu thấp",
+		["Lowest Level"] = "Cấp thấp nhất",
+		["Lowest Pollen Needed"] = "Cần ít phấn nhất",
+		["MOVING TO: "] = "ĐANG DI CHUYỂN TỚI: ",
+		["Made by rosegoldisntgay"] = "Tạo bởi rosegoldisntgay",
+		["Main Quest Toggles"] = "Nhiệm vụ Chính",
+		["Maintain 100x Blessing"] = "Giữ 100x Blessing",
+		["Maintain 10x Precision"] = "Duy trì 10x Precision",
+		["Maintain Cool Breeze When Converting"] = "Giữ Cool Breeze khi đổi mật",
+		["Maintain Nymph Blessing"] = "Giữ Nymph Blessing",
+		["Manage Discard Stickers"] = "Quản lý Sticker bị xóa",
+		["Manage Stacker Stickers"] = "Quản lý Sticker đưa vào Stacker",
+		["Manual"] = "Thủ công",
+		["Materials"] = "Vật phẩm (Materials)",
+		["Max Level"] = "Cấp tối đa",
+		["Maximum Combo 0 = No Limit"] = "Combo tối đa 0 = Không giới hạn",
+		["Maximum Combo Amount"] = "Số Combo tối đa",
+		["Maximum Level"] = "Cấp tối đa",
+		["Maximum Rerolls"] = "Số lần quay lại tối đa",
+		["Maximum Round"] = "Round tối đa",
+		["Maximum Round For Cog Quest"] = "Round tối đa nhận nhiệm vụ Cog",
+		["Maximum Scorching Score"] = "Điểm Scorching tối đa",
+		["Maximum Vicious Bee Level"] = "Cấp Vicious Bee tối đa",
+		["Maximum Walk Speed"] = "Tốc độ đi bộ tối đa",
+		["Memory Match"] = "Lật thẻ Memory Match",
+		["Method"] = "Phương thức",
+		["Min Level"] = "Cấp tối thiểu",
+		["Minimum"] = "Tối thiểu",
+		["Minimum (hours)"] = "Tối thiểu (giờ)",
+		["Minimum Field Boost To Farm"] = "Mức Boost bãi tối thiểu để farm",
+		["Minimum Level"] = "Cấp tối thiểu",
+		["Minimum Potential To Buy"] = "Tiềm năng tối thiểu để mua",
+		["Minimum Potential To Keep"] = "Tiềm năng tối thiểu để giữ",
+		["Minimum Rarity"] = "Độ hiếm tối thiểu",
+		["Minimum Round"] = "Round tối thiểu",
+		["Minimum Round For Reroll"] = "Round tối thiểu để quay lại",
+		["Minimum Time (seconds)"] = "Thời gian tối thiểu (giây)",
+		["Minimum Time Left To Farm Precise (secs)"] = "Thời gian tối thiểu còn lại để cày Precise (giây)",
+		["Minimum Vicious Bee Level"] = "Cấp Vicious Bee tối thiểu",
+		["Miscellaneous"] = "Linh tinh",
+		["Mixed"] = "Hỗn hợp",
+		["Mobile Toggle Button"] = "Nút bật/tắt trên Mobile",
+		["Mobs To Kill"] = "Quái cần đánh",
+		["Mobs To Use For"] = "Quái để sử dụng",
+		["Mode: "] = "Chế độ: ",
+		["Mondo Chick"] = "Mondo Chick",
+		["Monsters"] = "Quái thường",
+		["Monthly Rewards"] = "Phần thưởng tháng",
+		["Moon"] = "Mặt trăng",
+		["Moon Amulet"] = "Moon Amulet",
+		["Moon: waiting for 100 Moon Charms and generator access."] = "Moon: đang chờ 100 Moon Charm và quyền dùng máy tạo.",
+		["Movement"] = "Di chuyển",
+		["Movement owner: "] = "Quyền di chuyển: ",
+		["Mutations"] = "Mutation",
+		["Mythic"] = "Thần thoại",
+		["Natro Macro Branding"] = "Giao diện kiểu Natro Macro",
+		["Natro Patterns"] = "Mẫu chạy Natro",
+		["Nectar"] = "Nectar",
+		["Nectar Condenser"] = "Máy nén Nectar",
+		["Nectars"] = "Nectar",
+		["Neon Outline"] = "Viền Neon",
+		["New Bees Catch Up To Hive"] = "Ong mới tự nâng cấp theo tổ",
+		["Newly occupied slots catch up to the highest existing bee level, within your treat budget."] = "Các ô ong mới sẽ được cho ăn đuổi kịp cấp cao nhất trong tổ, trong giới hạn ngân sách Treat.",
+		["Next bee level is unaffordable; returning to farming"] = "Chưa đủ tiền lên cấp ong tiếp theo; quay lại farm",
+		["Next hive slot: "] = "Ô tổ ong tiếp theo: ",
+		["Next hive slot: 0?"] = "Ô tổ ong tiếp theo: 0?",
+		["Next item: "] = "Vật phẩm tiếp theo: ",
+		["Next item: ?"] = "Vật phẩm tiếp theo: ?",
+		["Next movement delay: "] = "Độ trễ bước tiếp: ",
+		["No amulet config set"] = "Chưa thiết lập cấu hình Amulet",
+		["No available item tokens found on this client"] = "Không thấy token vật phẩm nào khả dụng trên client này",
+		["No badges found"] = "Không tìm thấy Huy hiệu nào",
+		["No bee selected"] = "Chưa chọn ong nào",
+		["No beequips selected"] = "Chưa chọn Beequip nào",
+		["No beequips to delete selected"] = "Chưa chọn Beequip để xóa",
+		["No bees or rarities selected"] = "Chưa chọn loại ong hoặc độ hiếm nào",
+		["No bees selected"] = "Chưa chọn ong nào",
+		["No donatable stickers found"] = "Không tìm thấy Sticker có thể hiến",
+		["No egg types selected"] = "Chưa chọn loại Trứng nào",
+		["No hive slots are purchased automatically by this option."] = "Tùy chọn này không tự động mua ô tổ ong.",
+		["No materials selected"] = "Chưa chọn vật phẩm nào",
+		["No mods configured"] = "Chưa cấu hình chỉ số nào",
+		["No mutations selected"] = "Chưa chọn Mutation nào",
+		["No stickers selected"] = "Chưa chọn Sticker nào",
+		["No unprotected surplus bee to replace"] = "Không còn ong thường dư thừa nào để thay thế",
+		["No upgrades in the local log"] = "Chưa có nâng cấp trong nhật ký",
+		["No upgrades selected"] = "Chưa chọn nâng cấp nào",
+		["None"] = "Không có",
+		["Normal farming"] = "Cày bình thường",
+		["North"] = "Bắc",
+		["Number To Keep Of EACH Selected Type"] = "Số lượng giữ cho MỖI loại đã chọn",
+		["Observed toxin shots: "] = "Số phát độc ghi nhận: ",
+		["Off-Color Quest Glitter"] = "Glitter cho nhiệm vụ khác màu",
+		["Off-color quests"] = "Nhiệm vụ khác màu",
+		["Only Near Mobs on Rounds 10 and 20"] = "Chỉ đứng gần quái ở Round 10 và 20",
+		["Only chase a timed petal if estimated travel leaves this much time to catch it. Zero preserves current behavior."] = "Chỉ đuổi theo cánh hoa có thời gian nếu ước tính kịp tới trước chừng này giây. Đặt 0 để giữ hành vi mặc định.",
+		["Optimize Planters Automatically"] = "Tối ưu Planter tự động",
+		["Other Field Tokens Required For Link"] = "Số token khác cần có để nhặt Link",
+		["Other saved bee counts stay unchanged."] = "Số lượng đã lưu của các ong khác giữ nguyên.",
+		["Outline Boxes and Tabs"] = "Viền khung và các Tab",
+		["Outline Brightness"] = "Độ sáng viền",
+		["Outline Color Hue"] = "Sắc độ màu viền",
+		["Outline Thickness"] = "Độ dày viền",
+		["Overrides the quantity and spends as much available honey as the game allows on Royal Jelly. Auto-refills only when stock reaches your reserve."] = "Bỏ qua số lượng cài đặt và dùng toàn bộ Honey hiện có (trong giới hạn game) để mua Royal Jelly. Chỉ tự mua lại khi tồn kho chạm mức dự trữ.",
+		["Owned / reached"] = "Đã có / đạt",
+		["Passive"] = "Bị động (Passive)",
+		["Paste a route exported by Route Builder."] = "Hãy dán lộ trình được xuất từ Route Builder.",
+		["Paste exported route"] = "Dán lộ trình đã xuất",
+		["Pattern"] = "Mẫu chạy",
+		["Pattern Start"] = "Điểm bắt đầu mẫu",
+		["Pattern not found"] = "Không tìm thấy mẫu",
+		["Pattern with name "] = "Mẫu tên ",
+		["Penalize farming destinations near clusters of RBC enemies. Normal token collection keeps priority."] = "Giảm ưu tiên các điểm farm gần cụm quái RBC. Nhặt token thông thường vẫn được ưu tiên.",
+		["Pending purchase: "] = "Đang chờ mua: ",
+		["Per-Round Quest Preferences"] = "Ưu tiên nhiệm vụ theo từng Round",
+		["Petal Arrival Margin (seconds)"] = "Độ dư thời gian bắt cánh hoa (giây)",
+		["Plant During Day Only"] = "Chỉ trồng ban ngày",
+		["Plant During Night Only"] = "Chỉ trồng ban đêm",
+		["Plant Planters"] = "Trồng Planter",
+		["Planter"] = "Planter",
+		["Planter "] = "Planter ",
+		["Planter 1"] = "Planter 1",
+		["Planter 1: 0?"] = "Planter 1: 0?",
+		["Planter 2"] = "Planter 2",
+		["Planter 2: 0?"] = "Planter 2: 0?",
+		["Planter 3"] = "Planter 3",
+		["Planter 3: 0?"] = "Planter 3: 0?",
+		["Planter Timers"] = "Thời gian Planter",
+		["Planters"] = "Planter",
+		["Player Density"] = "Độ nặng nhân vật (Density)",
+		["Pollen"] = "Pollen",
+		["Pool "] = "Nhóm ",
+		["Prefer farming areas with more flowers (healthier spots). Avoids low-flower areas."] = "Ưu tiên cày ở khu vực có nhiều hoa (điểm khỏe). Tránh vùng hoa thưa.",
+		["Preferred Chase Field"] = "Bãi ưu tiên khi đuổi",
+		["Preferred Hive Level"] = "Cấp độ tổ ong mong muốn",
+		["Prepare To Kill Mondo Chick"] = "Chuẩn bị đánh Mondo Chick",
+		["Preset"] = "Mẫu thiết lập (Preset)",
+		["Print Timers"] = "In thời gian chờ",
+		["Priority"] = "Ưu tiên",
+		["Priority 1 is more important"] = "Ưu tiên 1 là quan trọng nhất",
+		["Priority Bees For Leveling"] = "Ong ưu tiên nâng cấp trước",
+		["Priority Bees For RBC"] = "Ong ưu tiên cho RBC",
+		["Priority Fields"] = "Bãi ưu tiên",
+		["Priority Tokens"] = "Token ưu tiên",
+		["Progression"] = "Tiến trình",
+		["Progression ready"] = "Tiến trình đã sẵn sàng",
+		["Progression: "] = "Tiến trình: ",
+		["Protected bee: skipped"] = "Ong được bảo vệ: bỏ qua",
+		["Puffshrooms"] = "Puffshroom",
+		["Purchase Cooldown (mins)"] = "Thời gian chờ mua (phút)",
+		["Purchase Treats To Level Up"] = "Mua Treat để lên cấp",
+		["Purchase was not confirmed; returning to farming before retry"] = "Chưa xác nhận được giao dịch mua; quay lại farm trước khi thử lại",
+		["QOL"] = "Tiện ích (QOL)",
+		["Quest Cogmowers"] = "Cogmower nhiệm vụ",
+		["Quest Mechsquitoes"] = "Mechsquito nhiệm vụ",
+		["Quest Mega Mechsquitoes"] = "Mega Mechsquito nhiệm vụ",
+		["Quest Preferences By Round"] = "Ưu tiên nhiệm vụ theo Round",
+		["Quest Settings"] = "Cài đặt Nhiệm vụ",
+		["Quests"] = "Nhiệm vụ",
+		["Quit After Round"] = "Thoát sau khi xong Round",
+		["RBC"] = "RBC",
+		["RBC Boosts"] = "Boost RBC",
+		["RBC Combat Tracking"] = "Theo dõi chiến đấu RBC",
+		["RBC GRAPH"] = "Biểu đồ RBC (RBC GRAPH)",
+		["RBC Materials"] = "Vật phẩm RBC",
+		["RBC Optimization"] = "Tối ưu RBC",
+		["RBC Upgrades"] = "Nâng cấp RBC",
+		["RBC automatic stingers will not spend below this inventory count."] = "Tự động dùng Stinger trong RBC sẽ không tiêu xuống dưới số lượng này.",
+		["RBC enabled"] = "Đang bật RBC",
+		["Rainbow GUI"] = "Giao diện cầu vồng (Rainbow)",
+		["Rainbow Speed (degrees/sec)"] = "Tốc độ đổi màu cầu vồng (độ/giây)",
+		["Rare"] = "Hiếm",
+		["Rare Puffshroom"] = "Puffshroom hiếm",
+		["Rare token labels and puffshrooms remain visible through walls."] = "Nhãn token hiếm và Puffshroom vẫn hiển thị xuyên tường.",
+		["Rares List"] = "Danh sách vật phẩm hiếm",
+		["Ready to harvest"] = "Sẵn sàng thu hoạch",
+		["Recent decisions (newest first):"] = "Quyết định gần đây (mới nhất trước):",
+		["Recovering field movement"] = "Đang khôi phục di chuyển trên bãi",
+		["Red"] = "Đỏ",
+		["Red Pollen"] = "Pollen Đỏ (Red)",
+		["Refresh Flames"] = "Làm mới Lửa",
+		["Rename Config"] = "Đổi tên Config",
+		["Repeatable Quest Toggles"] = "Nhiệm vụ Lặp lại",
+		["Require Field Booster"] = "Yêu cầu có Field Booster",
+		["Require the selected number of other visible tokens in the same field before deliberately collecting a Token Link. Applies to ordinary farming and RBC."] = "Yêu cầu đủ số token khác đang thấy trong cùng bãi trước khi chủ động nhặt Token Link. Áp dụng cho cả farm thường và RBC.",
+		["Required"] = "Bắt buộc",
+		["Required mods exceed pool amount"] = "Số chỉ số bắt buộc vượt quá số lượng của nhóm",
+		["Requires Auto Use Materials. Uses at most one vial per round while in a field."] = "Cần bật Tự động dùng Materials. Dùng tối đa 1 lọ mỗi round khi đang ở trong bãi.",
+		["Requires a field booster before using\nany other boosters"] = "Cần có Field Booster trước khi dùng\ncác loại booster khác",
+		["Reroll After Buying"] = "Quay lại sau khi mua",
+		["Reroll Bees For Digital"] = "Quay lại ong tìm Digital Bee",
+		["Reroll If Hive Color Not Met"] = "Quay lại nếu không đúng màu tổ ong",
+		["Reset Route"] = "Đặt lại lộ trình",
+		["Reset Timers"] = "Đặt lại bộ đếm",
+		["Reset When Converting"] = "Reset nhân vật khi đổi mật",
+		["Respawn When Shell"] = "Hồi sinh khi vào vỏ",
+		["Retreat Below Health (%)"] = "Rút lui dưới mức máu (%)",
+		["Right"] = "Phải",
+		["Robo Bear Challenge"] = "Thử thách Robo Bear (RBC)",
+		["Roll Double Passive"] = "Quay Double Passive",
+		["Roll Selected Bee Toward Target"] = "Quay ô ong đã chọn theo mục tiêu",
+		["Rolls surplus ungifted bees one jelly at a time. Never replaces gifted, mythic or event bees. Royal Jelly alone cannot produce all 40 gifted types."] = "Quay từng Royal Jelly lên các ong thường dư thừa. Không bao giờ đè lên ong Gifted, Mythic hay Event. Chỉ dùng Royal Jelly không thể ra đủ cả 40 loại Gifted.",
+		["Round "] = "Vòng ",
+		["Round 25 Opt"] = "Tối ưu Round 25",
+		["Round 5 / 15 Mechsquito Priority"] = "Ưu tiên Mechsquito ở Round 5 / 15",
+		["Rounds To Buy At"] = "Vòng mua nâng cấp",
+		["Rounds To Use At"] = "Vòng sử dụng",
+		["Route Builder"] = "Tạo lộ trình (Route Builder)",
+		["Route complete."] = "Đã hoàn thành lộ trình.",
+		["Route copied. Import Route accepts this export."] = "Đã sao chép lộ trình. Mục Nhập lộ trình hỗ trợ bản xuất này.",
+		["Route imported"] = "Đã nhập lộ trình",
+		["Route imported."] = "Đã nhập lộ trình.",
+		["Royal Jelly"] = "Royal Jelly",
+		["Royal Jelly Amount To Buy"] = "Số lượng Royal Jelly cần mua",
+		["Royal Jelly Budget Per Execution"] = "Giới hạn Royal Jelly mỗi lần chạy",
+		["Royal Jelly Reserve"] = "Giữ lại tối thiểu (Royal Jelly)",
+		["Royal Jelly cannot roll this type. Use its egg or the existing Gifted Basic tool."] = "Royal Jelly không quay ra được loại ong này. Hãy dùng Egg của nó hoặc tính năng Gifted Basic có sẵn.",
+		["Royal Jelly limit reached"] = "Đã đạt giới hạn Royal Jelly",
+		["Royal Jelly purchase queued"] = "Đã xếp hàng lệnh mua Royal Jelly",
+		["Run without autofarm"] = "Chạy không cần bật Autofarm",
+		["Runs independently of gear progression. Enabling with no types selected selects Ant, Moon, and Star. All options start off in a new config."] = "Chạy độc lập với tiến trình trang bị. Bật khi chưa chọn loại nào sẽ tự chọn Ant, Moon và Star. Mọi tùy chọn đều tắt ở config mới.",
+		["SSA and Hive Color"] = "SSA và Màu Tổ ong",
+		["STOPPED"] = "ĐÃ DỪNG",
+		["Save Config"] = "Lưu Config",
+		["Saved"] = "Đã lưu",
+		["Search"] = "Tìm kiếm",
+		["Search gear, tools or planters"] = "Tìm trang bị, dụng cụ hoặc Planter",
+		["Sel"] = "Chọn",
+		["Select Position"] = "Chọn vị trí ô ong",
+		["Select a bee first"] = "Hãy chọn một ô ong trước",
+		["Select an amulet type to progress."] = "Chọn ít nhất một loại Amulet để tiến trình hoạt động.",
+		["Select an occupied bee to roll"] = "Hãy chọn một ô đang có ong để quay",
+		["Select at least one bee type"] = "Hãy chọn ít nhất một loại ong",
+		["Select multiple types, set a count, then Apply."] = "Chọn nhiều loại ong, chỉnh số lượng rồi bấm Áp dụng.",
+		["Selected Config"] = "Config đang chọn",
+		["Selected Rounds"] = "Các Round đã chọn",
+		["Selected amulets are up to date; farming can continue."] = "Các Amulet đã chọn đều đã đạt; có thể tiếp tục farm.",
+		["Selected bee types are fed first until their level goals are reached, then the remaining hive is leveled."] = "Các loại ong được chọn sẽ được cho ăn trước tới khi đạt mục tiêu cấp, rồi mới tới phần còn lại.",
+		["Send Balloon Pollen"] = "Gửi Pollen bóng bay (Balloon)",
+		["Send Beequips"] = "Gửi Beequip",
+		["Send Console"] = "Gửi nhật ký Console",
+		["Send Dapper Bear Shop"] = "Gửi cửa hàng Dapper Bear",
+		["Send Digital Bee Drives"] = "Gửi Drive của Digital Bee",
+		["Send Disconnect"] = "Gửi báo mất kết nối",
+		["Send Items"] = "Gửi vật phẩm (Items)",
+		["Send Nectars"] = "Gửi Nectar",
+		["Send Planters"] = "Gửi Planter",
+		["Send Quest Done"] = "Gửi khi xong nhiệm vụ",
+		["Send Stickers"] = "Gửi Sticker",
+		["Send Test"] = "Gửi thử",
+		["Server Uptime: "] = "Thời gian máy chủ: ",
+		["Session Honey: "] = "Mật phiên này: ",
+		["Session Honey: 0?"] = "Mật phiên này: 0?",
+		["Settings"] = "Cài đặt",
+		["Share Jelly Beans"] = "Rải Jelly Bean",
+		["Shell Amulet"] = "Shell Amulet",
+		["Shift Lock"] = "Shift Lock",
+		["Shift Lock Direction"] = "Hướng Shift Lock",
+		["Short Farming Hops"] = "Bước farm ngắn",
+		["Show Atlas Console"] = "Hiện Atlas Console",
+		["Show Blender Messages"] = "Hiện thông báo Blender",
+		["Show Control Panel"] = "Hiện bảng điều khiển (Control Panel)",
+		["Show Real Potential"] = "Hiện Potential thật",
+		["Shows client-side enemy body and saw part bounds. Server damage hitboxes may differ."] = "Hiển thị vùng va chạm của quái và saw phía client. Hitbox sát thương thực trên server có thể khác.",
+		["Shows observed script state and decisions; no data is sent."] = "Hiển thị trạng thái và quyết định quan sát được của script; không gửi dữ liệu ra ngoài.",
+		["Shows the rarity and field once per puffshroom."] = "Hiển thị độ hiếm và bãi một lần cho mỗi Puffshroom.",
+		["Silver"] = "Bạc",
+		["Smart Farming and RBC"] = "Farm thông minh & RBC",
+		["Smart Token Links"] = "Token Link thông minh",
+		["Smiley"] = "Smiley",
+		["Smiley Buff Detour Limit (studs)"] = "Giới hạn rẽ nhặt buff Smiley (studs)",
+		["Smiley Token Wait Duration (secs)"] = "Thời gian chờ Token Smiley (giây)",
+		["Smiley preparation"] = "Chuẩn bị ăn Smiley",
+		["South"] = "Nam",
+		["Sprinkler Position"] = "Vị trí đặt Sprinkler",
+		["Sprout Rarity"] = "Độ hiếm Sprout",
+		["Sprout Settings"] = "Cài đặt Sprout",
+		["Stack Method"] = "Cách dùng Stacker",
+		["Stand In Precise Crosshair"] = "Đứng vào tâm ngắm Precise",
+		["Stand In Precise Crosshair At"] = "Đứng vào tâm Precise khi túi (%)",
+		["Star Amulet"] = "Star Amulet",
+		["Star Saw Whitelist"] = "Danh sách dùng Star Saw",
+		["Star Saw target"] = "Mục tiêu Star Saw",
+		["Start"] = "Bắt đầu",
+		["Start now from anywhere. Temporarily pauses the current task."] = "Chạy ngay từ bất kỳ đâu. Tạm dừng tác vụ hiện tại.",
+		["Starting item route at tween speed 40"] = "Bắt đầu lộ trình nhặt vật phẩm ở tốc độ Tween 40",
+		["Stay Closer to Enemies"] = "Đứng gần quái hơn",
+		["Stick Bug Amulet"] = "Stick Bug Amulet",
+		["Stick Bug Challenge"] = "Thử thách Stick Bug",
+		["Stickers"] = "Sticker",
+		["Stinger Reserve"] = "Giữ lại tối thiểu (Stinger)",
+		["Stingers Whitelist"] = "Danh sách dùng Stinger",
+		["Stop"] = "Dừng",
+		["Stop Everything"] = "Dừng tất cả",
+		["Stop Farming Vicious After Buying"] = "Ngừng farm Vicious sau khi mua",
+		["Stop On Any Gifted"] = "Dừng khi ra bất kỳ ong Gifted nào",
+		["Stop On Bee Rarity"] = "Dừng theo độ hiếm ong",
+		["Stopped on protected gifted, mythic or event bee"] = "Đã dừng vì gặp ong Gifted, Mythic hoặc Event được bảo vệ",
+		["Stopped. Resume the macro to check amulets."] = "Đã dừng. Tiếp tục macro để kiểm tra Amulet.",
+		["Stops Progression and Combat Vicious hunting once its egg is owned or hatched. Hatching and catch-up leveling continue. Turn this off to keep farming stingers after purchase."] = "Dừng săn Vicious ở Progression và Combat sau khi đã có trứng hoặc nở ong. Việc ấp trứng và nâng cấp bù vẫn tiếp tục. Tắt mục này nếu muốn tiếp tục farm Stinger.",
+		["Struggling: no pollen/goo progress for the configured stall delay, after 45s in the round."] = "Gặp khó khăn: tiến độ pollen/goo không đổi trong khoảng thời gian chờ đã cài, sau 45s trong round.",
+		["Studs to scan for flower density."] = "Số stud để quét mật độ hoa.",
+		["Stump Snail"] = "Stump Snail",
+		["Stump Snail: 0?"] = "Stump Snail: 0?",
+		["Supreme"] = "Tối thượng",
+		["Swap Field After (seconds)"] = "Đổi bãi sau (giây)",
+		["Sweep beneath a smiley for up to 5 seconds during an active goo quest, then claim it. Respects RBC's goo method."] = "Quét dưới Smiley tối đa 5 giây khi đang có nhiệm vụ Goo rồi mới nhặt. Tuân theo phương pháp Goo của RBC.",
+		["Sweeping bloom petal ring"] = "Đang quét vòng cánh hoa Bloom",
+		["Sweeping bloom petals"] = "Đang quét cánh hoa Bloom",
+		["Swirled Wax Planters"] = "Planter cày Swirled Wax",
+		["Target Bee Type"] = "Loại ong mục tiêu",
+		["Target Status"] = "Trạng thái mục tiêu",
+		["Target bee reached"] = "Đã quay trúng ong mục tiêu",
+		["Target roll cancelled"] = "Đã hủy quay ô ong mục tiêu",
+		["Target: "] = "Mục tiêu: ",
+		["The one-vial-per-round controller keeps this many vials in inventory."] = "Bộ điều khiển mỗi round một Cloud Vial sẽ giữ lại ít nhất chừng này lọ trong túi.",
+		["The route contains an unknown gear item or step."] = "Lộ trình chứa trang bị hoặc bước không xác định.",
+		["This feature is detected and can get you reset.\nAre you sure you want to enable it?"] = "Tính năng này dễ bị phát hiện và có thể khiến bạn bị reset.\nBạn có chắc chắn muốn bật không?",
+		["This hides names at hives (client side)"] = "Ẩn tên người chơi tại các tổ ong (chỉ hiển thị phía client)",
+		["This is for bug finding and fixing."] = "Dùng để tìm và sửa lỗi.",
+		["This is for bug finding and fixing. Shows live decisions, targets, movement, blockers, resource usage and recent actions."] = "Dùng để tìm và sửa lỗi. Hiển thị trực tiếp quyết định, mục tiêu, di chuyển, vật cản, tài nguyên tiêu hao và hành động gần đây.",
+		["This is only when 2nd SSA ability is active"] = "Chỉ áp dụng khi kỹ năng SSA thứ 2 đang bật",
+		["This is to avoid sticknymphs launching\nup and killing you"] = "Để tránh Stick Nymph hất tung\nvà giết bạn",
+		["This is useful for when you want to do\nthe next round manually"] = "Hữu ích khi bạn muốn tự đánh\nround tiếp theo bằng tay",
+		["This tracks where the starting and ending\npositions of mobs are using remotes for\nmore accurate dodging"] = "Theo dõi điểm bắt đầu và kết thúc của quái\nbằng remote để né chính xác hơn",
+		["This will detect which targets are from\nwhich bees and get all 3 targets if\n2 were hit by mistake while getting mark"] = "Phát hiện bia nào thuộc về ong nào\nvà bắn đủ cả 3 bia nếu\nlỡ bắn trúng 2 bia khi đang lấy Mark",
+		["This will not work if hide other players is enabled"] = "Sẽ không hoạt động nếu đang bật ẩn người chơi khác",
+		["This will plant POP in Bamboo Field"] = "Sẽ trồng Planter Of Plenty ở Bamboo Field",
+		["This will stop after finding an amulet\nto replace"] = "Sẽ tự dừng sau khi tìm được Amulet\nđể thay thế",
+		["Ticked rarities: every account drops everything for it"] = "Độ hiếm đã tick: mọi acc sẽ bỏ hết việc khác để đánh",
+		["Tickets"] = "Ticket",
+		["Time Before Spawning (seconds)"] = "Thời gian trước khi xuất hiện (giây)",
+		["Time To Harvest (hours)"] = "Thời gian thu hoạch (giờ)",
+		["Time To Kill Mondo Chick At (minutes)"] = "Thời điểm đánh Mondo Chick (phút)",
+		["Time To Wait (seconds)"] = "Thời gian chờ (giây)",
+		["Timers Error"] = "Lỗi bộ đếm",
+		["Tiếng Việt (Vietnamese)"] = "Tiếng Việt (Vietnamese)",
+		["Tokens"] = "Token",
+		["Top"] = "Trên",
+		["Top Left"] = "Trên trái",
+		["Top Right"] = "Trên phải",
+		["Toys"] = "Đồ chơi",
+		["Track Mobs"] = "Theo dõi vị trí Quái",
+		["Track Precise"] = "Theo dõi Precise",
+		["Track Star Saws"] = "Theo dõi Star Saw",
+		["Trail Color Hue"] = "Sắc độ màu vệt di chuyển",
+		["Train Stump Snail"] = "Đánh Stump Snail",
+		["Travelling / farming"] = "Đang di chuyển / cày",
+		["Treat Budget Per Execution"] = "Giới hạn Treat mỗi lần chạy",
+		["Treat Reserve"] = "Giữ lại tối thiểu (Treat)",
+		["Treat and Royal Jelly Purchases"] = "Mua Treat và Royal Jelly",
+		["Treat budget cannot cover the next full level"] = "Giới hạn Treat không đủ cho cấp tiếp theo",
+		["Treat buying follows your level goals and treat budget."] = "Việc mua Treat tuân theo mục tiêu cấp và giới hạn Treat.",
+		["Treat limit reached"] = "Đã đạt giới hạn Treat",
+		["Treats spent: "] = "Treat đã dùng: ",
+		["Tunnel Bear: 0?"] = "Tunnel Bear: 0?",
+		["Tween"] = "Tween",
+		["Tween In Circle"] = "Tween theo vòng tròn",
+		["Tween Speed"] = "Tốc độ Tween",
+		["Tween kill method requires\ntween movement"] = "Cách đánh Tween yêu cầu\nbật di chuyển Tween",
+		["Tween must be enabled in config tab"] = "Phải bật Tween trong tab Cấu hình",
+		["Ungifted"] = "Thường (Ungifted)",
+		["Ungifted Bee Types Allowed"] = "Các loại ong thường được giữ",
+		["Up"] = "Lên",
+		["Upgrade Settings"] = "Cài đặt nâng cấp",
+		["Upgrade Star Amulet Once Per Tier"] = "Nâng cấp Star Amulet mỗi bậc một lần",
+		["Uptime: "] = "Thời gian chạy: ",
+		["Uptime: 00:00:00"] = "Thời gian chạy: 00:00:00",
+		["Use After Interval"] = "Dùng theo chu kỳ",
+		["Use Coconut At Percentage"] = "Dùng Dừa khi túi đạt (%)",
+		["Use Coconut To Convert"] = "Dùng Dừa để đổi mật",
+		["Use Drives On Certain Rounds"] = "Dùng Drive ở các Round chỉ định",
+		["Use Enzymes For Converting Balloon"] = "Dùng Enzymes khi đổi Bóng",
+		["Use Glitter in selected fields/rounds for off-color or struggling pollen/goo quests, using your selected trigger. Respects the shared 15-minute Glitter timer."] = "Dùng Glitter ở các bãi/round đã chọn cho nhiệm vụ khác màu hoặc bị kẹt tiến độ pollen/goo theo điều kiện kích hoạt. Tôn trọng bộ đếm chung 15 phút của Glitter.",
+		["Use Jump Shortcuts"] = "Dùng đường tắt nhảy",
+		["Use One Cloud Vial"] = "Dùng tối đa 1 Cloud Vial",
+		["Use Pattern"] = "Dùng mẫu chạy",
+		["Use Red Cannon"] = "Dùng pháo đỏ (Red Cannon)",
+		["Use Royal Jelly"] = "Dùng Royal Jelly",
+		["Use Snowflake At Percentage"] = "Dùng Bông tuyết khi túi đạt (%)",
+		["Use Snowflake To Convert"] = "Dùng Bông tuyết để đổi mật",
+		["Use Strawberry After (seconds)"] = "Dùng Strawberry sau (giây)",
+		["Use Tickets"] = "Dùng Ticket",
+		["Use Tools"] = "Dùng Công cụ",
+		["Use Toys"] = "Dùng Đồ chơi",
+		["Use Until Star Saw"] = "Dùng đến khi Star Saw",
+		["Use When Gummy Star"] = "Dùng khi có Gummy Star",
+		["Use When Pop Star"] = "Dùng khi có Pop Star",
+		["Use When Scorching Star"] = "Dùng khi có Scorching Star",
+		["Use this at your own risk"] = "Dùng tính năng này tự chịu rủi ro",
+		["Use this ordered route"] = "Dùng lộ trình theo thứ tự này",
+		["Uses beans only with another player nearby in the same field. They still need to collect the beans to grant the sharing buff."] = "Chỉ dùng Jellybean khi có người chơi khác ở gần trong cùng bãi. Họ vẫn cần nhặt hạt đậu để kích hoạt buff chia sẻ.",
+		["Uses growth, nectar time left, and field bonuses."] = "Tính theo độ lớn, thời gian Nectar còn lại và thưởng bãi.",
+		["Using default keep counts"] = "Đang dùng số lượng giữ mặc định",
+		["Vicious Bee"] = "Vicious Bee",
+		["Vicious Bee is hatched"] = "Vicious Bee đã được ấp",
+		["Vicious claim unavailable"] = "Hiện chưa thể nhận Vicious Bee",
+		["Vicious claimer unavailable"] = "Điểm nhận Vicious Bee chưa khả dụng",
+		["Vicious egg ready: waiting for a newly bought empty slot"] = "Trứng Vicious đã sẵn sàng: đang chờ ô tổ trống mới mua",
+		["View / Select Bee"] = "Xem / Chọn ô ong",
+		["View Hitboxes"] = "Hiện Hitbox",
+		["View Hive"] = "Xem Tổ ong",
+		["View Movement Trail"] = "Hiện đường di chuyển",
+		["View Saved Keep Counts"] = "Xem số lượng giữ đã lưu",
+		["Visibility and Alerts"] = "Hiển thị và Cảnh báo",
+		["Wait Before Converting"] = "Chờ trước khi đổi mật",
+		["Wait For Baby Love"] = "Chờ Baby Love",
+		["Waiting for character"] = "Đang chờ nhân vật",
+		["Waiting for generator requirements."] = "Đang chờ đủ điều kiện máy tạo Amulet.",
+		["Waiting for player data; farming continues."] = "Đang chờ dữ liệu người chơi; vẫn tiếp tục farm.",
+		["Waiting for the active amulet roller to finish."] = "Đang chờ bộ quay Amulet hiện tại hoàn tất.",
+		["Waiting for the amulet generators to load."] = "Đang chờ các máy tạo Amulet tải xong.",
+		["Waiting for updated bee bond"] = "Đang chờ cập nhật điểm Bond của ong",
+		["Walk"] = "Đi bộ (Walk)",
+		["Walk Speed"] = "Tốc độ đi bộ",
+		["Walk Speed Multiplier"] = "Hệ số nhân tốc độ đi bộ",
+		["Walk speeds above 70 and tween speeds above 12 are risky"] = "Tốc độ đi bộ trên 70 và tốc độ Tween trên 12 có rủi ro cao",
+		["WalkSpeed: "] = "Tốc độ đi: ",
+		["Wanted Field Boost"] = "Mức Boost bãi mong muốn",
+		["Warning"] = "Cảnh báo",
+		["Warning: Deleting atlasplanters.json will reset all timers."] = "Cảnh báo: Xóa atlasplanters.json sẽ đặt lại mọi bộ đếm.",
+		["Webhook"] = "Webhook",
+		["Webhook Interval (minutes)"] = "Chu kỳ gửi Webhook (phút)",
+		["Webhook Settings"] = "Cài đặt Webhook",
+		["Webhook URL"] = "Đường dẫn Webhook (URL)",
+		["West"] = "Tây",
+		["When Struggling"] = "Khi gặp khó khăn",
+		["White"] = "Trắng",
+		["White Pollen"] = "Pollen Trắng (White)",
+		["Wind Shrine"] = "Đền Gió (Wind Shrine)",
+		["Wind Shrine Favour"] = "Favour Wind Shrine",
+		["Windy Bee"] = "Windy Bee",
+		["X"] = "X",
+		["YOUR ROUTE"] = "LỘ TRÌNH CỦA BẠN",
+		["You must enable at least one planter to harvest"] = "Bạn phải bật ít nhất một Planter để thu hoạch",
+		["You must enable at least one planter to plant"] = "Bạn phải bật ít nhất một Planter để trồng",
+		["You must enable the red cannon"] = "Bạn phải bật Đại bác Đỏ",
+		["You must join the bss group"] = "Bạn phải tham gia nhóm BSS",
+		["You must select a harvest condition"] = "Bạn phải chọn một điều kiện thu hoạch",
+		["You must select at least one nectar"] = "Bạn phải chọn ít nhất một Nectar",
+		["You must select at least one nectar type"] = "Bạn phải chọn ít nhất một loại Nectar",
+		["You must select at least one planter"] = "Bạn phải chọn ít nhất một Planter",
+		["You must select at least one planter\nfor cycle 1"] = "Bạn phải chọn ít nhất một Planter\ncho chu kỳ 1",
+		["You need to have atlas in your\nautoexec folder"] = "Bạn cần đặt script Atlas trong\nthư mục autoexec",
+		["Your Hive Color"] = "Màu tổ ong của bạn",
+		["Your executor is not supported."] = "Trình thực thi của bạn không được hỗ trợ.",
+		["Your exploit does not support hooking functions"] = "Trình thực thi của bạn không hỗ trợ hook hàm",
+		["Zone Mode From Level"] = "Bật chế độ khu vực từ cấp",
+		["active"] = "đang bật",
+		["idle"] = "rảnh",
+		["inactive"] = "chưa bật",
+		["n/a"] = "không có",
+		["none"] = "không có",
+		["unavailable"] = "chưa có dữ liệu",
+		["unknown field"] = "bãi không xác định",
+		["waiting"] = "đang chờ",
+	}
+
+	local function tr(text)
+		if type(text) ~= "string" then return text end
+		if not state or state.language ~= "vi" then return text end
+		local exact = viDict[text]
+		if exact ~= nil then return exact end
+
+		-- Dynamic prefix / pattern translations
+		local a, b, c
+		a = string.match(text, "^Uptime: (.+)$")
+		if a then return "Thời gian chạy: " .. a end
+		a = string.match(text, "^Server Uptime: (.+)$")
+		if a then return "Thời gian máy chủ: " .. a end
+		a = string.match(text, "^Session Honey: (.+)$")
+		if a then return "Mật phiên này: " .. a end
+		a = string.match(text, "^Honey per Hour: (.+)$")
+		if a then return "Mật mỗi giờ: " .. a end
+		a, b = string.match(text, "^(.+) drives fed to Digital / hour: (.+)$")
+		if a then return (viDict[a] or a) .. " Drive đã cho Digital / giờ: " .. (viDict[b] or b) end
+		a = string.match(text, "^Amount Left: (.+)$")
+		if a then return "Còn lại: " .. a end
+		a = string.match(text, "^Round (%d+)$")
+		if a then return "Vòng " .. a end
+		a = string.match(text, "^Planter (%d+)$")
+		if a then return "Planter " .. a end
+		a = string.match(text, "^Cycle (%d+)$")
+		if a then return "Chu kỳ " .. a end
+		a = string.match(text, "^Field (%d+)$")
+		if a then return "Bãi " .. a end
+		a = string.match(text, "^Field: (.+)$")
+		if a then return "Bãi: " .. a end
+		a = string.match(text, "^Farm (.+) Nectar$")
+		if a then return "Cày " .. a .. " Nectar" end
+		a = string.match(text, "^Auto (.+) is still running$")
+		if a then return "Tự động " .. a .. " vẫn đang chạy" end
+		a = string.match(text, "^Failed to hook function:\n(.+)$")
+		if a then return "Không thể hook hàm:\n" .. a end
+		a = string.match(text, "^Favour: (.+)$")
+		if a then return "Favour: " .. a end
+		a = string.match(text, "^Next item: (.+)$")
+		if a then return "Vật phẩm tiếp theo: " .. a end
+		a = string.match(text, "^Next hive slot: (.+)$")
+		if a then return "Ô tổ ong tiếp theo: " .. a end
+		a = string.match(text, "^Preset set to (.+)$")
+		if a then return "Đã đặt mẫu thành " .. (viDict[a] or a) end
+		a, b = string.match(text, "^Set autoload for (.+) to (.+)$")
+		if a then return "Đã đặt tự tải cho " .. a .. " thành " .. b end
+		a = string.match(text, "^Renamed config to (.+)$")
+		if a then return "Đã đổi tên Config thành " .. a end
+		a = string.match(text, "^Exported config (.+) to clipboard$")
+		if a then return "Đã xuất Config " .. a .. " vào clipboard" end
+		a = string.match(text, "^Are you sure you want to delete\nconfig (.+)%?$")
+		if a then return "Bạn có chắc muốn xóa\nConfig " .. a .. " không?" end
+		a = string.match(text, "^Deleted config (.+)$")
+		if a then return "Đã xóa Config " .. a end
+		a = string.match(text, "^Created config (.+)$")
+		if a then return "Đã tạo Config " .. a end
+		a = string.match(text, "^Imported config as (.+)$")
+		if a then return "Đã nhập Config thành " .. a end
+		a = string.match(text, "^Loaded custom pattern (.+)$")
+		if a then return "Đã tải mẫu tùy chỉnh " .. a end
+		a = string.match(text, "^Pattern with name (.+) already exists$")
+		if a then return "Mẫu tên " .. a .. " đã tồn tại" end
+		a = string.match(text, "^Deleted custom pattern (.+)$")
+		if a then return "Đã xóa mẫu tùy chỉnh " .. a end
+		a = string.match(text, "^Copied custom pattern (.+)$")
+		if a then return "Đã sao chép mẫu tùy chỉnh " .. a end
+		a = string.match(text, "^Saved keep counts for (%d+) bee types$")
+		if a then return "Đã lưu số lượng giữ cho " .. a .. " loại ong" end
+		a = string.match(text, "^Saved level targets for (%d+) bee types$")
+		if a then return "Đã lưu mục tiêu cấp cho " .. a .. " loại ong" end
+		a = string.match(text, "^Queued roll at (.+); protected results stop rolling$")
+		if a then return "Đã xếp hàng quay tại " .. a .. "; gặp ong được bảo vệ sẽ dừng" end
+		a = string.match(text, "^Not enough (.+)$")
+		if a then return "Không đủ " .. (viDict[a] or a) end
+		a = string.match(text, "^Game rejected (.+); retry delayed$")
+		if a then return "Game từ chối " .. a .. "; sẽ thử lại sau" end
+		a, b = string.match(text, "^(.+) used at (.+)$")
+		if a then return "Đã dùng " .. a .. " tại " .. b end
+		a, b = string.match(text, "^Purchased (%d+) (.+)$")
+		if a then return "Đã mua " .. a .. " " .. b end
+		a = string.match(text, "^Waiting for (.+) purchase confirmation; no repeat purchase$")
+		if a then return "Đang chờ xác nhận mua " .. a .. "; không mua lặp lại" end
+		a = string.match(text, "^Cannot afford (.+) or price unavailable$")
+		if a then return "Không đủ tiền mua " .. a .. " hoặc chưa có giá" end
+		a = string.match(text, "^Game rejected (.+) purchase$")
+		if a then return "Game từ chối giao dịch mua " .. a end
+		a, b = string.match(text, "^Leveling (.+) at (.+)$")
+		if a then return "Đang nâng cấp " .. a .. " tại " .. b end
+		a = string.match(text, "^Vicious: (%d+) / 250 stingers; enable farming to hunt$")
+		if a then return "Vicious: " .. a .. " / 250 stinger; bật farm để săn" end
+		a, b = string.match(text, "^Hidden items: (%d+) reached, (%d+) collected · tween speed 40$")
+		if a then return "Vật phẩm ẩn: đã tới " .. a .. ", đã nhặt " .. b .. " · tốc độ tween 40" end
+		a = string.match(text, "^Hidden item route time limit reached: (%d+) collected$")
+		if a then return "Hết thời gian lộ trình vật phẩm ẩn: đã nhặt " .. a end
+		a, b = string.match(text, "^Hidden item route complete: (%d+) reached, (%d+) collected$")
+		if a then return "Hoàn thành lộ trình vật phẩm ẩn: đã tới " .. a .. ", đã nhặt " .. b end
+		a = string.match(text, "^Item route stopped: (.+)$")
+		if a then return "Đã dừng lộ trình vật phẩm: " .. a end
+		a = string.match(text, "^Progression paused: (.+)$")
+		if a then return "Tiến trình tạm dừng: " .. a end
+		a = string.match(text, "^Gifted types observed on this account: (%d+) / 40$")
+		if a then return "Loại ong Gifted đã thấy trên tài khoản này: " .. a .. " / 40" end
+		a = string.match(text, "^Equipped (.+); progression resumed%.$")
+		if a then return "Đã đeo " .. a .. "; tiếp tục tiến trình." end
+		a = string.match(text, "^Need (.+) Honey; farming continues%.$")
+		if a then return "Cần " .. a .. " Honey; vẫn tiếp tục farm." end
+		a, b = string.match(text, "^Need (%d+) (.+); farming continues%.$")
+		if a then return "Cần " .. a .. " " .. b .. "; vẫn tiếp tục farm." end
+		a = string.match(text, "^Star: (.+)$")
+		if a then return "Star: " .. tr(a) end
+		a = string.match(text, "^Waiting for (.+) confirmation%.$")
+		if a then return "Đang chờ xác nhận " .. a .. "." end
+		a = string.match(text, "^Obtaining (.+)$")
+		if a then return "Đang lấy " .. a end
+		a, b, c = string.match(text, "^Detected (.+) progression · (%d+) bees · (%d+) remaining steps$")
+		if a then return "Nhận diện tiến trình " .. (viDict[a] or a) .. " · " .. b .. " ong · còn " .. c .. " bước" end
+		a, b = string.match(text, "^Detected (%d+) editable steps for your (.+) hive%. Tickets are off%.$")
+		if a then return "Nhận diện " .. a .. " bước chỉnh sửa cho tổ " .. (viDict[b] or b) .. ". Đang tắt Ticket." end
+		a, b = string.match(text, "^Step (%d+) · Reach (%d+) bees$")
+		if a then return "Bước " .. a .. " · Đạt " .. b .. " ong" end
+		a, b = string.match(text, "^Step (%d+) · (.+)$")
+		if a then return "Bước " .. a .. " · " .. b end
+		a = string.match(text, "^Blender · (.+)$")
+		if a then return "Máy xay (Blender) · " .. a end
+		a, b, c = string.match(text, "^Crafting (.+) (.+) for (.+)$")
+		if a then return "Đang chế " .. a .. " " .. b .. " cho " .. c end
+		a, b, c = string.match(text, "^Farming (.+) · need (.+) (.+)$")
+		if a then return "Đang cày " .. a .. " · cần " .. b .. " " .. c end
+		a = string.match(text, "^Unlock a field for (.+)$")
+		if a then return "Hãy mở khóa bãi cho " .. a end
+		a, b, c = string.match(text, "^Waiting for (.+) (.+) for (.+)$")
+		if a then return "Đang chờ " .. a .. " " .. b .. " cho " .. c end
+		a = string.match(text, "^Reach (%d+) bees$")
+		if a then return "Đạt " .. a .. " ong" end
+		a = string.match(text, "^Focusing (.+) after pollen$")
+		if a then return "Đang tập trung " .. a .. " sau khi lấy phấn" end
+		a = string.match(text, "^At destination: (.+)$")
+		if a then return "Đã tới đích: " .. (viDict[a] or a) end
+		a = string.match(text, "^Projectile tracking unavailable; using visible enemy geometry%.\n(.+)$")
+		if a then return "Không thể theo dõi đạn bay; đang dùng vị trí quái hiển thị.\n" .. a end
+		a = string.match(text, "^You must select at least one planter\nfor cycle (%d+)$")
+		if a then return "Bạn phải chọn ít nhất một Planter\ncho chu kỳ " .. a end
+		a, b = string.match(text, "^(%a+) Puffshroom %- (.+)$")
+		if a then return (viDict[a] or a) .. " Puffshroom - " .. (viDict[b] or b) end
+		a = string.match(text, "^Planter (%d+): 0%?$")
+		if a then return "Planter " .. a .. ": 0?" end
+		if string.find(text, "Harvest paused (Auto Planters off)", 1, true) then
+			return (string.gsub(text, "Harvest paused %(Auto Planters off%)", "Tạm dừng thu hoạch (Tự động Planter đang tắt)"))
+		end
+		if string.find(text, "Harvest paused (smoking)", 1, true) then
+			return (string.gsub(text, "Harvest paused %(smoking%)", "Tạm dừng thu hoạch (đang bốc khói)"))
+		end
+		if string.find(text, "Harvest ETA unavailable", 1, true) then
+			return (string.gsub(text, "Harvest ETA unavailable", "Chưa ước tính được thời gian thu hoạch"))
+		end
+		if string.find(text, "Ready to harvest", 1, true) then
+			return (string.gsub(text, "Ready to harvest", "Sẵn sàng thu hoạch"))
+		end
+		if string.find(text, "Est. harvest in ", 1, true) then
+			return (string.gsub(text, "Est%. harvest in ", "Dự kiến thu hoạch sau "))
+		end
+		if string.find(text, " left", 1, true) then
+			return (string.gsub(text, " left", " còn lại"))
+		end
+		a = string.match(text, "^Auto (.+)$")
+		if a then return "Tự động " .. (viDict[a] or a) end
+		return text
+	end
+
+	i18n = { dict = viDict, tr = tr }
+end
+
 local ui = {}
 local uiParts = {}
 
@@ -1704,6 +2965,34 @@ if _G.atlas then
 
 	while not (not _G.atlas or not (os.clock() - now < 3)) do
 		RunService.Heartbeat:Wait()
+	end
+end
+
+local i18nRefreshers = {}
+local i18nCallbacks = {}
+local tabRawNames = {}
+
+ui.Tr = function(text)
+	return i18n.tr(text)
+end
+
+ui.TrFmt = function(template, ...)
+	return string.format(i18n.tr(template), ...)
+end
+
+ui.OnLanguageChange = function(fn)
+	if type(fn) == "function" then
+		table.insert(i18nCallbacks, fn)
+	end
+end
+
+ui.SetLanguage = function(lang)
+	state.language = (lang == "vi") and "vi" or "en"
+	for _, entry in ipairs(i18nRefreshers) do
+		pcall(entry)
+	end
+	for _, fn in ipairs(i18nCallbacks) do
+		pcall(fn, state.language)
 	end
 end
 
@@ -2307,7 +3596,10 @@ do
 
 		local clone = uiParts.bar:Clone()
 		local indicator = clone.Indicator
-		clone.Title.Text = "Atlas Console"
+		clone.Title.Text = ui.Tr("Atlas Console")
+		table.insert(i18nRefreshers, function()
+			clone.Title.Text = ui.Tr("Atlas Console")
+		end)
 		clone.Parent = Frame8
 
 		clone.InputBegan:Connect(function(n)
@@ -2621,7 +3913,7 @@ do
 	local TextBox = Instance.new("TextBox")
 	TextBox.BackgroundTransparency = 1
 	TextBox.Font = Enum.Font.GothamBold
-	TextBox.PlaceholderText = "Search"
+	TextBox.PlaceholderText = ui.Tr("Search")
 	TextBox.PlaceholderColor3 = Color3.fromRGB(237, 237, 237)
 	TextBox.Text = ""
 	TextBox.TextColor3 = Color3.fromRGB(237, 237, 237)
@@ -2629,6 +3921,9 @@ do
 	TextBox.Position = UDim2.new(0, 0, 0, 0)
 	TextBox.Size = UDim2.new(1, 0, 0, 23)
 	TextBox.Parent = Frame10
+	table.insert(i18nRefreshers, function()
+		TextBox.PlaceholderText = ui.Tr("Search")
+	end)
 	local ImageLabel4 = Instance.new("ImageLabel")
 	ImageLabel4.Name = "SearchIcon"
 	ImageLabel4.BackgroundTransparency = 1
@@ -2638,15 +3933,20 @@ do
 	ImageLabel4.Parent = Frame10
 
 	TextBox.Changed:Connect(function()
-		if #TextBox.Text > 0 and TextBox.Text ~= "Search" then
+		if #TextBox.Text > 0 and TextBox.Text ~= "Search" and TextBox.Text ~= ui.Tr("Search") then
+			local query = string.lower(TextBox.Text)
 			for _, child in ipairs(ScrollingFrame:GetChildren()) do
 				if child.Name == "TextButton" then
-					child.Visible = string.find(string.lower(child.Text), string.lower(TextBox.Text), 1, true) ~= nil
+					local rawTab = tabRawNames[child]
+					child.Visible = string.find(string.lower(child.Text), query, 1, true) ~= nil
+						or (rawTab ~= nil and string.find(string.lower(rawTab), query, 1, true) ~= nil)
 				end
 			end
 
 			for _, fieldClone in pairs(fieldClones) do
-				if string.find(string.lower(fieldClone[1]), string.lower(TextBox.Text), 1, true) then
+				local rawField = fieldClone[1]
+				if string.find(string.lower(rawField), query, 1, true)
+					or string.find(string.lower(ui.Tr(rawField)), query, 1, true) then
 					fieldClone[2].Visible = true
 				end
 			end
@@ -2661,7 +3961,11 @@ do
 
 	ui.AddTab = function(tabName, image, twoColumn, v71)
 		local clone = uiParts.tabbutton:Clone()
-		clone.Text = "        " .. tabName
+		clone.Text = "        " .. ui.Tr(tabName)
+		tabRawNames[clone] = tabName
+		table.insert(i18nRefreshers, function()
+			clone.Text = "        " .. ui.Tr(tabName)
+		end)
 		clone.Parent = ScrollingFrame
 		clone.TabIcon.Image = image
 		local ScrollingFrame2 = Instance.new("ScrollingFrame")
@@ -2768,7 +4072,10 @@ do
 				end
 			end
 
-			textButton.Text = "   " .. folderName
+			textButton.Text = "   " .. ui.Tr(folderName)
+			table.insert(i18nRefreshers, function()
+				textButton.Text = "   " .. ui.Tr(folderName)
+			end)
 			clone4.Parent = isDesktop and useRightColumn and clone2 or clone3
 
 			folderApi.AddHorizontalAlignment = function(n)
@@ -2783,10 +4090,17 @@ do
 
 			folderApi.AddLabel = function(n)
 				local L = uiParts.label:Clone()
-				L.Text = n
+				local lastRendered = ui.Tr(n)
+				L.Text = lastRendered
 				L.Size = UDim2.new(1, 0, 0, 17)
 				L.Parent = box
 				table.insert(fieldClones, { n, clone })
+				table.insert(i18nRefreshers, function()
+					if L.Text == n or L.Text == lastRendered then
+						lastRendered = ui.Tr(n)
+						L.Text = lastRendered
+					end
+				end)
 				return L
 			end
 
@@ -2798,7 +4112,10 @@ do
 					clone5.Size = UDim2.new(0, width, 0, 20)
 				end
 
-				clone5.Text = text
+				clone5.Text = ui.Tr(text)
+				table.insert(i18nRefreshers, function()
+					clone5.Text = ui.Tr(text)
+				end)
 				clone5.Parent = box
 
 				clone5.MouseButton1Click:Connect(function()
@@ -2827,10 +4144,11 @@ do
 
 			folderApi.AddSwitch = function(text, callback, configSource, configKey, options)
 				local switchApi = {}
+				local rawTitle = text
 				local clone5 = uiParts.switch:Clone()
 				local switch = clone5.Switch
 				local title2 = switch.Title
-				title2.Text = text
+				title2.Text = ui.Tr(rawTitle)
 				clone5.Parent = box
 
 				if not (not options or not options.Tooltip) then
@@ -2845,7 +4163,7 @@ do
 					ImageButton2.Parent = clone5
 
 					ImageButton2.MouseButton1Click:Connect(function()
-						ui.Notify(text, options.Tooltip)
+						ui.Notify(ui.Tr(rawTitle), ui.Tr(options.Tooltip))
 					end)
 				end
 
@@ -2854,7 +4172,7 @@ do
 
 				if not (not configTable or not configTable[configKey]) then
 					if not (not options or not options.Tween or cfg.vars.movement ~= "Walk") then
-						ui.Notify(text, "Tween must be enabled in config tab")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("Tween must be enabled in config tab"))
 						configTable[configKey] = false
 						saveConfig()
 
@@ -2862,7 +4180,7 @@ do
 							callback(false)
 						end
 					elseif not (not options or not options.Hook or not (not isfunctionhooked or not restorefunction or not setthreadidentity or not getthreadidentity or getthreadidentity() < 8)) then
-						ui.Notify(text, "Your exploit does not support hooking functions")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("Your exploit does not support hooking functions"))
 						configTable[configKey] = false
 						saveConfig()
 
@@ -2870,7 +4188,7 @@ do
 							callback(false)
 						end
 					elseif not (not options or not options.FaceFires or cfg.face.fires) then
-						ui.Notify(text, "Face fires must be enabled")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("Face fires must be enabled"))
 						configTable[configKey] = false
 						saveConfig()
 					elseif not options or not options.Cannon or cfg.vars.movement ~= "Walk" or cfg.vars.cannon then
@@ -2882,12 +4200,12 @@ do
 								callback(true)
 							end
 						else
-							ui.Notify(text, "You must join the bss group")
+							ui.Notify(ui.Tr(rawTitle), ui.Tr("You must join the bss group"))
 							configTable[configKey] = false
 							saveConfig()
 						end
 					else
-						ui.Notify(text, "You must enable the red cannon")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("You must enable the red cannon"))
 						configTable[configKey] = false
 						saveConfig()
 					end
@@ -2895,17 +4213,17 @@ do
 
 				switch.MouseButton1Click:Connect(function()
 					if not isOn and options and options.Tween and cfg.vars.movement == "Walk" then
-						ui.Notify(text, "Tween must be enabled in config tab")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("Tween must be enabled in config tab"))
 					elseif not isOn and options and options.Hook and (not isfunctionhooked or not restorefunction or not setthreadidentity or not getthreadidentity or getthreadidentity() < 8) then
-						ui.Notify(text, "Your exploit does not support hooking functions")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("Your exploit does not support hooking functions"))
 					elseif not isOn and options and options.FaceFires and not cfg.face.fires and not cfg.rbc.betterrefreshflames then
-						ui.Notify(text, "Face fires must be enabled")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("Face fires must be enabled"))
 					elseif not isOn and options and options.Cannon and cfg.vars.movement == "Walk" and not cfg.vars.cannon then
-						ui.Notify(text, "You must enable the red cannon")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("You must enable the red cannon"))
 					elseif not isOn and options and options.Group and not localPlayer:IsInGroup(3982592) then
-						ui.Notify(text, "You must join the bss group")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("You must join the bss group"))
 					elseif not isOn and options and options.Bee and not cfg.hive.bee then
-						ui.Notify(text, "No bee selected")
+						ui.Notify(ui.Tr(rawTitle), ui.Tr("No bee selected"))
 					else
 						isOn = not isOn
 						switch.Text = isOn and utf8.char(10003) or ""
@@ -2936,8 +4254,12 @@ do
 				end
 
 				switchApi.SetTitle = function(text2)
-					title2.Text = text2
+					rawTitle = text2
+					title2.Text = ui.Tr(rawTitle)
 				end
+				table.insert(i18nRefreshers, function()
+					title2.Text = ui.Tr(rawTitle)
+				end)
 
 				switchApi.IsVisible = function()
 					return clone5.Visible
@@ -2960,7 +4282,10 @@ do
 					clone5.Size = UDim2.new(0, options.Size, 0, 20)
 				end
 
-				textBox.PlaceholderText = placeholderText
+				textBox.PlaceholderText = ui.Tr(placeholderText)
+				table.insert(i18nRefreshers, function()
+					textBox.PlaceholderText = ui.Tr(placeholderText)
+				end)
 				clone5.Parent = box
 
 				textBox.FocusLost:Connect(function()
@@ -3002,6 +4327,10 @@ do
 			folderApi.AddDropdown = function(dropdownTitle, items, itemsAreKeyed, callback, configSource, configKey, options)
 				local isOpen = false
 				local selected = {}
+				local buttonKeys = {}
+				local buttonMeta = {}
+				local rawTitle = dropdownTitle
+				local currentSingleValue = nil
 				local dropdownApi = {}
 				local clone5 = uiParts.dropdown:Clone()
 
@@ -3013,7 +4342,7 @@ do
 				local objects = box2.Objects
 				local textButton2 = clone5.TextButton
 				local indicator = textButton2.Indicator
-				textButton2.Text = "   " .. dropdownTitle
+				textButton2.Text = "   " .. ui.Tr(rawTitle)
 				clone5.Parent = box
 				local blacklist = options and options.Blacklist
 				local multiple = options and options.Multiple
@@ -3023,7 +4352,8 @@ do
 
 				if not multiple and not (not configTable or not configTable[configKey]) then
 					local currentValue = configTable[configKey]
-					textButton2.Text = "   " .. dropdownTitle .. ": " .. currentValue
+					currentSingleValue = currentValue
+					textButton2.Text = "   " .. ui.Tr(rawTitle) .. ": " .. ui.Tr(tostring(currentValue))
 
 					if callback then
 						callback(currentValue, currentValue)
@@ -3034,7 +4364,8 @@ do
 					if newValue then
 						if not multiple or not itemsAreKeyed then
 							if not multiple then
-								textButton2.Text = "   " .. dropdownTitle .. ": " .. newValue
+								currentSingleValue = newValue
+								textButton2.Text = "   " .. ui.Tr(rawTitle) .. ": " .. ui.Tr(tostring(newValue))
 							else
 								for _, itemName in ipairs(items) do
 									local itemValue = newValue[itemName]
@@ -3042,9 +4373,11 @@ do
 
 									if itemValue then
 										for _, child in ipairs(objects:GetChildren()) do
-											if child.ClassName == "TextButton" then
-												if child.Text == "   " .. itemName then
-													child.Text = "   " .. utf8.char(10003) .. " " .. itemName
+											local meta = buttonMeta[child]
+											if meta and meta.key == itemName then
+												child.Text = "   " .. utf8.char(10003) .. meta.selectedIndent .. ui.Tr(itemName)
+												if meta.icon then
+													meta.icon.Position = UDim2.new(0, 20, 0.5, -7.5)
 												end
 											end
 										end
@@ -3058,9 +4391,11 @@ do
 
 								if entryValue then
 									for _, child in ipairs(objects:GetChildren()) do
-										if child.ClassName == "TextButton" then
-											if child.Text == "   " .. k then
-												child.Text = "   " .. utf8.char(10003) .. " " .. k
+										local meta = buttonMeta[child]
+										if meta and meta.key == k then
+											child.Text = "   " .. utf8.char(10003) .. meta.selectedIndent .. ui.Tr(k)
+											if meta.icon then
+												meta.icon.Position = UDim2.new(0, 20, 0.5, -7.5)
 											end
 										end
 									end
@@ -3111,13 +4446,15 @@ do
 						ImageLabel5.ZIndex = 2
 					end
 
+					buttonKeys[TextButton3] = itemName
+					buttonMeta[TextButton3] = { key = itemName, indentPrefix = indentPrefix, selectedIndent = selectedIndent, icon = ImageLabel5 }
 					TextButton3.Name = "DropdownButton"
 					TextButton3.AutoButtonColor = false
 					TextButton3.BackgroundTransparency = 1
 					TextButton3.BackgroundColor3 = uicolor
 					TextButton3.BorderSizePixel = 0
 					TextButton3.Font = Enum.Font.GothamBold
-					TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. selectedIndent .. itemName or indentPrefix .. itemName
+					TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. selectedIndent .. ui.Tr(itemName) or indentPrefix .. ui.Tr(itemName)
 					TextButton3.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
 					TextButton3.TextSize = 14
 					TextButton3.TextXAlignment = Enum.TextXAlignment.Left
@@ -3140,7 +4477,8 @@ do
 					if not multiple then
 						TextButton3.MouseButton1Click:Connect(function()
 							if not options or not options.Noupdate then
-								textButton2.Text = "   " .. dropdownTitle .. ": " .. itemName
+								currentSingleValue = itemName
+								textButton2.Text = "   " .. ui.Tr(rawTitle) .. ": " .. ui.Tr(tostring(itemName))
 							end
 
 							isOpen = false
@@ -3183,11 +4521,11 @@ do
 							local text = selected[itemName]
 
 							if text then
-								local selectedLabel = selectedIndent .. itemName
+								local selectedLabel = selectedIndent .. ui.Tr(itemName)
 								text = "   " .. utf8.char(10003) .. selectedLabel
 							end
 
-							TextButton3.Text = text or indentPrefix .. itemName
+							TextButton3.Text = text or indentPrefix .. ui.Tr(itemName)
 
 							if ImageLabel5 then
 								ImageLabel5.Position = UDim2.new(0, selected[itemName] and 20 or 5, 0.5, -7.5)
@@ -3214,7 +4552,9 @@ do
 
 				dropdownApi.Remove = function(itemName)
 					for _, child in ipairs(objects:GetChildren()) do
-						if not (child.ClassName ~= "TextButton" or child.Text ~= "   " .. itemName) then
+						if child.ClassName == "TextButton" and buttonKeys[child] == itemName then
+							buttonKeys[child] = nil
+							buttonMeta[child] = nil
 							child:Destroy()
 							break
 						end
@@ -3222,13 +4562,34 @@ do
 				end
 
 				dropdownApi.SetTitle = function(newTitle)
-					textButton2.Text = "   " .. newTitle
+					rawTitle = newTitle
 					dropdownTitle = newTitle
+					if currentSingleValue ~= nil then
+						textButton2.Text = "   " .. ui.Tr(rawTitle) .. ": " .. ui.Tr(tostring(currentSingleValue))
+					else
+						textButton2.Text = "   " .. ui.Tr(rawTitle)
+					end
 				end
 
 				dropdownApi.SetValue = function(newValue)
-					textButton2.Text = "   " .. dropdownTitle .. ": " .. newValue
+					currentSingleValue = newValue
+					textButton2.Text = "   " .. ui.Tr(rawTitle) .. ": " .. ui.Tr(tostring(newValue))
 				end
+
+				table.insert(i18nRefreshers, function()
+					if currentSingleValue ~= nil then
+						textButton2.Text = "   " .. ui.Tr(rawTitle) .. ": " .. ui.Tr(tostring(currentSingleValue))
+					else
+						textButton2.Text = "   " .. ui.Tr(rawTitle)
+					end
+					for _, child in ipairs(objects:GetChildren()) do
+						local meta = buttonMeta[child]
+						if meta then
+							local isSel = multiple and selected[meta.key] or false
+							child.Text = isSel and ("   " .. utf8.char(10003) .. meta.selectedIndent .. ui.Tr(meta.key)) or (meta.indentPrefix .. ui.Tr(meta.key))
+						end
+					end
+				end)
 
 				dropdownApi.IsVisible = function()
 					return clone5.Visible
@@ -3455,8 +4816,9 @@ do
 				local decimal = options and options.Decimal
 				local lastValue = nil
 				local configTable = configSource and type(configSource) == "string" and cfg[configSource] or configSource
+				local rawTitle = sliderTitle
 				local title2 = clone5.Title
-				title2.Text = left and "   " .. sliderTitle or sliderTitle
+				title2.Text = left and "   " .. ui.Tr(rawTitle) or ui.Tr(rawTitle)
 
 				if left then
 					title2.TextXAlignment = Enum.TextXAlignment.Left
@@ -3509,8 +4871,12 @@ do
 				end
 
 				sliderApi.SetTitle = function(newTitle)
-					title2.Text = "   " .. newTitle
+					rawTitle = newTitle
+					title2.Text = left and "   " .. ui.Tr(rawTitle) or ui.Tr(rawTitle)
 				end
+				table.insert(i18nRefreshers, function()
+					title2.Text = left and "   " .. ui.Tr(rawTitle) or ui.Tr(rawTitle)
+				end)
 
 				if configSource then
 					local storedValue = configTable[configKey]
@@ -3527,7 +4893,10 @@ do
 				table.insert(fieldClones, { n, clone })
 				local P = uiParts.button:Clone()
 				P.Size = UDim2.new(0, o, 0, 20)
-				P.Text = n
+				P.Text = ui.Tr(n)
+				table.insert(i18nRefreshers, function()
+					P.Text = ui.Tr(n)
+				end)
 				P.Parent = box
 
 				P.MouseButton1Click:Connect(function()
@@ -3539,7 +4908,10 @@ do
 				table.insert(fieldClones, { n, clone })
 				local H = uiParts.button:Clone()
 				H.Size = UDim2.new(0, 130, 0, 20)
-				H.Text = "Configure Amulet"
+				H.Text = ui.Tr("Configure Amulet")
+				table.insert(i18nRefreshers, function()
+					H.Text = ui.Tr("Configure Amulet")
+				end)
 				H.Parent = box
 
 				H.MouseButton1Click:Connect(function()
@@ -3554,7 +4926,10 @@ do
 				TextButton3.BackgroundColor3 = uicolor
 				TextButton3.ClipsDescendants = true
 				TextButton3.Font = Enum.Font.GothamBold
-				TextButton3.Text = text
+				TextButton3.Text = ui.Tr(text)
+				table.insert(i18nRefreshers, function()
+					TextButton3.Text = ui.Tr(text)
+				end)
 				TextButton3.TextColor3 = Color3.new(1, 1, 1)
 				TextButton3.TextSize = 13
 				TextButton3.Size = UDim2.new(0, 110, 0, 20)
@@ -3604,7 +4979,7 @@ do
 					TextButton4.BackgroundColor3 = color_4
 					TextButton4.BorderSizePixel = 0
 					TextButton4.Font = Enum.Font.GothamBold
-					TextButton4.Text = "Close"
+					TextButton4.Text = ui.Tr("Close")
 					TextButton4.TextColor3 = Color3.new(1, 1, 1)
 					TextButton4.TextSize = 13
 					TextButton4.Position = UDim2.new(0.5, -40, 1, -30)
@@ -3714,7 +5089,7 @@ do
 									TextLabel4.Name = "Selected"
 									TextLabel4.BackgroundTransparency = 1
 									TextLabel4.Font = Enum.Font.GothamBold
-									TextLabel4.Text = "Sel"
+									TextLabel4.Text = ui.Tr("Sel")
 									TextLabel4.TextColor3 = textColor3 or Color3.new(1, 1, 1)
 									TextLabel4.TextSize = 10
 									TextLabel4.TextStrokeTransparency = 0
@@ -3821,10 +5196,13 @@ do
 
 		local clone = uiParts.modal:Clone()
 		local close = clone.Close
+		close.Text = ui.Tr("Close")
 		local box = clone.Box
 		local search = box.Search
-		search.Title.Text = text
+		search.Title.Text = ui.Tr(text)
 		local textBox = search.TextBox
+		textBox.PlaceholderText = ui.Tr("Search")
+		local rawSwitchTitles = {}
 		clone.Parent = ScreenGui
 
 		close.MouseButton1Click:Connect(function()
@@ -3832,12 +5210,15 @@ do
 		end)
 
 		textBox.Changed:Connect(function()
+			local q = string.lower(textBox.Text)
 			for _, child in ipairs(box:GetChildren()) do
 				if child.Name == "Frame" then
-					if not string.find(string.lower(child.Switch.Title.Text), string.lower(textBox.Text), 1, true) then
-						child.Visible = false
-					else
+					local rawT = rawSwitchTitles[child]
+					if string.find(string.lower(child.Switch.Title.Text), q, 1, true)
+						or (rawT and string.find(string.lower(rawT), q, 1, true)) then
 						child.Visible = true
+					else
+						child.Visible = false
 					end
 				end
 			end
@@ -3903,7 +5284,9 @@ do
 			clone2.Parent = box
 			local isEnabled = false
 			local switch = clone2.Switch
-			switch.Title.Text = itemInfo and itemInfo[1] or itemName
+			local rawItemLabel = itemInfo and itemInfo[1] or itemName
+			rawSwitchTitles[clone2] = rawItemLabel
+			switch.Title.Text = ui.Tr(rawItemLabel)
 
 			if not (not itemConfig or not itemConfig[1]) then
 				switch.Text = utf8.char(10003)
@@ -3962,7 +5345,7 @@ do
 				local indicator = clone3.Indicator
 				local value = clone3.Value
 				local title2 = clone3.Title
-				title2.Text = "   Minimum"
+				title2.Text = "   " .. ui.Tr("Minimum")
 				title2.TextXAlignment = Enum.TextXAlignment.Left
 				title2.Position = UDim2.new(0, 0, 0.5, -10)
 				local sliderMin = itemInfo[2]
@@ -4014,7 +5397,7 @@ do
 				local indicator = clone3.Indicator
 				local value = clone3.Value
 				local title2 = clone3.Title
-				title2.Text = "   Minimum Potential To Buy"
+				title2.Text = "   " .. ui.Tr("Minimum Potential To Buy")
 				title2.TextXAlignment = Enum.TextXAlignment.Left
 				title2.Position = UDim2.new(0, 0, 0.5, -10)
 
@@ -4048,7 +5431,7 @@ do
 			elseif text == "BQs To Delete" then
 				local alwaysDelete = false
 				local switch2 = uiParts.switch:Clone().Switch
-				switch2.Title.Text = "Always Delete"
+				switch2.Title.Text = ui.Tr("Always Delete")
 				switch2.Position = UDim2.new(0, 0, 0, 25)
 				switch2.Parent = clone2
 
@@ -4079,7 +5462,7 @@ do
 				local indicator = clone3.Indicator
 				local value = clone3.Value
 				local title2 = clone3.Title
-				title2.Text = "   Minimum Potential To Keep"
+				title2.Text = "   " .. ui.Tr("Minimum Potential To Keep")
 				title2.TextXAlignment = Enum.TextXAlignment.Left
 				title2.Position = UDim2.new(0, 0, 0.5, -10)
 
@@ -4114,7 +5497,7 @@ do
 				if itemName == "Stinger" then
 					local autoStarSaw = false
 					local switch2 = uiParts.switch:Clone().Switch
-					switch2.Title.Text = "Auto Star Saw"
+					switch2.Title.Text = ui.Tr("Auto Star Saw")
 					switch2.Position = UDim2.new(0, 0, 0, 25)
 					switch2.Parent = clone2
 
@@ -4146,7 +5529,7 @@ do
 				local indicator = clone3.Indicator
 				local value = clone3.Value
 				local title2 = clone3.Title
-				title2.Text = "   Interval (" .. ((itemName == "Gumdrops" or itemName == "Stinger" or itemName == "Snowflake") and "secs)" or "mins)")
+				title2.Text = "   " .. ui.Tr("Interval (" .. ((itemName == "Gumdrops" or itemName == "Stinger" or itemName == "Snowflake") and "secs)" or "mins)"))
 				title2.TextXAlignment = Enum.TextXAlignment.Left
 				title2.Position = UDim2.new(0, 0, 0.5, -10)
 
@@ -4187,7 +5570,7 @@ do
 					clone4.Position = UDim2.new(0, 0, 0, 75)
 					clone4.Parent = clone2
 					local textButton = clone4.TextButton
-					textButton.Text = "   Mobs To Use For"
+					textButton.Text = "   " .. ui.Tr("Mobs To Use For")
 					local box2 = clone4.Box
 					local objects = box2.Objects
 					local indicator2 = textButton.Indicator
@@ -4203,7 +5586,7 @@ do
 						TextButton3.BackgroundColor3 = uicolor
 						TextButton3.BorderSizePixel = 0
 						TextButton3.Font = Enum.Font.GothamBold
-						TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. " " .. optionName or "   " .. optionName
+						TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. " " .. ui.Tr(optionName) or "   " .. ui.Tr(optionName)
 						TextButton3.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
 						TextButton3.TextSize = 14
 						TextButton3.TextXAlignment = Enum.TextXAlignment.Left
@@ -4225,7 +5608,7 @@ do
 
 						TextButton3.MouseButton1Click:Connect(function()
 							selected[optionName] = not selected[optionName] or nil
-							TextButton3.Text = "   " .. (selected[optionName] and utf8.char(10003) .. " " or "") .. optionName
+							TextButton3.Text = "   " .. (selected[optionName] and utf8.char(10003) .. " " or "") .. ui.Tr(optionName)
 
 							if not itemConfig then
 								bqbuyconf[itemName] = { false, 15, false, { [optionName] = not selected[optionName] or nil }, false }
@@ -4287,7 +5670,7 @@ do
 				clone4.Parent = clone2
 				roundsDropdown = clone4
 				local textButton = clone4.TextButton
-				textButton.Text = "   Rounds To Use At"
+				textButton.Text = "   " .. ui.Tr("Rounds To Use At")
 				local box2 = clone4.Box
 				local objects = box2.Objects
 				local indicator2 = textButton.Indicator
@@ -4303,7 +5686,7 @@ do
 					TextButton3.BackgroundColor3 = uicolor
 					TextButton3.BorderSizePixel = 0
 					TextButton3.Font = Enum.Font.GothamBold
-					TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. " " .. optionName or "   " .. optionName
+					TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. " " .. ui.Tr(optionName) or "   " .. ui.Tr(optionName)
 					TextButton3.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
 					TextButton3.TextSize = 14
 					TextButton3.TextXAlignment = Enum.TextXAlignment.Left
@@ -4325,7 +5708,7 @@ do
 
 					TextButton3.MouseButton1Click:Connect(function()
 						selected[optionName] = not selected[optionName] or nil
-						TextButton3.Text = "   " .. (selected[optionName] and utf8.char(10003) .. " " or "") .. optionName
+						TextButton3.Text = "   " .. (selected[optionName] and utf8.char(10003) .. " " or "") .. ui.Tr(optionName)
 
 						if not itemConfig and itemName == "Stinger" then
 							bqbuyconf[itemName] = { false, 15, { [optionName] = not selected[optionName] or nil }, false, false }
@@ -4385,7 +5768,7 @@ do
 					local indicator = clone3.Indicator
 					local value = clone3.Value
 					local title2 = clone3.Title
-					title2.Text = "   Interval (" .. ((itemName == "Gumdrops" or itemName == "Stinger" or itemName == "Snowflake") and "secs)" or "mins)")
+					title2.Text = "   " .. ui.Tr("Interval (" .. ((itemName == "Gumdrops" or itemName == "Stinger" or itemName == "Snowflake") and "secs)" or "mins)"))
 					title2.TextXAlignment = Enum.TextXAlignment.Left
 					title2.Position = UDim2.new(0, 0, 0.5, -10)
 
@@ -4429,7 +5812,7 @@ do
 					create(v78, v79, tweenInfo, v80):Play()
 					local useAfterInterval = false
 					local switch2 = uiParts.switch:Clone().Switch
-					switch2.Title.Text = "Use After Interval"
+					switch2.Title.Text = ui.Tr("Use After Interval")
 					switch2.Position = UDim2.new(0, 0, 0, 50)
 					switch2.Parent = clone2
 
@@ -4458,7 +5841,7 @@ do
 					if itemName == "Stinger" then
 						local useUntilStarSaw = false
 						local switch3 = uiParts.switch:Clone().Switch
-						switch3.Title.Text = "Use Until Star Saw"
+						switch3.Title.Text = ui.Tr("Use Until Star Saw")
 						switch3.Position = UDim2.new(0, 0, 0, 75)
 						switch3.Parent = clone2
 
@@ -4498,7 +5881,7 @@ do
 
 					local usePopStar = false
 					local switch3 = uiParts.switch:Clone().Switch
-					switch3.Title.Text = "Use When Pop Star"
+					switch3.Title.Text = ui.Tr("Use When Pop Star")
 					local uDim2New2 = UDim2.new
 					local v84 = 0
 					switch3.Position = uDim2New2(v84, 0, 0, itemName == "Stinger" and 100 or 75)
@@ -4528,7 +5911,7 @@ do
 
 					local useScorchingStar = false
 					local switch4 = uiParts.switch:Clone().Switch
-					switch4.Title.Text = "Use When Scorching Star"
+					switch4.Title.Text = ui.Tr("Use When Scorching Star")
 					switch4.Position = UDim2.new(v84, 0, 0, itemName == "Stinger" and 125 or 100)
 					switch4.Parent = clone2
 
@@ -4556,7 +5939,7 @@ do
 
 					local useGummyStar = false
 					local switch5 = uiParts.switch:Clone().Switch
-					switch5.Title.Text = "Use When Gummy Star"
+					switch5.Title.Text = ui.Tr("Use When Gummy Star")
 					switch5.Position = UDim2.new(v84, 0, 0, itemName == "Stinger" and 150 or 125)
 					switch5.Parent = clone2
 
@@ -4585,7 +5968,7 @@ do
 			else
 				local lockUpgrade = false
 				local switch2 = uiParts.switch:Clone().Switch
-				switch2.Title.Text = "Lock Upgrade"
+				switch2.Title.Text = ui.Tr("Lock Upgrade")
 				switch2.Position = UDim2.new(0, 0, 0, 25)
 				switch2.Parent = clone2
 
@@ -4616,7 +5999,7 @@ do
 				local indicator = clone3.Indicator
 				local value = clone3.Value
 				local title2 = clone3.Title
-				title2.Text = "   Maximum Level"
+				title2.Text = "   " .. ui.Tr("Maximum Level")
 				title2.TextXAlignment = Enum.TextXAlignment.Left
 				title2.Position = UDim2.new(0, 0, 0.5, -10)
 
@@ -4651,7 +6034,7 @@ do
 				clone4.Position = UDim2.new(0, 0, 0, 75)
 				clone4.Parent = clone2
 				local textButton = clone4.TextButton
-				textButton.Text = "   Rounds To Buy At"
+				textButton.Text = "   " .. ui.Tr("Rounds To Buy At")
 				local box2 = clone4.Box
 				local objects = box2.Objects
 				local indicator2 = textButton.Indicator
@@ -4667,7 +6050,7 @@ do
 					TextButton3.BackgroundColor3 = uicolor
 					TextButton3.BorderSizePixel = 0
 					TextButton3.Font = Enum.Font.GothamBold
-					TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. " " .. optionName or "   " .. optionName
+					TextButton3.Text = isSelected and "   " .. utf8.char(10003) .. " " .. ui.Tr(optionName) or "   " .. ui.Tr(optionName)
 					TextButton3.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
 					TextButton3.TextSize = 14
 					TextButton3.TextXAlignment = Enum.TextXAlignment.Left
@@ -4689,7 +6072,7 @@ do
 
 					TextButton3.MouseButton1Click:Connect(function()
 						selected[optionName] = not selected[optionName] or nil
-						TextButton3.Text = "   " .. (selected[optionName] and utf8.char(10003) .. " " or "") .. optionName
+						TextButton3.Text = "   " .. (selected[optionName] and utf8.char(10003) .. " " or "") .. ui.Tr(optionName)
 
 						if not itemConfig then
 							bqbuyconf[itemName] = { false, false, 100, { [optionName] = not selected[optionName] or nil } }
@@ -4759,8 +6142,9 @@ do
 		clone.Parent = ScreenGui
 		local box = clone.Box
 		local close = clone.Close
+		close.Text = ui.Tr("Close")
 		local search = box.Search
-		search.Title.Text = text
+		search.Title.Text = ui.Tr(text)
 		search.TextBox:Destroy()
 
 		close.MouseButton1Click:Connect(function()
@@ -4820,7 +6204,7 @@ do
 			clone2.Parent = parent
 			local isEnabled = false
 			local switch = clone2.Switch
-			switch.Title.Text = text2
+			switch.Title.Text = ui.Tr(text2)
 
 			if not (not statEntry or not statEntry[1]) then
 				switch.Text = utf8.char(10003)
@@ -4852,7 +6236,7 @@ do
 			if hasRequired then
 				local isRequired = false
 				local switch2 = uiParts.switch:Clone().Switch
-				switch2.Title.Text = "Required"
+				switch2.Title.Text = ui.Tr("Required")
 				switch2.Position = UDim2.new(0, 0, 0, 25)
 				switch2.Parent = clone2
 
@@ -4885,7 +6269,7 @@ do
 				local indicator = clone3.Indicator
 				local value = clone3.Value
 				local title2 = clone3.Title
-				title2.Text = "   Minimum"
+				title2.Text = "   " .. ui.Tr("Minimum")
 				title2.TextXAlignment = Enum.TextXAlignment.Left
 				title2.Position = UDim2.new(0, 0, 0.5, -10)
 
@@ -4920,7 +6304,7 @@ do
 
 			if v84 then
 				local clone3 = uiParts.label:Clone()
-				clone3.Text = "Chance: " .. v84 .. "%"
+				clone3.Text = ui.Tr("Chance: ") .. v84 .. "%"
 				clone3.Position = UDim2.new(0, 0, 0, isPassive and 50 or 75)
 				clone3.Size = UDim2.new(1, 0, 0, 20)
 				clone3.Parent = clone2
@@ -4948,7 +6332,7 @@ do
 				clone2.Parent = Frame12
 
 				if not pool.Pool then
-					clone2.Text = "Pool " .. i
+					clone2.Text = ui.Tr("Pool ") .. i
 					local rowOffset = i == 1 and 15 or 35
 					local chancePercent = pool.Chance and pool.Chance ~= 1 and math.floor(pool.Chance * 100 * 10) / 10
 
@@ -4980,9 +6364,9 @@ do
 					Frame12.Size = UDim2.new(1, 0, 0, (i == 1 and 15 or 35) + v83 + v81 * 25 + v82 * 25)
 
 					if pool.Select > 1 then
-						clone2.Text = "Pool " .. i .. ": " .. pool.Select .. " Mod(s)"
+						clone2.Text = ui.Tr("Pool ") .. i .. ": " .. pool.Select .. ui.Tr(" Mod(s)")
 					else
-						clone2.Text = "Pool " .. i
+						clone2.Text = ui.Tr("Pool ") .. i
 					end
 
 					for _, poolEntry in ipairs(pool.Pool) do
@@ -5008,7 +6392,7 @@ do
 			clone2.Size = UDim2.new(1, 0, 0, 20)
 			clone2.Parent = box
 			local textButton = clone2.TextButton
-			textButton.Text = "   Amulet Type: " .. selectedTier
+			textButton.Text = "   " .. ui.Tr("Amulet Type") .. ": " .. ui.Tr(selectedTier)
 			local box2 = clone2.Box
 			local objects = box2.Objects
 			local indicator = textButton.Indicator
@@ -5042,7 +6426,7 @@ do
 				TextButton3.BackgroundColor3 = uicolor
 				TextButton3.BorderSizePixel = 0
 				TextButton3.Font = Enum.Font.GothamBold
-				TextButton3.Text = "   " .. optionName
+				TextButton3.Text = "   " .. ui.Tr(optionName)
 				TextButton3.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
 				TextButton3.TextSize = 14
 				TextButton3.TextXAlignment = Enum.TextXAlignment.Left
@@ -5063,7 +6447,7 @@ do
 				end)
 
 				TextButton3.MouseButton1Click:Connect(function()
-					textButton.Text = "   Amulet Type: " .. optionName
+					textButton.Text = "   " .. ui.Tr("Amulet Type") .. ": " .. ui.Tr(optionName)
 					toggleDropdown()
 					selectedTier = optionName
 					amuletData = state.amulets[selectedTier .. " " .. text]
@@ -5096,8 +6480,10 @@ do
 			ScreenGui.Tooltip:Destroy()
 		end
 
-		local flatText, newlineCount = string.gsub(text2, "\n", " ")
-		logger.log(text .. ":", flatText)
+		local dispTitle = ui.Tr(tostring(text or ""))
+		local dispBody = ui.Tr(tostring(text2 or ""))
+		local flatText, newlineCount = string.gsub(dispBody, "\n", " ")
+		logger.log(dispTitle .. ":", flatText)
 		local ImageLabel5 = Instance.new("ImageLabel")
 		ImageLabel5.Name = "Tooltip"
 		ImageLabel5.BackgroundTransparency = 1
@@ -5121,7 +6507,7 @@ do
 		TextLabel3.Name = "Title"
 		TextLabel3.BackgroundTransparency = 1
 		TextLabel3.Font = Enum.Font.GothamBold
-		TextLabel3.Text = text
+		TextLabel3.Text = dispTitle
 		TextLabel3.TextColor3 = Color3.new(1, 1, 1)
 		TextLabel3.TextSize = 14
 		TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
@@ -5132,7 +6518,7 @@ do
 		TextLabel4.Name = "Description"
 		TextLabel4.BackgroundTransparency = 1
 		TextLabel4.Font = Enum.Font.GothamSemibold
-		TextLabel4.Text = text2
+		TextLabel4.Text = dispBody
 		TextLabel4.TextColor3 = Color3.new(1, 1, 1)
 		TextLabel4.TextSize = 13
 		TextLabel4.TextXAlignment = Enum.TextXAlignment.Left
@@ -52764,27 +54150,33 @@ local qolIcons = {
 			self.upgradePanel=panel("Current RBC Upgrades",UDim2.new(),Vector2.new(),UDim2.new(1,-6,0,40))
 			self.upgradePanel.AutomaticSize=Enum.AutomaticSize.Y; self.upgradePanel.Parent=scroll
 			self.movementPanel=panel("Current Movement",UDim2.new(1,-12,1,-12),Vector2.new(1,1),UDim2.new(0,285,0,82))
+			if not self.i18nHooked then
+				self.i18nHooked=true
+				ui.OnLanguageChange(function()
+					if self.upgradePanel and self.upgradePanel.Parent then pcall(function() self:UpdatePanels() end) end
+				end)
+			end
 		end
 		local screen=localPlayer.PlayerGui:FindFirstChild("ScreenGui")
 		local prompt=screen and screen:FindFirstChild("RoboBearPrompt")
 		local frame=prompt and prompt:FindFirstChild("MainFrame")
 		local log=frame and frame:FindFirstChild("UpgradeLog")
-		local lines={"CURRENT RBC UPGRADES"}
+		local lines={ui.Tr("CURRENT RBC UPGRADES")}
 		if log then
 			for _, child in ipairs(log:GetChildren()) do
 				local title=child.Name=="UGEntry" and child:FindFirstChild("TitleLbl")
 				if title and title.Text~="" then table.insert(lines,title.Text) end
 			end
 		end
-		if #lines==1 then table.insert(lines,"No upgrades in the local log") end
+		if #lines==1 then table.insert(lines,ui.Tr("No upgrades in the local log")) end
 		self.upgradePanel.Text=table.concat(lines,"\n")
 		local character=localPlayer.Character
 		local humanoid=character and character:FindFirstChildOfClass("Humanoid")
 		local root=character and character:FindFirstChild("HumanoidRootPart")
-		local label=self.intentTime and os.clock()-self.intentTime<3 and self.intent or "Travelling / farming"
-		if not root or not humanoid or humanoid.Health<=0 then label="Waiting for character"
-		elseif self:Flat(humanoid.WalkToPoint-root.Position).Magnitude<1 then label="At destination: "..(self.intent or "idle") end
-		self.movementPanel.Text="MOVING TO: "..label.."\nBear morph: "..(buffs and buffs.Bear and "active" or "inactive")
+		local label=self.intentTime and os.clock()-self.intentTime<3 and ui.Tr(self.intent) or ui.Tr("Travelling / farming")
+		if not root or not humanoid or humanoid.Health<=0 then label=ui.Tr("Waiting for character")
+		elseif self:Flat(humanoid.WalkToPoint-root.Position).Magnitude<1 then label=ui.Tr("At destination: ")..ui.Tr(self.intent or "idle") end
+		self.movementPanel.Text=ui.Tr("MOVING TO: ")..label.."\n"..ui.Tr("Bear morph: ")..ui.Tr(buffs and buffs.Bear and "active" or "inactive")
 	end
 
 	function combat:ApplyTheme()
@@ -65559,7 +66951,8 @@ end
 					local amount = secureCall(gameApi.ItemPackages.GetCost, slotPackage, playerData).Amount
 
 					if controls["Hive Slot"] then
-						controls["Hive Slot"].Text = "Next hive slot: " .. formatNumber(amount)
+						state.legacyHiveSlotAmt = formatNumber(amount)
+						controls["Hive Slot"].Text = ui.Tr("Next hive slot: ") .. state.legacyHiveSlotAmt
 					end
 
 					if amount <= localPlayer.CoreStats.Honey.Value then
@@ -65575,7 +66968,8 @@ end
 						end
 					end
 				elseif state.bees >= 25 and controls["Hive Slot"] then
-					controls["Hive Slot"].Text = "Next hive slot: 0?"
+					state.legacyHiveSlotAmt = "0?"
+					controls["Hive Slot"].Text = ui.Tr("Next hive slot: ") .. "0?"
 				end
 
 				if hasEmptyCell then
@@ -65901,7 +67295,8 @@ end
 
 								if not canAfford or not (itemCategory == "Eggs" or itemCategory == "Parachute" or secureCall(gameApi.ItemPackages.CanPurchase, itemPackage, playerData)) then
 									if controls["Next Item"] then
-										controls["Next Item"].Text = "Next item: " .. nextItem
+										state.legacyNextItem = nextItem
+										controls["Next Item"].Text = ui.Tr("Next item: ") .. nextItem
 									end
 								else
 									logger.log("Purchasing", nextItem)
@@ -66178,7 +67573,7 @@ do
 
     function builder:Status(message)
         self.status = message
-        if self.statusLabel and self.statusLabel.Parent then self.statusLabel.Text = message end
+        if self.statusLabel and self.statusLabel.Parent then self.statusLabel.Text = ui.Tr(message) end
     end
 
     function builder:Import(value)
@@ -66426,7 +67821,7 @@ do
 
     function progression:Status(message)
         self.status = message
-        if self.label and self.label.Parent then self.label.Text = message end
+        if self.label and self.label.Parent then self.label.Text = ui.Tr(message) end
     end
 
     function progression:SetEnabled(enabled)
@@ -66784,7 +68179,7 @@ do
  function p:Status(message)
   if state.dev then state.dev:Record("Progression",message) end
   self.message=message
-  if self.statusLabel then self.statusLabel.Text=message end
+  if self.statusLabel then self.statusLabel.Text=ui.Tr(message) end
  end
  function p:Observe()
   local cells=self:Cells(gameApi:Cache("Honeycomb"))
@@ -66809,7 +68204,8 @@ do
   if changed then saveConfig(true) end
   if self.giftedLabel then
    local count=0;for _ in pairs(self.account.gifted) do count+=1 end
-   self.giftedLabel.Text="Gifted types observed on this account: "..count.." / 40"
+   self.giftedCount=count
+   self.giftedLabel.Text=ui.Tr("Gifted types observed on this account: "..count.." / 40")
   end
   return cells
  end
@@ -68076,14 +69472,14 @@ do
   if self.panel and self.panel.Parent then return end
   local panel=Instance.new("Frame");panel.Name="DevControlPanel";panel.Size=UDim2.new(0,470,0,360);panel.Position=UDim2.new(0.5,-235,0.5,-180)
   panel.BackgroundColor3=Color3.fromRGB(26,28,33);panel.BorderSizePixel=0;panel.Active=true;panel.Parent=ScreenGui
-  local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-36,0,32);title.BackgroundTransparency=1;title.Text="Control Panel  (?) - bug finding and fixing"
+  local title=Instance.new("TextLabel");title.Size=UDim2.new(1,-36,0,32);title.BackgroundTransparency=1;title.Text=ui.Tr("Control Panel  (?) - bug finding and fixing")
   title.TextColor3=Color3.new(1,1,1);title.TextSize=14;title.Font=Enum.Font.GothamBold;title.Parent=panel
   local close=Instance.new("TextButton");close.Position=UDim2.new(1,-30,0,3);close.Size=UDim2.new(0,26,0,26);close.Text="X";close.Parent=panel
   close.MouseButton1Click:Connect(function() cfg.dev.showpanel=false;panel.Visible=false;if self.toggle then self.toggle.Set(false) end;saveConfig() end)
   local scroll=Instance.new("ScrollingFrame");scroll.Position=UDim2.new(0,5,0,34);scroll.Size=UDim2.new(1,-10,1,-39);scroll.BackgroundTransparency=1;scroll.ScrollBarThickness=6;scroll.BorderSizePixel=0;scroll.Parent=panel
   local text=Instance.new("TextLabel");text.Name="Diagnostics";text.Size=UDim2.new(1,-10,0,500);text.BackgroundTransparency=1;text.TextColor3=Color3.new(1,1,1)
   text.TextSize=12;text.Font=Enum.Font.Code;text.TextWrapped=true;text.TextXAlignment=Enum.TextXAlignment.Left;text.TextYAlignment=Enum.TextYAlignment.Top;text.Parent=scroll
-  self.panel,self.text,self.scroll=panel,text,scroll
+  self.panel,self.text,self.scroll,self.title=panel,text,scroll,title
   local drag,start,origin
   title.Active=true
   title.InputBegan:Connect(function(input)
@@ -68103,23 +69499,24 @@ do
   local counts=gameApi:Cache({"MiscInfo","DBDrives","Counts"});self:DriveSample(counts)
   for name,label in pairs(self.driveLabels or {}) do
    local rate=self:DriveRate(name)
-   label.Text=name.." drives fed to Digital / hour: "..(rate and string.format("%.1f",rate) or "unavailable")
+   label.Text=ui.Tr(name)..ui.Tr(" drives fed to Digital / hour: ")..(rate and string.format("%.1f",rate) or ui.Tr("unavailable"))
   end
   if not cfg.dev.showpanel then if self.panel then self.panel.Visible=false end;return end
   self:CreatePanel();self.panel.Visible=true
+  if self.title then self.title.Text=ui.Tr("Control Panel  (?) - bug finding and fixing") end
   local c=state.rbcCombat;local p=state.hiveProgression
   local character=localPlayer.Character;local root=character and character:FindFirstChild("HumanoidRootPart");local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-  local lines={"LIVE SCRIPT DECISIONS AND STATE", "This is for bug finding and fixing.",
-   "Mode: "..(state.stop and "STOPPED" or cfg.rbc.enabled and "RBC enabled" or "Normal farming"),
-   "Field: "..tostring(currentFieldName),"Intent: "..tostring(c.intent or "none"),
-   "Movement owner: "..(p.busy and "Progression" or state.fasttween and "Tween" or c.driving and "Combat" or "Farming"),
-   "WalkSpeed: "..tostring(humanoid and humanoid.WalkSpeed).." | velocity: "..(root and string.format("%.1f",c:Flat(root.AssemblyLinearVelocity).Magnitude) or "n/a"),
-   "Next movement delay: "..string.format("%.2fs",math.max(0,(nextMoveTime or 0)-os.clock())),
-   "Target: "..tostring(c.target and c.target.Name or "none"),"Observed toxin shots: "..tostring(#(c.toxins or {})),
-   "Field tokens: "..c:FieldTokenCount(currentField).." | link threshold: "..tostring(cfg.rbc.linkthreshold),
-   "Progression: "..tostring(p.message or "idle"),"Pending purchase: "..tostring(p.pendingPurchase and p.pendingPurchase.item or "none"),
-   "Treats spent: "..p.spentTreats.." | Jelly spent: "..p.spentJelly,
-   "Farm flags: "..(self.farmFlags or "none"),"Recent decisions (newest first):"}
+  local lines={ui.Tr("LIVE SCRIPT DECISIONS AND STATE"), ui.Tr("This is for bug finding and fixing."),
+   ui.Tr("Mode: ")..(state.stop and ui.Tr("STOPPED") or cfg.rbc.enabled and ui.Tr("RBC enabled") or ui.Tr("Normal farming")),
+   ui.Tr("Field: ")..tostring(currentFieldName),ui.Tr("Intent: ")..ui.Tr(tostring(c.intent or "none")),
+   ui.Tr("Movement owner: ")..(p.busy and ui.Tr("Progression") or state.fasttween and ui.Tr("Tween") or c.driving and ui.Tr("Combat") or ui.Tr("Farming")),
+   ui.Tr("WalkSpeed: ")..tostring(humanoid and humanoid.WalkSpeed)..ui.Tr(" | velocity: ")..(root and string.format("%.1f",c:Flat(root.AssemblyLinearVelocity).Magnitude) or ui.Tr("n/a")),
+   ui.Tr("Next movement delay: ")..string.format("%.2fs",math.max(0,(nextMoveTime or 0)-os.clock())),
+   ui.Tr("Target: ")..(c.target and c.target.Name or ui.Tr("none")),ui.Tr("Observed toxin shots: ")..tostring(#(c.toxins or {})),
+   ui.Tr("Field tokens: ")..c:FieldTokenCount(currentField)..ui.Tr(" | link threshold: ")..tostring(cfg.rbc.linkthreshold),
+   ui.Tr("Progression: ")..ui.Tr(tostring(p.message or "idle")),ui.Tr("Pending purchase: ")..(p.pendingPurchase and p.pendingPurchase.item or ui.Tr("none")),
+   ui.Tr("Treats spent: ")..p.spentTreats..ui.Tr(" | Jelly spent: ")..p.spentJelly,
+   ui.Tr("Farm flags: ")..(self.farmFlags or ui.Tr("none")),ui.Tr("Recent decisions (newest first):")}
   for i=#self.history,math.max(1,#self.history-35),-1 do
    local entry=self.history[i];table.insert(lines,string.format("[%5.1fs] %s",os.clock()-entry.time,entry.text))
   end
@@ -68130,24 +69527,39 @@ end
 
 	local Home = controls.home.AddFolder("Home")
 	local uptimeLabel = Home.AddLabel("Uptime: 00:00:00")
-	local serverUptimeLabel = Home.AddLabel("Server Uptime: " .. formatTime(workspace.ServerTime.Value))
+	local serverUptimeLabel = Home.AddLabel(ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value))
 	Home.AddHorizontalAlignment()
 	local sessionHoneyLabel = Home.AddLabel("Session Honey: 0?")
 	local honeyPerHourLabel = Home.AddLabel("Honey per Hour: 0?")
  state.dev.driveLabels={}
- for _,name in ipairs({"Glitched","Red","Blue","White"}) do state.dev.driveLabels[name]=Home.AddLabel(name.." drives fed to Digital / hour: waiting") end
+ for _,name in ipairs({"Glitched","Red","Blue","White"}) do state.dev.driveLabels[name]=Home.AddLabel(ui.Tr(name)..ui.Tr(" drives fed to Digital / hour: ")..ui.Tr("waiting")) end
  -- Sampling starts in the Stats loop after the game API is ready.
+
+	local function refreshHomeStats()
+		local n = os.clock() - state.start
+		local P = localPlayer.CoreStats.Honey.Value - state.honeyatstart
+		local H = P / math.max(0.001, n) * 3600
+		uptimeLabel.Text = ui.Tr("Uptime: ") .. formatTime(n)
+		serverUptimeLabel.Text = ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value)
+		sessionHoneyLabel.Text = ui.Tr("Session Honey: ") .. formatNumber(P)
+		honeyPerHourLabel.Text = ui.Tr("Honey per Hour: ") .. formatNumber(H)
+		if state.dev then
+			if gameApi.ClientStatCache then
+				local ok,err=pcall(function() state.dev:Update() end);if not ok then state.dev:Record("Panel error",err) end
+			else
+				for _,name in ipairs({"Glitched","Red","Blue","White"}) do
+					if state.dev.driveLabels and state.dev.driveLabels[name] then
+						state.dev.driveLabels[name].Text = ui.Tr(name)..ui.Tr(" drives fed to Digital / hour: ")..ui.Tr("waiting")
+					end
+				end
+			end
+		end
+	end
+	ui.OnLanguageChange(refreshHomeStats)
 
 	threads:Add("Stats", function()
 		while task.wait(1) do
-			if state.dev then local ok,err=pcall(function() state.dev:Update() end);if not ok then state.dev:Record("Panel error",err) end end
-			local n = os.clock() - state.start
-			local P = localPlayer.CoreStats.Honey.Value - state.honeyatstart
-			local H = P / n * 3600
-			uptimeLabel.Text = "Uptime: " .. formatTime(n)
-			serverUptimeLabel.Text = "Server Uptime: " .. formatTime(workspace.ServerTime.Value)
-			sessionHoneyLabel.Text = "Session Honey: " .. formatNumber(P)
-			honeyPerHourLabel.Text = "Honey per Hour: " .. formatNumber(H)
+			refreshHomeStats()
 		end
 	end)
 
@@ -68175,6 +69587,10 @@ end
 		state.stop = stop or nil
 	end)
 
+	controls["Vietnamese"] = Home.AddSwitch("Tiếng Việt (Vietnamese)", function(isVi)
+		ui.SetLanguage(isVi and "vi" or "en")
+	end, "misc", "vietnamese")
+
 	Home.Toggle(true)
 end
 
@@ -68195,6 +69611,9 @@ do
 	state.config=filename:gsub("%.json$","")
 	local loaded=configStore:Read("atlas/"..filename)
 	if loaded then mergeTable(cfg,loaded) end
+	if cfg.misc and cfg.misc.vietnamese and controls["Vietnamese"] then
+		controls["Vietnamese"].Set(true)
+	end
 end
 
 if isfile("atlascache-" .. localPlayer.Name .. ".json") then
@@ -68825,19 +70244,24 @@ which bees and get all 3 targets if
 					local G = tonumber(n)
 
 					if G and G > 0 then
-						controls["Sprouts Left"].Text = "Amount Left: " .. G
+						controls["Sprouts Left"].Text = ui.Tr("Amount Left: ") .. G
 						cfg.sprouts.amount = G
 						cfg.sprouts.left = G
 						saveConfig()
 					else
-						controls["Sprouts Left"].Text = "Amount Left: ?"
+						controls["Sprouts Left"].Text = ui.Tr("Amount Left: ") .. "?"
 						cfg.sprouts.amount = false
 						cfg.sprouts.left = 0
 						saveConfig()
 					end
 				end, cfg.sprouts.amount, true)
 
-				controls["Sprouts Left"] = sproutFolder.AddLabel("Amount Left: " .. (cfg.sprouts.amount and cfg.sprouts.left or "?"))
+				controls["Sprouts Left"] = sproutFolder.AddLabel(ui.Tr("Amount Left: ") .. (cfg.sprouts.amount and cfg.sprouts.left or "?"))
+				ui.OnLanguageChange(function()
+					if controls["Sprouts Left"] then
+						controls["Sprouts Left"].Text = ui.Tr("Amount Left: ") .. (cfg.sprouts.amount and cfg.sprouts.left or "?")
+					end
+				end)
 				sproutFolder.Toggle(true, true)
 			end
 
@@ -69097,15 +70521,23 @@ which bees and get all 3 targets if
 				local snailLabel = bossTimersFolder.AddLabel("Stump Snail: 0?")
 				bossTimersFolder.Toggle(true, true)
 
+				local bossStatsReady = false
+				local function refreshBossStats()
+					if not bossStatsReady then return end
+					commandoLabel.Text = ui.Tr("Commando Chick") .. ": " .. (mobCooldown(monsterSpawners["Commando Chick"], true) or "✅")
+					crabLabel.Text = ui.Tr("Coconut Crab") .. ": " .. (mobCooldown(monsterSpawners.CoconutCrab, true) or "✅")
+					tunnelBearLabel.Text = "Tunnel Bear: " .. (mobCooldown(monsterSpawners.TunnelBear, true) or "✅")
+					kingBeetleLabel.Text = "King Beetle: " .. (mobCooldown(monsterSpawners["King Beetle Cave"], true) or "✅")
+					snailLabel.Text = ui.Tr("Stump Snail") .. ": " .. (mobCooldown(monsterSpawners.StumpSnail, true) or "✅")
+				end
+				ui.OnLanguageChange(refreshBossStats)
+
 				threads:Add("Boss Stats", function()
 					task.wait(5)
+					bossStatsReady = true
 
 					while task.wait(1) do
-						commandoLabel.Text = "Commando Chick: " .. (mobCooldown(monsterSpawners["Commando Chick"], true) or "✅")
-						crabLabel.Text = "Coconut Crab: " .. (mobCooldown(monsterSpawners.CoconutCrab, true) or "✅")
-						tunnelBearLabel.Text = "Tunnel Bear: " .. (mobCooldown(monsterSpawners.TunnelBear, true) or "✅")
-						kingBeetleLabel.Text = "King Beetle: " .. (mobCooldown(monsterSpawners["King Beetle Cave"], true) or "✅")
-						snailLabel.Text = "Stump Snail: " .. (mobCooldown(monsterSpawners.StumpSnail, true) or "✅")
+						refreshBossStats()
 					end
 				end)
 
@@ -69371,21 +70803,22 @@ which bees and get all 3 targets if
 				local planter3Label = planterTimersFolder.AddLabel("Planter 3: 0?")
 				planterTimersFolder.Toggle(true, true)
 
+				local lastPlanterRaw = {}
+				local function refreshPlanterStats()
+					local labels = { planter1Label, planter2Label, planter3Label }
+					for i = 1, 3 do
+						local raw = lastPlanterRaw[i] or ("Planter " .. i .. ": 0?")
+						labels[i].Text = ui.Tr(raw)
+					end
+				end
+				ui.OnLanguageChange(refreshPlanterStats)
+
 				threads:Add("PlanterStats", function()
 					while task.wait(3) do
 						for i = 1, 3 do
-							local text = planterTimeLeft(tracked.planters[i], true) or "Planter " .. i .. ": 0?"
-
-							if i == 1 then
-								planter1Label.Text = text
-							elseif i ~= 2 then
-								if i == 3 then
-									planter3Label.Text = text
-								end
-							else
-								planter2Label.Text = text
-							end
+							lastPlanterRaw[i] = planterTimeLeft(tracked.planters[i], true) or ("Planter " .. i .. ": 0?")
 						end
+						refreshPlanterStats()
 					end
 				end)
 
@@ -70052,24 +71485,24 @@ do
         config.enabled = not config.enabled
         changed()
     end)
-    builder.statusLabel = text(host, builder.status, 2, 36, 1, 35)
+    builder.statusLabel = text(host, ui.Tr(builder.status), 2, 36, 1, 35)
     builder.statusLabel.TextColor3 = muted
-    text(host, "YOUR ROUTE", 2, 77, 1, 20)
+    local yourRouteLabel = text(host, ui.Tr("YOUR ROUTE"), 2, 77, 1, 20)
     local list = viewport(101, 235)
     local layout = Instance.new("UIListLayout")
     layout.Padding = UDim.new(0, 7)
     layout.SortOrder = Enum.SortOrder.LayoutOrder
     layout.Parent = list
-    local empty = text(list, "Add gear below, or add a bee target. Steps run from top to bottom.", 6, 0, 1, 50)
-    local bees = input(host, "Bee target", "25", UDim2.fromOffset(0, 345), UDim2.new(0.4, -4, 0, 30))
-    button(host, "+ Bee step", UDim2.new(0.4, 3, 0, 345), UDim2.new(0.6, -3, 0, 30), function()
+    local empty = text(list, ui.Tr("Add gear below, or add a bee target. Steps run from top to bottom."), 6, 0, 1, 50)
+    local bees = input(host, ui.Tr("Bee target"), "25", UDim2.fromOffset(0, 345), UDim2.new(0.4, -4, 0, 30))
+    local addBeeBtn = button(host, ui.Tr("+ Bee step"), UDim2.new(0.4, 3, 0, 345), UDim2.new(0.6, -3, 0, 30), function()
         local count = tonumber(bees.Text)
         if not count then ui.Notify("Route Builder", "Enter a bee target from 1 to 50."); return end
         table.insert(builder:Config().steps, {Kind = "Bees", Count = math.clamp(math.floor(count), 1, 50)})
         changed()
     end)
-    text(host, "ADD GEAR", 2, 382, 1, 20)
-    local search = input(host, "Search gear, tools or planters", "", UDim2.fromOffset(0, 406), UDim2.new(1, 0, 0, 30))
+    local addGearLabel = text(host, ui.Tr("ADD GEAR"), 2, 382, 1, 20)
+    local search = input(host, ui.Tr("Search gear, tools or planters"), "", UDim2.fromOffset(0, 406), UDim2.new(1, 0, 0, 30))
     local catalog = viewport(443, 135)
     local grid = Instance.new("UIGridLayout")
     grid.CellSize = UDim2.new(0.5, -5, 0, 38)
@@ -70093,11 +71526,11 @@ do
         end
     end
     search:GetPropertyChangedSignal("Text"):Connect(drawCatalog)
-    button(host, "Export route", UDim2.fromOffset(0, 590), UDim2.new(0.5, -4, 0, 28), function()
+    local exportRouteBtn = button(host, ui.Tr("Export route"), UDim2.fromOffset(0, 590), UDim2.new(0.5, -4, 0, 28), function()
         setclipboard(HttpService:JSONEncode({Version = 2, Builder = builder:Config()}))
         ui.Notify("Route Builder", "Route copied. Import Route accepts this export.")
     end)
-    button(host, "Copy existing route", UDim2.new(0.5, 3, 0, 590), UDim2.new(0.5, -3, 0, 28), function()
+    local copyRouteBtn = button(host, ui.Tr("Copy existing route"), UDim2.new(0.5, 3, 0, 590), UDim2.new(0.5, -3, 0, 28), function()
         local steps = builder:Config().steps
         for _, row in ipairs(cfg.toys.route or remoteData.default) do
             if row.Type == "Bees" then
@@ -70113,7 +71546,7 @@ do
 
     redraw = function()
         config = builder:Config()
-        enable.Text = (config.enabled and "[x] " or "[ ] ") .. "Use this ordered route"
+        enable.Text = (config.enabled and "[x] " or "[ ] ") .. ui.Tr("Use this ordered route")
         enable.BackgroundColor3 = config.enabled and Color3.fromRGB(35, 84, 73) or panel
         for _, child in ipairs(list:GetChildren()) do if child:IsA("Frame") then child:Destroy() end end
         empty.Visible = #config.steps == 0
@@ -70128,7 +71561,7 @@ do
             card.Parent = list
             rounded(card)
             local done = builder:Complete(step, data, count)
-            local title = text(card, string.format("%02d   %s", index, step.Kind == "Bees" and ("Reach " .. step.Count .. " bees") or step.Item), 9, 5, 1, 23)
+            local title = text(card, string.format("%02d   %s", index, step.Kind == "Bees" and ui.Tr("Reach " .. step.Count .. " bees") or step.Item), 9, 5, 1, 23)
             title.Size = UDim2.new(1, -94, 0, 25)
             title.TextColor3 = done and accent or ink
             local function swap(offset)
@@ -70138,23 +71571,23 @@ do
                     changed()
                 end
             end
-            button(card, "Up", UDim2.new(1, -81, 0, 6), UDim2.fromOffset(24, 23), function() swap(-1) end)
-            button(card, "Dn", UDim2.new(1, -55, 0, 6), UDim2.fromOffset(24, 23), function() swap(1) end)
-            button(card, "X", UDim2.new(1, -29, 0, 6), UDim2.fromOffset(23, 23), function() table.remove(config.steps, index); changed() end)
-            button(card, (step.Enabled ~= false and "[x] " or "[ ] ") .. (done and "Owned / reached" or "Enabled"), UDim2.fromOffset(8, 35), UDim2.new(0.55, -12, 0, 24), function()
+            button(card, ui.Tr("Up"), UDim2.new(1, -81, 0, 6), UDim2.fromOffset(24, 23), function() swap(-1) end)
+            button(card, ui.Tr("Dn"), UDim2.new(1, -55, 0, 6), UDim2.fromOffset(24, 23), function() swap(1) end)
+            button(card, ui.Tr("X"), UDim2.new(1, -29, 0, 6), UDim2.fromOffset(23, 23), function() table.remove(config.steps, index); changed() end)
+            button(card, (step.Enabled ~= false and "[x] " or "[ ] ") .. ui.Tr(done and "Owned / reached" or "Enabled"), UDim2.fromOffset(8, 35), UDim2.new(0.55, -12, 0, 24), function()
                 step.Enabled = step.Enabled == false
                 changed()
             end)
             if step.Kind == "Gear" then
-                button(card, (step.Craft and "[x] " or "[ ] ") .. "Craft", UDim2.fromOffset(8, 63), UDim2.new(0.5, -12, 0, 23), function() step.Craft = not step.Craft; changed() end)
-                local ticket = button(card, (step.Tickets and "[x] " or "[ ] ") .. "Tickets", UDim2.new(0.5, 0, 0, 63), UDim2.new(0.5, -8, 0, 23), function()
+                button(card, (step.Craft and "[x] " or "[ ] ") .. ui.Tr("Craft"), UDim2.fromOffset(8, 63), UDim2.new(0.5, -12, 0, 23), function() step.Craft = not step.Craft; changed() end)
+                local ticket = button(card, (step.Tickets and "[x] " or "[ ] ") .. ui.Tr("Tickets"), UDim2.new(0.5, 0, 0, 63), UDim2.new(0.5, -8, 0, 23), function()
                     step.Tickets = not step.Tickets
                     if step.Tickets then step.Craft = true end
                     changed()
                 end)
                 ticket.TextColor3 = step.Craft and ink or muted
             else
-                input(card, "Bees", tostring(step.Count), UDim2.new(0.6, 0, 0, 35), UDim2.new(0.4, -8, 0, 24), function(value)
+                input(card, ui.Tr("Bees"), tostring(step.Count), UDim2.new(0.6, 0, 0, 35), UDim2.new(0.4, -8, 0, 24), function(value)
                     local number = tonumber(value)
                     if number then step.Count = math.clamp(math.floor(number), 1, 50); changed() end
                 end)
@@ -70163,6 +71596,18 @@ do
         folder.Refresh()
     end
     builder.Render = redraw
+    ui.OnLanguageChange(function()
+        yourRouteLabel.Text = ui.Tr("YOUR ROUTE")
+        empty.Text = ui.Tr("Add gear below, or add a bee target. Steps run from top to bottom.")
+        bees.PlaceholderText = ui.Tr("Bee target")
+        addBeeBtn.Text = ui.Tr("+ Bee step")
+        addGearLabel.Text = ui.Tr("ADD GEAR")
+        search.PlaceholderText = ui.Tr("Search gear, tools or planters")
+        exportRouteBtn.Text = ui.Tr("Export route")
+        copyRouteBtn.Text = ui.Tr("Copy existing route")
+        builder:Status(builder.status)
+        redraw()
+    end)
     folder.AddTextBox("Paste exported route", function(value)
         local ok, decoded = pcall(HttpService.JSONDecode, HttpService, value)
         if not ok or type(decoded) ~= "table" or decoded.Version ~= 2 then
@@ -70190,15 +71635,26 @@ do
     progression.switches.amuletstar = folder.AddSwitch("Upgrade Star Amulet Once Per Tier", changed, "progression", "amuletstar", {
         Tooltip = "Checks your equipped tier and generator requirements. Generates each new tier once and accepts the replacement. History is saved per account across configurations.",
     })
-    state.amuletProgression.label = folder.AddLabel(state.amuletProgression.status)
+    state.amuletProgression.label = folder.AddLabel(ui.Tr(state.amuletProgression.status))
     state.amuletProgression.label.TextWrapped = true
     state.amuletProgression.label.Size = UDim2.new(1, 0, 0, 38)
+    ui.OnLanguageChange(function()
+        state.amuletProgression:Status(state.amuletProgression.status)
+    end)
 end
 
 			local Progression = toys.AddFolder("Progression")
 			Progression.AddLabel("Default route is blue.")
 			controls["Next Item"] = Progression.AddLabel("Next item: ?")
 			controls["Hive Slot"] = Progression.AddLabel("Next hive slot: 0?")
+			ui.OnLanguageChange(function()
+				if controls["Next Item"] then
+					controls["Next Item"].Text = ui.Tr("Next item: ") .. (state.legacyNextItem or "?")
+				end
+				if controls["Hive Slot"] then
+					controls["Hive Slot"].Text = ui.Tr("Next hive slot: ") .. (state.legacyHiveSlotAmt or "0?")
+				end
+			end)
 
 			Progression.AddSwitch("Show Blender Messages", nil, "toys", "progblender")
 
@@ -71575,6 +73031,12 @@ do
  vicious.AddLabel("Enable farming to hunt Vicious until 250 stingers.")
  vicious.AddLabel("Claims its egg, then waits for a NEW purchased empty slot.")
  vicious.AddLabel("No hive slots are purchased automatically by this option.")
+ ui.OnLanguageChange(function()
+  if p.message then p:Status(p.message) elseif p.statusLabel then p.statusLabel.Text = ui.Tr("Progression ready") end
+  if p.giftedLabel then
+   p.giftedLabel.Text = p.giftedCount ~= nil and ui.Tr("Gifted types observed on this account: "..p.giftedCount.." / 40") or ui.Tr("Gifted types observed: waiting for hive")
+  end
+ end)
  p:Observe()
  p:StartProgressionIdle()
 end
