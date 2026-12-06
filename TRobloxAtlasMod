@@ -1,7 +1,7 @@
--- Atlas by T-Roblox
+-- T-Roblox Group
 -- Apply branding before the startup guard, including an already-running window.
 do
-	local titleText = "Atlas by T-Roblox"
+	local titleText = "T-Roblox Group"
 	local connections = _G.AtlasTitleConnections
 	if type(connections) == "table" then
 		for _, connection in pairs(connections) do
@@ -16,7 +16,7 @@ do
 	local function updateTitle(label)
 		if not (label:IsA("TextLabel") or label:IsA("TextButton")) then return end
 		local text = string.lower(label.Text)
-		if not string.find(text, "atlas", 1, true) or not string.find(text, "by", 1, true) then return end
+		if not ((string.find(text, "atlas", 1, true) and string.find(text, "by", 1, true)) or string.find(text, "t-roblox", 1, true)) then return end
 		if label.Name ~= "Title" and not (label.Parent and label.Parent.Name == "Bar") then return end
 		label.Text = titleText
 		if watched[label] then return end
@@ -1471,7 +1471,7 @@ local function saveConfig(cacheOnly)
 	end)
 	if not ok and os.clock()-configStore.lastError>10 then
 		configStore.lastError=os.clock()
-		warn("Atlas by T-Roblox: settings could not be saved: "..tostring(err))
+		warn("T-Roblox Group: settings could not be saved: "..tostring(err))
 	end
 	return ok
 end
@@ -1777,7 +1777,7 @@ do
 		["Apply Higher Level To Selected Types"] = "Áp dụng cấp cao hơn cho loại đã chọn",
 		["At destination: "] = "Đã tới đích: ",
 		["Atlas Console"] = "Bảng điều khiển Atlas",
-		["Atlas by T-Roblox"] = "Atlas by T-Roblox",
+		["T-Roblox Group"] = "T-Roblox Group",
 		["Attach a locally rendered PNG of rare materials gained/used per active RBC hour. No treats or royal jelly."] = "Đính kèm ảnh PNG vẽ tại máy về vật phẩm hiếm nhận/dùng mỗi giờ RBC. Không tính Treat hay Royal Jelly.",
 		["Auto Activate"] = "Tự động kích hoạt",
 		["Auto Ant Amulet"] = "Tự lấy Ant Amulet",
@@ -2960,10 +2960,14 @@ local ui = {}
 local uiParts = {}
 
 if _G.atlas then
-	_G.atlas:Destroy()
+	pcall(function()
+		if _G.atlas and _G.atlas.Parent then
+			_G.atlas:Destroy()
+		end
+	end)
 	local now = os.clock()
 
-	while not (not _G.atlas or not (os.clock() - now < 3)) do
+	while _G.atlas and _G.atlas.Parent and os.clock() - now < 3 do
 		RunService.Heartbeat:Wait()
 	end
 end
@@ -3009,6 +3013,7 @@ do
 	local fieldClones = {}
 	local hiddenTabs = {}
 	local hiddenFolders = {}
+	local tabOrder = 0
 	local vector2 = Vector2.new(450, 280)
 	local vector22 = Vector2.new(450, 280)
 	local vector23 = Vector2.new(450, 280)
@@ -3131,7 +3136,7 @@ do
 		end
 	end))
 
-	local title = "Atlas by T-Roblox"
+	local title = "T-Roblox Group"
 	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 	local isDesktop = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -3153,6 +3158,7 @@ do
 	TextLabel.Name = "Title"
 	TextLabel.BackgroundTransparency = 1
 	TextLabel.Font = Enum.Font.GothamBold
+	TextLabel.Text = title
 	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	TextLabel.TextSize = 14
 	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -3814,7 +3820,7 @@ do
 	do
 		local clone = uiParts.bar:Clone()
 		local indicator = clone.Indicator
-		clone.Title.Text = "Atlas by T-Roblox"
+		clone.Title.Text = "T-Roblox Group"
 		clone.Parent = ImageLabel
 
 		clone.InputBegan:Connect(function(n)
@@ -3976,7 +3982,10 @@ do
 		table.insert(i18nRefreshers, function()
 			clone.Text = "        " .. ui.Tr(tabName)
 		end)
-		clone.Parent = ScrollingFrame
+		local tabParent = ScrollingFrame
+		tabOrder += 1
+		clone.LayoutOrder = tabOrder
+		clone.Parent = tabParent
 		clone.TabIcon.Image = image
 		local ScrollingFrame2 = Instance.new("ScrollingFrame")
 		ScrollingFrame2.Name = "Tab"
@@ -3996,6 +4005,7 @@ do
 		UIPadding3.Parent = ScrollingFrame2
 		local tabApi = {}
 		local tabVisible = true
+		local folderOrder = 0
 		local ScrollingFrame3 = nil
 		local clone2 = nil
 		local clone3 = uiParts.tab:Clone()
@@ -4009,9 +4019,16 @@ do
 			tabVisible = visible2 and true or false
 			hiddenTabs[clone] = not tabVisible or nil
 			clone.Visible = tabVisible
+			clone.Parent = tabVisible and tabParent or nil
 			ScrollingFrame2.Visible = tabVisible
+			if not tabVisible then
+				ScrollingFrame2.Parent = nil
+			end
 			if ScrollingFrame3 then
 				ScrollingFrame3.Visible = tabVisible
+				if not tabVisible then
+					ScrollingFrame3.Parent = nil
+				end
 			end
 			if not tabVisible and activeTabButton == clone then
 				if activeTabFrame then
@@ -4064,18 +4081,23 @@ do
 			if not tabVisible then
 				return
 			end
-			if activeTabFrame and activeTabButton ~= clone then
-				activeTabFrame.Parent = nil
+			if activeTabButton ~= clone then
+				if activeTabFrame then
+					activeTabFrame.Parent = nil
+				end
 
 				if activeTabFrame2 then
 					activeTabFrame2.Parent = nil
 				end
 
-				TweenService:Create(activeTabButton, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.96 }):Play()
+				if activeTabButton then
+					TweenService:Create(activeTabButton, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.96 }):Play()
+				end
 				TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.85 }):Play()
 				ScrollingFrame2.Parent = ImageLabel
 				activeTabButton = clone
 				activeTabFrame = ScrollingFrame2
+				activeTabFrame2 = nil
 
 				if isDesktop and twoColumn then
 					activeTabFrame2 = ScrollingFrame3
@@ -4115,7 +4137,10 @@ do
 			table.insert(i18nRefreshers, function()
 				textButton.Text = "   " .. ui.Tr(folderName)
 			end)
-			clone4.Parent = isDesktop and useRightColumn and clone2 or clone3
+			local folderParent = isDesktop and useRightColumn and clone2 or clone3
+			folderOrder += 1
+			clone4.LayoutOrder = folderOrder
+			clone4.Parent = folderParent
 
 			folderApi.AddHorizontalAlignment = function(n)
 				local H = uiParts.ha:Clone()
@@ -5212,13 +5237,21 @@ do
 			end
 
 			folderApi.IsVisible = function()
-				return clone4.Visible
+				return clone4.Visible and clone4.Parent ~= nil
 			end
 
 			folderApi.SetVisible = function(visible2)
 				local isVisible = visible2 and true or false
 				hiddenFolders[clone4] = not isVisible or nil
 				clone4.Visible = isVisible
+				if isVisible then
+					clone4.Parent = folderParent
+				else
+					if clone4.Parent then
+						folderParent = clone4.Parent
+					end
+					clone4.Parent = nil
+				end
 			end
 
 			textButton.MouseButton1Click:Connect(function()
@@ -8271,7 +8304,7 @@ do
 		for first=1,math.max(1,#rows),14 do
 			local png=self:RenderRareGraph(rows,first,math.min(#rows,first+13))
 			local boundary="AtlasRareGraphBoundary"
-			local payload={username="Atlas by T-Roblox",embeds={{title="RBC GRAPH - Rares Only",description="Gained vs used per active RBC hour. Observed inventory deltas; excludes treats and royal jelly.",image={url="attachment://rbc-rares.png"}}}}
+			local payload={username="T-Roblox Group",embeds={{title="RBC GRAPH - Rares Only",description="Gained vs used per active RBC hour. Observed inventory deltas; excludes treats and royal jelly.",image={url="attachment://rbc-rares.png"}}}}
 			local body="--"..boundary.."\r\nContent-Disposition: form-data; name=\"payload_json\"\r\nContent-Type: application/json\r\n\r\n"..HttpService:JSONEncode(payload).."\r\n--"..boundary.."\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"rbc-rares.png\"\r\nContent-Type: image/png\r\n\r\n"..png.."\r\n--"..boundary.."--\r\n"
 			httprequest({Method="POST",Url=cfg.webhook.url,Headers={["Content-Type"]="multipart/form-data; boundary="..boundary},Body=body},"Failed to send RBC rare graph:")
 		end
@@ -73113,6 +73146,7 @@ end
 				local debug_ = controls.debug
 				local Debug = debug_.AddFolder("Debug")
 				local appearance = debug_.AddFolder("GUI Colors and Outlines", true)
+				appearance.SetVisible(false)
 				local function restyle() state.rbcCombat:ApplyTheme() end
 				appearance.AddSwitch("Rainbow GUI", restyle, "rbc", "rainbowui")
 				appearance.AddSlider("Rainbow Speed (degrees/sec)", restyle, 1, 90, "rbc", "rainbowspeed", {Left=true})
@@ -73125,6 +73159,7 @@ end
 				appearance.SetVisible(false)
 				local antiLagFolder = debug_.AddFolder("Anti Lag", true)
 				local detectedFolder = debug_.AddFolder("Detected Features")
+				detectedFolder.SetVisible(false)
 
 				Debug.AddSwitch("Anonymous Mode", function(enabled)
 					if not state.hive then
