@@ -3007,6 +3007,8 @@ do
 	_G.atlas = ScreenGui
 	local visible = true
 	local fieldClones = {}
+	local hiddenTabs = {}
+	local hiddenFolders = {}
 	local vector2 = Vector2.new(450, 280)
 	local vector22 = Vector2.new(450, 280)
 	local vector23 = Vector2.new(450, 280)
@@ -3937,23 +3939,31 @@ do
 			local query = string.lower(TextBox.Text)
 			for _, child in ipairs(ScrollingFrame:GetChildren()) do
 				if child.Name == "TextButton" then
-					local rawTab = tabRawNames[child]
-					child.Visible = string.find(string.lower(child.Text), query, 1, true) ~= nil
-						or (rawTab ~= nil and string.find(string.lower(rawTab), query, 1, true) ~= nil)
+					if hiddenTabs[child] then
+						child.Visible = false
+					else
+						local rawTab = tabRawNames[child]
+						child.Visible = string.find(string.lower(child.Text), query, 1, true) ~= nil
+							or (rawTab ~= nil and string.find(string.lower(rawTab), query, 1, true) ~= nil)
+					end
 				end
 			end
 
 			for _, fieldClone in pairs(fieldClones) do
-				local rawField = fieldClone[1]
-				if string.find(string.lower(rawField), query, 1, true)
-					or string.find(string.lower(ui.Tr(rawField)), query, 1, true) then
-					fieldClone[2].Visible = true
+				local tabButton = fieldClone[2]
+				local folderFrame = fieldClone[3]
+				if not hiddenTabs[tabButton] and (not folderFrame or not hiddenFolders[folderFrame]) then
+					local rawField = fieldClone[1]
+					if string.find(string.lower(rawField), query, 1, true)
+						or string.find(string.lower(ui.Tr(rawField)), query, 1, true) then
+						tabButton.Visible = true
+					end
 				end
 			end
 		else
 			for _, child in ipairs(ScrollingFrame:GetChildren()) do
 				if child.Name == "TextButton" then
-					child.Visible = true
+					child.Visible = not hiddenTabs[child]
 				end
 			end
 		end
@@ -3985,10 +3995,36 @@ do
 		UIPadding3.PaddingBottom = UDim.new(0, 5)
 		UIPadding3.Parent = ScrollingFrame2
 		local tabApi = {}
+		local tabVisible = true
 		local ScrollingFrame3 = nil
 		local clone2 = nil
 		local clone3 = uiParts.tab:Clone()
 		clone3.Parent = ScrollingFrame2
+
+		tabApi.IsVisible = function()
+			return tabVisible
+		end
+
+		tabApi.SetVisible = function(visible2)
+			tabVisible = visible2 and true or false
+			hiddenTabs[clone] = not tabVisible or nil
+			clone.Visible = tabVisible
+			ScrollingFrame2.Visible = tabVisible
+			if ScrollingFrame3 then
+				ScrollingFrame3.Visible = tabVisible
+			end
+			if not tabVisible and activeTabButton == clone then
+				if activeTabFrame then
+					activeTabFrame.Parent = nil
+				end
+				if activeTabFrame2 then
+					activeTabFrame2.Parent = nil
+				end
+				activeTabButton = nil
+				activeTabFrame = nil
+				activeTabFrame2 = nil
+			end
+		end
 
 		if not (not isDesktop or not twoColumn) then
 			ScrollingFrame3 = Instance.new("ScrollingFrame")
@@ -4025,6 +4061,9 @@ do
 		end)
 
 		clone.MouseButton1Click:Connect(function()
+			if not tabVisible then
+				return
+			end
 			if activeTabFrame and activeTabButton ~= clone then
 				activeTabFrame.Parent = nil
 
@@ -4094,7 +4133,7 @@ do
 				L.Text = lastRendered
 				L.Size = UDim2.new(1, 0, 0, 17)
 				L.Parent = box
-				table.insert(fieldClones, { n, clone })
+				table.insert(fieldClones, { n, clone, clone4 })
 				table.insert(i18nRefreshers, function()
 					if L.Text == n or L.Text == lastRendered then
 						lastRendered = ui.Tr(n)
@@ -4105,7 +4144,7 @@ do
 			end
 
 			folderApi.AddButton = function(text, callback, width)
-				table.insert(fieldClones, { text, clone })
+				table.insert(fieldClones, { text, clone, clone4 })
 				local clone5 = uiParts.button:Clone()
 
 				if width then
@@ -4269,7 +4308,7 @@ do
 					clone5.Visible = visible2
 				end
 
-				table.insert(fieldClones, { text, clone })
+				table.insert(fieldClones, { text, clone, clone4 })
 				return switchApi
 			end
 
@@ -4320,7 +4359,7 @@ do
 					end
 				end
 
-				table.insert(fieldClones, { placeholderText, clone })
+				table.insert(fieldClones, { placeholderText, clone, clone4 })
 				return textBoxApi
 			end
 
@@ -4800,12 +4839,12 @@ do
 				end)
 
 				dropdowns[dropdownApi] = true
-				table.insert(fieldClones, { dropdownTitle, clone })
+				table.insert(fieldClones, { dropdownTitle, clone, clone4 })
 				return dropdownApi
 			end
 
 			folderApi.AddSlider = function(sliderTitle, callback, minValue, maxValue, configSource, configKey, options)
-				table.insert(fieldClones, { sliderTitle, clone })
+				table.insert(fieldClones, { sliderTitle, clone, clone4 })
 				local sliderApi = {}
 				local clone5 = uiParts.slider:Clone()
 				clone5.Parent = box
@@ -4890,7 +4929,7 @@ do
 			end
 
 			folderApi.AddModal = function(n, y, o, Z, p)
-				table.insert(fieldClones, { n, clone })
+				table.insert(fieldClones, { n, clone, clone4 })
 				local P = uiParts.button:Clone()
 				P.Size = UDim2.new(0, o, 0, 20)
 				P.Text = ui.Tr(n)
@@ -4905,7 +4944,7 @@ do
 			end
 
 			folderApi.AddAmuletModal = function(n, y, o)
-				table.insert(fieldClones, { n, clone })
+				table.insert(fieldClones, { n, clone, clone4 })
 				local H = uiParts.button:Clone()
 				H.Size = UDim2.new(0, 130, 0, 20)
 				H.Text = ui.Tr("Configure Amulet")
@@ -5110,7 +5149,7 @@ do
 					end
 				end)
 
-				table.insert(fieldClones, { text, clone })
+				table.insert(fieldClones, { text, clone, clone4 })
 			end
 
 			folderApi.Toggle = function(visible2, v80)
@@ -5172,15 +5211,21 @@ do
 				end
 			end
 
+			folderApi.IsVisible = function()
+				return clone4.Visible
+			end
+
 			folderApi.SetVisible = function(visible2)
-				clone4.Visible = visible2
+				local isVisible = visible2 and true or false
+				hiddenFolders[clone4] = not isVisible or nil
+				clone4.Visible = isVisible
 			end
 
 			textButton.MouseButton1Click:Connect(function()
 				folderApi.Toggle(not v76)
 			end)
 
-			table.insert(fieldClones, { folderName, clone })
+			table.insert(fieldClones, { folderName, clone, clone4 })
 			return folderApi
 		end
 
@@ -6548,6 +6593,10 @@ do
 		dev = ui.AddTab("Dev", "rbxassetid://10709782845", true),
 		debug = ui.AddTab("Debug", "rbxassetid://10709782845", true),
 	}
+
+	controls.qol.SetVisible(false)
+	controls.rbcboosts.SetVisible(false)
+	controls.dev.SetVisible(false)
 
 	currentField = nil
 	position = nil
@@ -70450,6 +70499,10 @@ which bees and get all 3 targets if
 			Puffshrooms.AddLabel("Ticked rarities: every account drops everything for it")
 			Puffshrooms.AddLabel("Accounts finish puffs in their field before moving")
 			Puffshrooms.AddLabel("Chase: alts on the same PC split into their own fields")
+			Puffshrooms.AddSwitch("Highlight Rare Item Tokens", nil, "rbc", "qolrares")
+			Puffshrooms.AddSwitch("Legendary / Mythic Puffshroom Alerts", nil, "rbc", "qolpuffalerts", { Tooltip = "Shows the rarity and field once per puffshroom." })
+			Puffshrooms.AddSwitch("Highlight Rare Puffshrooms Through Walls", nil, "rbc", "qolpuffhighlight")
+			Puffshrooms.AddLabel("Rare token labels and puffshrooms remain visible through walls.")
 			followFolder.AddLabel("This will not work if hide other players is enabled")
 			followFolder.AddDropdown("Follow Player", "Players", nil, nil, "misc", "follow", { Start = "None" })
 			followFolder.AddDropdown("Allowed Fields", availableFields, true, nil, "misc", "followfieldblacklist", { Field = true, Multiple = true, Blacklist = true })
@@ -73049,11 +73102,6 @@ end
                     if setclipboard and state.dev.text then setclipboard(state.dev.text.Text);ui.Notify("Dev","Copied the current diagnostic snapshot") end
                 end)
                 developer.AddLabel("Shows observed script state and decisions; no data is sent.")
-                local qol = controls.qol.AddFolder("Visibility and Alerts", true)
-				qol.AddSwitch("Highlight Rare Item Tokens", nil, "rbc", "qolrares")
-				qol.AddSwitch("Legendary / Mythic Puffshroom Alerts", nil, "rbc", "qolpuffalerts", {Tooltip="Shows the rarity and field once per puffshroom."})
-				qol.AddSwitch("Highlight Rare Puffshrooms Through Walls", nil, "rbc", "qolpuffhighlight")
-				qol.AddLabel("Rare token labels and puffshrooms remain visible through walls.")
 				local glitter = controls.rbcboosts.AddFolder("Off-Color Quest Glitter", true)
 				glitter.AddSwitch("Auto Glitter", nil, "rbc", "autoglitter", {Tooltip="Use Glitter in selected fields/rounds for off-color or struggling pollen/goo quests, using your selected trigger. Respects the shared 15-minute Glitter timer."})
 				glitter.AddDropdown("Glitter Trigger", {"Off-color quests","When struggling","Either"}, nil, nil, "rbc", "glittertrigger")
@@ -73074,6 +73122,7 @@ end
 				appearance.AddSlider("Outline Brightness", restyle, 0, 100, "rbc", "outlinebrightness", {Left=true})
 				appearance.AddSwitch("Neon Outline", restyle, "rbc", "outlineneon")
 				appearance.AddSlider("Outline Thickness", restyle, 1, 8, "rbc", "outlinethickness", {Left=true})
+				appearance.SetVisible(false)
 				local antiLagFolder = debug_.AddFolder("Anti Lag", true)
 				local detectedFolder = debug_.AddFolder("Detected Features")
 
@@ -74040,6 +74089,7 @@ Are you sure you want to enable it?]])
 				end, "detected", "rares", { Multiple = true })
 
 				detectedFolder.Toggle(true, true)
+				detectedFolder.SetVisible(false)
 			end
 -- Shared walking traction, used by normal farming, RBC, tokens and hive travel.
 do
