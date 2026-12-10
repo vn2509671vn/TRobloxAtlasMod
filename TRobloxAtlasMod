@@ -62249,31 +62249,68 @@ do
 
 					state.stopfasttween = true
 
+					local tunnelWaypoints = {
+						vector2,
+						vector2 + Vector3.new(50, 0, 0),
+						vector2 + Vector3.new(100, 0, 0),
+						vector2 + Vector3.new(150, 0, 0),
+						vector2 + Vector3.new(150, 0, -22),
+						vector2 + Vector3.new(100, 0, -22),
+						vector2 + Vector3.new(50, 0, -22),
+						vector2 + Vector3.new(0, 0, -22),
+					}
+					local tunnelWpIndex = 1
+
 					while not (not v131.Parent or getHumanoid().Health == 0 or not (os.clock() - now < 150)) do
 						if RunService.Heartbeat:Wait() then
 							local ok, result = pcall(function()
-								if not v133 or v133 == 8 then
-									walkTo(vector2, true, 8)
-									v133 = 0
-								elseif v133 == 1 then
-									walkTo(vector2 + Vector3.new(50, 0, 0), true, 8)
-								elseif v133 == 2 then
-									walkTo(vector2 + Vector3.new(100, 0, 0), true, 8)
-								elseif v133 == 3 then
-									walkTo(vector2 + Vector3.new(150, 0, 0), true, 8)
-								elseif v133 == 4 then
-									walkTo(vector2 + Vector3.new(150, 0, -22), true, 8)
-									walkTo(vector2 + Vector3.new(100, 0, -22), true, 8)
-								elseif v133 == 5 then
-									walkTo(vector2 + Vector3.new(50, 0, -22), true, 8)
-								elseif v133 ~= 6 then
-									if v133 == 7 then
-										walkTo(vector2, true, 8)
-										walkTo(vector2 + Vector3.new(50, 0, 0), true, 8)
-										v133 = 1
+								local root = getRootPart()
+								local bearPos = v132.Position
+								local flatDist = distanceTo(bearPos, true)
+								local toPlayer = Vector3.new(root.Position.X - bearPos.X, 0, root.Position.Z - bearPos.Z)
+
+								if toPlayer.Magnitude > 0 then
+									toPlayer = toPlayer.Unit
+
+									local bearVel = v132.AssemblyLinearVelocity
+									local flatVel = Vector3.new(bearVel.X, 0, bearVel.Z)
+									local charging = flatVel.Magnitude > 8 and flatVel.Unit:Dot(toPlayer) > 0.5
+
+									if flatDist < 34 and (charging or flatDist < 22) then
+										local side = Vector3.new(-toPlayer.Z, 0, toPlayer.X)
+										local cand1 = root.Position + side * 24
+										local cand2 = root.Position - side * 24
+
+										local function insideTunnel(p)
+											return p.X >= 406 and p.X <= 550 and p.Z >= -57 and p.Z <= -39
+										end
+
+										local target = insideTunnel(cand1) and cand1 or (insideTunnel(cand2) and cand2 or cand1)
+
+										target = Vector3.new(math.clamp(target.X, 406, 550), vector2.Y, math.clamp(target.Z, -57, -39))
+										walkTo(target, true, 3)
+
+										return
 									end
-								else
-									walkTo(vector2 + Vector3.new(0, 0, -22), true, 8)
+								end
+
+								local wp = tunnelWaypoints[tunnelWpIndex]
+
+								if distanceTo(wp, true) < 10 then
+									tunnelWpIndex = tunnelWpIndex % #tunnelWaypoints + 1
+									wp = tunnelWaypoints[tunnelWpIndex]
+								end
+
+								local dir = Vector3.new(wp.X - root.Position.X, 0, wp.Z - root.Position.Z)
+
+								if dir.Magnitude > 0 then
+									local step = root.Position + dir.Unit * math.min(14, dir.Magnitude)
+
+									walkTo(Vector3.new(step.X, vector2.Y, step.Z), true, 3)
+								end
+
+								if flatDist > 50 then
+									task.wait(0.2)
 								end
 							end)
 
@@ -62281,18 +62318,7 @@ do
 								task.wait()
 								logger.warn(result)
 							end
-
-							while not (not v131.Parent or not (distanceTo(v132.Position, true) > 25)) do
-								RunService.Heartbeat:Wait()
-							end
-
-							v133 += 1
-							if v131.Parent then
-
-							end
 						end
-
-						break
 					end
 
 					if not (cfg.vars.movement ~= "Walk" or not (os.clock() - now >= 150)) then
