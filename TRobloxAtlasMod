@@ -489,6 +489,8 @@ local cfg = {
 		autorejoin2 = false,
 		anonymous = false,
 		mobiletoggle = false,
+		consoleposx = -1,
+		consoleposy = -1,
 		console = false,
 		custompatterns = false,
 		farmmultiplefields = false,
@@ -3178,17 +3180,35 @@ do
 				else
 					local O = Z[2]
 					local l = n.Position - Z[1]
-					P.Position = UDim2.new(O.X.Scale, O.X.Offset + l.X, O.Y.Scale, O.Y.Offset + l.Y)
+					local newOffsetX = O.X.Offset + l.X
+					local newOffsetY = O.Y.Offset + l.Y
+					if P.Parent == ScreenGui then
+						local screenSize = ScreenGui.AbsoluteSize
+						local absX = O.X.Scale * screenSize.X + newOffsetX
+						local absY = O.Y.Scale * screenSize.Y + newOffsetY
+						newOffsetX = math.clamp(absX, 0, math.max(0, screenSize.X - P.AbsoluteSize.X)) - O.X.Scale * screenSize.X
+						newOffsetY = math.clamp(absY, 0, math.max(0, screenSize.Y - 25)) - O.Y.Scale * screenSize.Y
+					end
+					P.Position = UDim2.new(O.X.Scale, newOffsetX, O.Y.Scale, newOffsetY)
 				end
 			end
 		end
 	end))
 
-	connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
-		if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
-			dragState = nil
+connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
+	if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
+		if dragState then
+			for P, Z in pairs(dragState) do
+				if type(Z) == "table" and P.Name == "Console" then
+					cfg.misc.consoleposx = P.Position.X.Offset
+					cfg.misc.consoleposy = P.Position.Y.Offset
+					saveConfig()
+				end
+			end
 		end
-	end))
+		dragState = nil
+	end
+end))
 
 	local title = "T-Roblox Group"
 	local uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
@@ -3616,7 +3636,13 @@ do
 		Frame8.BackgroundTransparency = 0.05
 		Frame8.BorderSizePixel = 0
 		Frame8.ClipsDescendants = true
-		Frame8.Position = UDim2.new(0, isDesktop and 775 or 475, 0, 100)
+		local consoleX = cfg.misc.consoleposx
+		local consoleY = cfg.misc.consoleposy
+		if type(consoleX) ~= "number" or consoleX < 0 then consoleX = isDesktop and 775 or 475 end
+		if type(consoleY) ~= "number" or consoleY < 0 then consoleY = 100 end
+		consoleX = math.clamp(consoleX, 0, math.max(0, ScreenGui.AbsoluteSize.X - vector24.X))
+		consoleY = math.clamp(consoleY, 0, math.max(0, ScreenGui.AbsoluteSize.Y - 30))
+		Frame8.Position = UDim2.new(0, consoleX, 0, consoleY)
 		Frame8.Size = UDim2.new(0, vector24.X, 0, vector24.Y)
 		Frame8.Visible = false
 		Frame8.Parent = ScreenGui
@@ -3664,7 +3690,7 @@ do
 		end)
 		clone.Parent = Frame8
 
-		clone.InputBegan:Connect(function(n)
+		local function startConsoleDrag(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
 				if not dragState then
 					dragState = {}
@@ -3672,7 +3698,10 @@ do
 
 				dragState[Frame8] = { n.Position, Frame8.Position }
 			end
-		end)
+		end
+
+		clone.InputBegan:Connect(startConsoleDrag)
+		clone.Title.InputBegan:Connect(startConsoleDrag)
 
 		indicator.MouseButton1Click:Connect(function()
 			visible = not visible
@@ -3877,7 +3906,7 @@ do
 		clone.Title.Text = "T-Roblox Group"
 		clone.Parent = ImageLabel
 
-		clone.InputBegan:Connect(function(n)
+		local function startWindowDrag(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
 				if not dragState then
 					dragState = {}
@@ -3885,7 +3914,10 @@ do
 
 				dragState[ImageLabel] = { n.Position, ImageLabel.Position }
 			end
-		end)
+		end
+
+		clone.InputBegan:Connect(startWindowDrag)
+		clone.Title.InputBegan:Connect(startWindowDrag)
 
 		indicator.MouseButton1Click:Connect(function()
 			visible = not visible
@@ -8566,6 +8598,8 @@ function planterInfo.optimizer.shouldHarvest(planter, nectar, nectarBuffs)
 	if not key or not nectar[key] then return false end
 	local yieldHours, growHours = planterInfo.optimizer.estimate(planter.name, planter.field, key)
 	if not yieldHours or growth <= 0 then return false end
+	-- Respect the configured minimum harvest time (e.g. 2h) even in optimize mode.
+	if nectar.harvestaftertime and growth * growHours < (tonumber(nectar.timetoharvest) or 0) then return false end
 	local remaining = planterInfo.optimizer.hoursLeft(key, nectarBuffs)
 	local gain = yieldHours * growth
 	-- Fill the remaining nectar capacity, or bridge an imminent expiration.
@@ -8624,6 +8658,10 @@ function planterInfo.optimizer.harvestDelay(planter, nectar, nectarBuffs, forceF
 	if not growHours then return nil end
 	local full = (1 - growth) * growHours
 	if full <= 0 then return 0 end
+	local minDelay = 0
+	if nectar.harvestaftertime and not forceFull then
+		minDelay = math.min(full, math.max(0, (tonumber(nectar.timetoharvest) or 0) - growth * growHours))
+	end
 	if forceFull or not key or not nectar[key] or planter.name == "Ticket Planter"
 		or planter.name == "Sticker Planter" or planter.name == "Festive Planter" then return full * 3600 end
 	local remaining = planterInfo.optimizer.hoursLeft(key, nectarBuffs)
@@ -8642,11 +8680,11 @@ function planterInfo.optimizer.harvestDelay(planter, nectar, nectarBuffs, forceF
 			if futureGrowth >= 1 - 1e-9 or (futureGain >= 0.25 - 1e-9
 				and (futureGain >= 24 - futureRemaining - 1e-9
 					or (futureRemaining <= 0.25 + 1e-9 and full - delay > futureRemaining))) then
-				return math.max(0, delay * 3600)
+				return math.max(minDelay, delay) * 3600
 			end
 		end
 	end
-	return full * 3600
+	return math.max(minDelay, full) * 3600
 end
 
 local function planterTimeLeft(planter, withName, v67)
@@ -65417,6 +65455,7 @@ do
 
 				if ok14 then
 					local v134 = gameApi:Cache()
+					local bluePreSSA = cfg.progression.autoplaybook and cfg.progression.targetbuild == "Blue" and not (state.hiveProgression and state.hiveProgression:HasBlueSSA(v134))
 
 					for _, v135 in ipairs(v134.Quests.Active) do
 						local v136 = secureCall(gameApi.Quests.Get, nil, v135.Name)
@@ -65437,9 +65476,9 @@ do
 											local v139 = v136.Tasks[k]
 											local v140 = {}
 
-											if not (v139.Type ~= "Collect Pollen" or not autoquest.pollen) then
+											if not (v139.Type ~= "Collect Pollen" or not autoquest.pollen or (bluePreSSA and (npc == "Onett" or npc == "Spirit Bear" or npc == "Science Bear" or npc == "Dapper Bear"))) then
 												v140.Type = "Farm"
-											elseif not (v139.Type ~= "Collect Goo" or not autoquest.goo) then
+											elseif not (v139.Type ~= "Collect Goo" or not autoquest.goo or (bluePreSSA and (npc == "Onett" or npc == "Spirit Bear" or npc == "Science Bear" or npc == "Dapper Bear"))) then
 												v140.Type = "Goo"
 											elseif not (v139.Type ~= "Defeat Monsters" or not autoquest.ants or not (not not (state.bees >= 15) and string.find(v139.MonsterType, "Ant"))) then
 												v140.Type = "Ant"
@@ -70499,6 +70538,41 @@ do
   end
   saveConfig()
  end
+ function p:ConfigureBlueAntAmulet()
+  if not state.amulets then
+   pcall(function() state.amulets=HttpService:JSONDecode(game:HttpGet(getUrl("amulets.json"))) end)
+  end
+  local antData=state.amulets and state.amulets["Ant Amulet"]
+  if type(antData)~="table" then return end
+  local ant4={}
+  local function suffix(statText,op)
+   if string.find(statText,"-%d*%%") then return "-%" end
+   if string.find(statText,"%%") then return "+%" end
+   return op=="Mul" and "x" or "+"
+  end
+  for i,pool in ipairs(antData) do
+   local pKey="P"..i
+   local entries=pool.Pool or {pool}
+   for _,entry in ipairs(entries) do
+    if type(entry.Desc)=="string" then
+     local tail=string.match(entry.Desc,"%s(.+)")
+     if tail then
+      local k=suffix(entry.Desc,entry.Op).." "..tail
+      if string.find(k,"Blue Pollen",1,true) or string.find(k,"Convert Rate",1,true) then
+       ant4[pKey]=ant4[pKey] or {}
+       ant4[pKey][k]={true,true,(type(entry.Value)=="table" and entry.Value[1]) or 0}
+      end
+     end
+    end
+   end
+  end
+  if next(ant4) then
+   cfg.amulet.ant=true
+   cfg.amulet.ant3="Diamond"
+   cfg.amulet.ant4=ant4
+   saveConfig()
+  end
+ end
  function p:CountBelowLegGifted(cells)
   local gifted,normal=self:Counts(cells)
   local missing28={}
@@ -71629,7 +71703,7 @@ do
    self:Status("Blue 50-Bee Hive Complete!")
    return false
   end
-  local minHoney=hasMythicNeed and 100e9 or ((needNonMythic.Ninja or needNonMythic.Music or needNonMythic.Diamond) and 30e9 or 10e9)
+  local minHoney=(hasMythicNeed and not hasNonMythicNeed) and 100e9 or ((needNonMythic.Ninja or needNonMythic.Music or needNonMythic.Diamond) and 30e9 or 10e9)
   if honey<minHoney and (eggs.RoyalJelly or 0)<100 then
    self:Status("Blue Pivot: Farming Honey ("..formatNumber(honey).."/"..formatNumber(minHoney)..")")
    return false
@@ -71641,7 +71715,7 @@ do
   end
   local wantBuoyantOrTadpole=(needMythic.Buoyant or 0)>0 or (needMythic.Tadpole or 0)>0
   local wantGifted=hasNonMythicNeed or (not wantBuoyantOrTadpole and (needMythic.Fuzzy or 0)>0)
-  local wantMythic=hasMythicNeed
+  local wantMythic=hasMythicNeed and not hasNonMythicNeed
   local wantLeg=(needNonMythic.Ninja or 0)>0
   self:Status("Blue Pivot: Rolling "..rep.id.." ("..rep.bee.Type..")")
   self.hiveWork=true
@@ -72162,10 +72236,10 @@ do
    syncSwitch("Auto Polar Bear", not polarDone, cfg.autoquest, "polarbear")
    syncClaimNpc("Polar Bear", not polarDone)
 
-   local scienceOn = hasSSA and state.bees >= 10
-   local dapperOn = hasSSA and state.bees >= 10 and state.dapper == true
-   local onettOn = hasSSA and state.bees >= 30
-   local spiritOn = hasSSA and state.bees >= 35
+   local scienceOn = state.bees >= 10
+   local dapperOn = state.bees >= 10 and state.dapper == true
+   local onettOn = state.bees >= 30
+   local spiritOn = state.bees >= 35
 
    syncSwitch("Auto Science Bear", scienceOn, cfg.autoquest, "sciencebear")
    syncClaimNpc("Science Bear", scienceOn)
@@ -72208,6 +72282,14 @@ do
    syncSwitch("Auto Coconut Crab", lv12Plus >= 2 and beeCount >= 35, cfg.combat, "killcrab")
    syncSwitch("Auto Kill Mondo Chick", beeCount >= 25, cfg.combat, "killmondochick")
    syncSwitch("Collect Mondo Chick Loot", beeCount >= 25, cfg.combat, "lootmondo")
+   local allLv15 = beeCount >= 50
+   if allLv15 then
+    for _, cell in ipairs(cells) do if (cell.bee.Lvl or 1) < 15 then allLv15 = false break end end
+   end
+   local endgameCombat = hasSSA and beeCount >= 50 and allLv15
+   syncSwitch("Train Stump Snail", endgameCombat, cfg.combat, "snail")
+   syncSwitch("Auto Stick Bug", endgameCombat, cfg.autoquest, "stickbug")
+   if cfg.stickbug.enabled ~= endgameCombat then cfg.stickbug.enabled = endgameCombat saveConfig() end
   end
 
   -- 4. Toys & Boosters
@@ -72218,7 +72300,7 @@ do
    local gumdrops = (playerData.Eggs and playerData.Eggs.Gumdrops) or 0
 
    syncSwitch("Auto Toys", true, cfg.toys, "enabled")
-   syncSwitch("Auto Wealth Clock", discoveredTotal >= 5, cfg.toys, "wealthclock")
+   syncSwitch("Auto Wealth Clock", true, cfg.toys, "wealthclock")
 
    local blueBoostReady = (state.bluehq == true and discoveredBlue >= 5)
    local currentAllowed = type(cfg.boosters.allowed) == "table" and cfg.boosters.allowed or {}
@@ -72280,7 +72362,7 @@ do
 
    syncSwitch("Nectar Farm In Field", false, nectarCfg, "farmfield")
    syncSwitch("Nectar Ignore Smoking", false, nectarCfg, "ignoresmoking")
-   syncSwitch("Nectar Ignore Field Deg", true, nectarCfg, "ignorefielddeg")
+   syncSwitch("Nectar Ignore Field Deg", false, nectarCfg, "ignorefielddeg")
    syncSwitch("Nectar Harvest After Time", true, nectarCfg, "harvestaftertime")
    syncSlider("Nectar Time To Harvest", 2, nectarCfg, "timetoharvest")
    syncSwitch("Nectar Harvest At Percentage", false, nectarCfg, "harvestatpercentage")
@@ -72318,7 +72400,7 @@ do
    syncSwitch("Convert Honey", true, cfg.convert, "convertHoney")
    syncSlider("Convert Honey At", 100, cfg.convert, "convertHoneyAt")
    syncSwitch("Convert Hive Balloon", true, cfg.convert, "convertHiveBalloon")
-   syncSlider("Convert Balloon At", 30, cfg.convert, "convertHiveBalloonAt")
+   syncSlider("Convert Balloon At", 40, cfg.convert, "convertHiveBalloonAt")
    syncSwitch("Convert Balloon Bag Full", true, cfg.convert, "alwaysConvertBalloon")
    syncSwitch("Convert Balloon 6x Bloat", false, cfg.convert, "convert6xBubbleBloat")
    syncSwitch("Coconut Convert", false, cfg.convert, "coconut")
@@ -72376,6 +72458,26 @@ do
    syncSwitch("Face Fires", false, cfg.face, "fires")
    syncOption("Face Method", "BodyGyro", cfg.face, "method")
    syncSwitch("Farm With Shift Lock", false, cfg.face, "shiftlock")
+  end
+  -- 7. Hive Leveling & Amulets
+  if cfg.progression.pbhive then
+   syncSwitch("Auto Level Up", true, cfg.progression, "autolevel")
+   syncSwitch("Auto Buy Treats Needed For Level Goals", true, cfg.progression, "buytreats")
+   syncSwitch("New Bees Catch Up To Hive", true, cfg.progression, "catchup")
+   syncSlider("Preferred Hive Level", beeCount >= 50 and 15 or beeCount >= 45 and 12 or 10, cfg.progression, "level")
+   if beeCount >= 45 then
+    local eventTypes = { Tabby = true, Festive = true, Vicious = true, Gummy = true, Cobalt = true, Crimson = true, Photon = true, Puppy = true, Bear = true, Digital = true, Windy = true }
+    syncMultiMap("Priority Bees For Leveling", eventTypes, cfg.progression, "prioritytypes")
+    local changed = false
+    for kind in pairs(eventTypes) do
+     if cfg.progression.prioritylevels[kind] ~= 12 then cfg.progression.prioritylevels[kind] = 12 changed = true end
+    end
+    if changed then saveConfig() end
+   end
+   syncSwitch("Amulet Progression", true, cfg.progression, "amuletprogression")
+   syncSwitch("Get Ant Amulet at 20 Bees", true, cfg.progression, "amuletant")
+   syncSwitch("Get First Moon Amulet", true, cfg.progression, "amuletmoon")
+   hp:ConfigureBlueAntAmulet()
   end
   end)
   self._evaluating = nil
