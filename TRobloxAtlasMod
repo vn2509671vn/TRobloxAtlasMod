@@ -62269,7 +62269,7 @@ do
 					local tunnelTurning = false
 					local tunnelTurnHeading = 1
 					local tunnelTurns = 0
-					logger.log("Tunnel Bear lead: start paced lead 24")
+					logger.log("Tunnel Bear lead: start kite lead 26")
 
 					while not (not v131.Parent or getHumanoid().Health == 0 or not (os.clock() - now < 150)) do
 						if RunService.Heartbeat:Wait() then
@@ -62314,9 +62314,10 @@ do
 									end
 								end
 
-								-- Pace with the bear: move only while it is closing in, so
-								-- tunnel length is spent as slowly as the bear travels and
-								-- the bees get time to finish it before the end.
+								-- Kite at full speed toward the spot ahead of the bear. The
+								-- spot only advances as the bear advances, so tunnel length
+								-- is spent at the bear's pace while the character always
+								-- has full speed available when the gap closes.
 								local bearVel = v132.AssemblyLinearVelocity
 								local bearHum = v131:FindFirstChild("Humanoid")
 								local hpFrac = 1
@@ -62336,7 +62337,7 @@ do
 								end
 								
 								local laneZ = bearPos.Z > -48 and -56 or -40
-								local lead = 24
+								local lead = 26
 								local remaining = heading > 0 and (548 - root.Position.X) or (root.Position.X - 408)
 								
 								if hpFrac > 0.95 and remaining > 60 then
@@ -62353,25 +62354,17 @@ do
 								end
 								
 								local target
-								local maxStep = 7
 								
-								if flatDist > 55 then
-									-- Bear is far: gain room toward the far half of the tunnel.
-									local gainX = root.Position.X < bearPos.X and 40 or -40
-									target = Vector3.new(math.clamp(root.Position.X + gainX, 408, 548), vector2.Y, laneZ)
-									maxStep = 14
-								elseif tunnelTurning then
+								if tunnelTurning then
 									local passLaneZ = bearPos.Z > -48 and -56 or -40
 								
 									if math.abs(root.Position.Z - passLaneZ) > 3 then
 										target = Vector3.new(root.Position.X, vector2.Y, passLaneZ)
-										maxStep = 10
 									else
 										local bearBeyond = (bearPos.X - root.Position.X) * tunnelTurnHeading > 4
 								
 										if bearBeyond or flatDist < 16 then
 											target = Vector3.new(math.clamp(bearPos.X - tunnelTurnHeading * 30, 408, 548), vector2.Y, passLaneZ)
-											maxStep = 12
 								
 											if (root.Position.X - bearPos.X) * tunnelTurnHeading < -20 then
 												tunnelTurning = false
@@ -62382,26 +62375,22 @@ do
 										end
 									end
 								else
-									local desiredX = math.clamp(bearPos.X + heading * lead, 408, 548)
-								
-									if flatDist <= lead + 8 then
-										target = Vector3.new(desiredX, vector2.Y, laneZ)
-									else
-										-- Hold position and let the bear come to us; running
-										-- early only burns tunnel length.
-										target = Vector3.new(root.Position.X, vector2.Y, laneZ)
-									end
+									-- Aim ahead of where the bear will be in a moment, so a
+									-- charge does not eat the whole gap before we react.
+									local predictedX = bearPos.X + math.clamp(bearVel.X * 0.35, -12, 12)
+									target = Vector3.new(math.clamp(predictedX + heading * lead, 408, 548), vector2.Y, laneZ)
 								end
 								
 								local dir = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
 								
-								if dir.Magnitude > 3 then
-									local step = root.Position + dir.Unit * math.min(maxStep, dir.Magnitude)
+								if dir.Magnitude > 2 then
+									-- Short steps re-aim often, but with no added pause the
+									-- character moves at full WalkSpeed.
+									local step = root.Position + dir.Unit * math.min(9, dir.Magnitude)
 								
-									walkTo(Vector3.new(step.X, vector2.Y, step.Z), true, 3)
-									task.wait(0.1)
+									walkTo(Vector3.new(step.X, vector2.Y, step.Z), true, 2)
 								else
-									task.wait(0.2)
+									task.wait(0.05)
 								end
 							end)
 
