@@ -3199,6 +3199,9 @@ connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
 	if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
 		if dragState then
 			for P, Z in pairs(dragState) do
+				if type(Z) == "table" and Z[3] and (n.Position - Z[1]).Magnitude < 6 then
+					Z[3]()
+				end
 				if type(Z) == "table" and P.Name == "Console" then
 					cfg.misc.consoleposx = P.Position.X.Offset
 					cfg.misc.consoleposy = P.Position.Y.Offset
@@ -3690,27 +3693,31 @@ end))
 		end)
 		clone.Parent = Frame8
 
+				local consoleExpanded = true
+
+		local function toggleConsole()
+			consoleExpanded = not consoleExpanded
+			clone.Frame.Visible = consoleExpanded
+			TweenService:Create(Frame8, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = consoleExpanded and UDim2.new(0, vector24.X, 0, vector24.Y) or UDim2.new(0, vector24.X, 0, 25) }):Play()
+			TweenService:Create(indicator, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = consoleExpanded and 90 or 180 }):Play()
+		end
+
 		local function startConsoleDrag(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
 				if not dragState then
 					dragState = {}
 				end
 
-				dragState[Frame8] = { n.Position, Frame8.Position }
+				dragState[Frame8] = { n.Position, Frame8.Position, function()
+					if not consoleExpanded then toggleConsole() end
+				end }
 			end
 		end
 
 		clone.InputBegan:Connect(startConsoleDrag)
 		clone.Title.InputBegan:Connect(startConsoleDrag)
 
-		indicator.MouseButton1Click:Connect(function()
-			visible = not visible
-			clone.Frame.Visible = visible
-			TweenService:Create(Frame8, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = visible and UDim2.new(0, vector24.X, 0, vector24.Y) or UDim2.new(0, vector24.X, 0, 25) }):Play()
-			TweenService:Create(indicator, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = visible and 90 or 180 }):Play()
-		end)
-
-		logger.toggle = function(visible2)
+		indicator.MouseButton1Click:Connect(toggleConsole)logger.toggle = function(visible2)
 			logger.visible = visible2
 			Frame8.Visible = visible2
 		end
@@ -3906,25 +3913,31 @@ end))
 		clone.Title.Text = "T-Roblox Group"
 		clone.Parent = ImageLabel
 
+				local windowExpanded = true
+
+		local function toggleWindow()
+			windowExpanded = not windowExpanded
+			clone.Frame.Visible = windowExpanded
+			TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = windowExpanded and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25) }):Play()
+			TweenService:Create(indicator, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = windowExpanded and 90 or 180 }):Play()
+		end
+
 		local function startWindowDrag(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
 				if not dragState then
 					dragState = {}
 				end
 
-				dragState[ImageLabel] = { n.Position, ImageLabel.Position }
+				dragState[ImageLabel] = { n.Position, ImageLabel.Position, function()
+					if not windowExpanded then toggleWindow() end
+				end }
 			end
 		end
 
 		clone.InputBegan:Connect(startWindowDrag)
 		clone.Title.InputBegan:Connect(startWindowDrag)
 
-		indicator.MouseButton1Click:Connect(function()
-			visible = not visible
-			clone.Frame.Visible = visible
-			TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = visible and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25) }):Play()
-			TweenService:Create(indicator, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = visible and 90 or 180 }):Play()
-		end)
+		indicator.MouseButton1Click:Connect(toggleWindow)
 	end
 
 	local Frame8 = Instance.new("Frame")
