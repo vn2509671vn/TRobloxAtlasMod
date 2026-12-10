@@ -62294,19 +62294,36 @@ do
 									end
 								end
 
-								local wp = tunnelWaypoints[tunnelWpIndex]
+								-- Lead the bear: stay ahead of it at a safe gap and inch
+								-- along in the direction it moves, so the fight ends
+								-- near the tunnel end instead of turning back into it.
+								local bearVel = v132.AssemblyLinearVelocity
+								local heading = 0
 
-								if distanceTo(wp, true) < 10 then
-									tunnelWpIndex = tunnelWpIndex % #tunnelWaypoints + 1
-									wp = tunnelWaypoints[tunnelWpIndex]
+								if math.abs(bearVel.X) > 2 then
+									heading = bearVel.X > 0 and 1 or -1
+								else
+									heading = root.Position.X >= bearPos.X and 1 or -1
 								end
 
-								local dir = Vector3.new(wp.X - root.Position.X, 0, wp.Z - root.Position.Z)
+								local laneZ = bearPos.Z > -48 and -56 or -40
+								local targetX = bearPos.X + heading * 32
+								local target = Vector3.new(math.clamp(targetX, 408, 548), vector2.Y, laneZ)
 
-								if dir.Magnitude > 0 then
+								if (targetX < 408 or targetX > 548) and flatDist < 26 then
+									-- Pinned at the tunnel end: slip to the other lane
+									-- and let the bear pass instead of turning into it.
+									target = Vector3.new(root.Position.X, vector2.Y, root.Position.Z > -48 and -56 or -40)
+								end
+
+								local dir = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+
+								if dir.Magnitude > 4 then
 									local step = root.Position + dir.Unit * math.min(14, dir.Magnitude)
 
 									walkTo(Vector3.new(step.X, vector2.Y, step.Z), true, 3)
+								else
+									task.wait(0.15)
 								end
 
 								if flatDist > 50 then
@@ -70604,7 +70621,7 @@ do
   if item=="DiamondEgg" and not self:HasDiamondMask(data) and (stock[item] or 0)-amount<5 then self:Status("Protecting 5 Diamond Eggs");return false end
   if item=="StarEgg" and not opts.allowStarEgg then self:Status("Star Egg protected");return false end
   if item=="RoyalJelly" and not opts.bypassBudget and (self.spentJelly>=cfg.progression.jellybudget or stock[item]<=cfg.progression.jellyreserve) then self:Status("Royal Jelly limit reached");return false end
-  if item=="Treat" and (amount>cfg.progression.treatbudget-self.spentTreats or amount>stock[item]-cfg.progression.treatreserve) then self:Status("Treat limit reached");return false end
+  if item=="Treat" and not opts.bypassTreatBudget and (amount>cfg.progression.treatbudget-self.spentTreats or amount>stock[item]-cfg.progression.treatreserve) then self:Status("Treat limit reached");return false end
   if not self:AtHive() then return false end
   local live=gameApi:Cache("Honeycomb")
   local bee=live and live["x"..cell.x] and live["x"..cell.x]["y"..cell.y]
@@ -70619,7 +70636,7 @@ do
   end
   local eggs=gameApi:Cache("Eggs") or {}
   if (eggs[item] or 0)<amount then self:Status("Not enough "..item);return false end
-  if item=="Treat" and (amount>cfg.progression.treatbudget-self.spentTreats or amount>eggs[item]-cfg.progression.treatreserve) then return false end
+  if item=="Treat" and not opts.bypassTreatBudget and (amount>cfg.progression.treatbudget-self.spentTreats or amount>eggs[item]-cfg.progression.treatreserve) then return false end
   local beforeRJ=(eggs and eggs.RoyalJelly) or 0
   if item=="RoyalJelly" then
    if not opts.bypassBudget and (self.spentJelly>=cfg.progression.jellybudget or eggs[item]<=cfg.progression.jellyreserve) then self:Status("Royal Jelly limit reached");return false end
@@ -71121,6 +71138,20 @@ do
   end
   return not self.pendingPurchase
  end
+ function p:BulkJellyForRoll(requiredHoney)
+  requiredHoney=requiredHoney or 10e9
+  local stock=(gameApi:Cache("Eggs") or {}).RoyalJelly or 0
+  if stock>=1000 then return true end
+  local honey=localPlayer.CoreStats.Honey.Value
+  if honey<requiredHoney then
+   self:Status("Need "..formatNumber(requiredHoney).." Honey to roll ("..formatNumber(honey).."/"..formatNumber(requiredHoney).."); farming first")
+   return false
+  end
+  self:Status("Converting "..formatNumber(honey).." Honey to Royal Jelly")
+  if not self:WaitBuyRJ(9007199254740991) then return false end
+  gameApi:CacheUpdate()
+  return ((gameApi:Cache("Eggs") or {}).RoyalJelly or 0)>=1
+ end
  function p:BlueStarTreatStep(cells,eggs)
   if (eggs.StarTreat or 0)<1 then return false end
   for _,kind in ipairs(self.starTreatOrder) do
@@ -71247,6 +71278,7 @@ do
  function p:FastRollBatch(cell,wantStopFn,buyChunk,maxRolls,rollOpts)
   rollOpts=rollOpts or {}
   if not self:AtHive() then return false end
+  if (rollOpts.rollToGifted or rollOpts.rollToMythic or rollOpts.rollToLegendary or rollOpts.rollToMutation) and not self:BulkJellyForRoll(rollOpts.honeyGate or (rollOpts.rollToMythic and 100e9 or 10e9)) then return false end
   local bypassBudget=rollOpts.bypassBudget~=false
   local continueFn=rollOpts.continueFn
   local serverAuto=rollOpts.rollToGifted or rollOpts.rollToMythic or rollOpts.rollToLegendary or rollOpts.rollToMutation
@@ -71271,11 +71303,10 @@ do
      break
     end
     if rjStock<1 then
-     if not bypassBudget or localPlayer.CoreStats.Honey.Value<1e6 then break end
-     if continueFn and not continueFn() then break end
-     if not self:WaitBuyRJ(buyChunk or 2000) then break end
-     if state.stop or cfg.rbc.enabled or (continueFn and not continueFn()) then break end
-     if not self:AtHive() then break end
+     -- Royal Jelly was bulk-bought before the batch. Running out
+     -- ends the batch so the next Step re-checks the honey gate
+     -- instead of buying jelly piecemeal mid-roll.
+     break
     end
     self.lastActionSpent=0
     if not self:CellAction(cell,"RoyalJelly",1,{bypassBudget=bypassBudget,allowOccupied=true,allowProtected=rollOpts.allowProtected~=false,skipSettingsReset=true}) then break end
@@ -71327,8 +71358,8 @@ do
      return
     end
     if bee and bee.Type=="Basic" then
-     if (eggs.RoyalJelly or 0)<1 then
-      if not self:WaitBuyRJ(30) then break end
+     if (eggs.RoyalJelly or 0)<300 then
+      if not self:BulkJellyForRoll() then break end
      end
      if state.stop or not continueBlue() then break end
      if not self:CellAction(cell,"RoyalJelly",1,{bypassBudget=true,allowOccupied=true,allowProtected=true,skipSettingsReset=true}) then break end
@@ -71336,11 +71367,13 @@ do
      if (eggs.Basic or 0)<1 then
       if localPlayer.CoreStats.Honey.Value<10e6 then break end
       goTo(locations.BasicEggShop,"Basic Egg Shop")
-      for _=1,10 do
-       if state.stop or cfg.rbc.enabled or not continueBlue() or localPlayer.CoreStats.Honey.Value<10e6 then break end
-       task.wait(0.2)
-       gameApi:Event("ItemPackageEvent","Purchase",{Type="Basic",Category="Eggs",Amount=1})
-       gameApi:CacheUpdate()
+      if self:BuyItem("Basic",300) then
+       local deadline=os.clock()+4
+       while self.pendingPurchase and os.clock()<deadline and not state.stop and not cfg.rbc.enabled and continueBlue() do
+        self:PurchasePending()
+        if not self.pendingPurchase then break end
+        task.wait(0.2)
+       end
       end
      end
      if state.stop or cfg.rbc.enabled or not continueBlue() or not self:AtHive() then break end
@@ -71383,7 +71416,7 @@ do
      self:FastRollBatch(cell,function(newBee)
       return (self:Gifted(newBee) and missingSet[newBee.Type]) or (self.mythics[newBee.Type] and self:Gifted(newBee))
      end,2000,150,{
-      rollToGifted=true,rollToLegendary=false,rollToMythic=false,rollToMutation=false,
+      rollToGifted=true,rollToLegendary=false,rollToMythic=false,rollToMutation=false,honeyGate=30e9,
       continueFn=continueBlue,maxBatches=15,maxRJs=10000,
      })
      self.nextAction=os.clock()+0.15
@@ -71427,7 +71460,7 @@ do
        return (self:Gifted(newBee) and not observedGifted[newBee.Type])
         or (self.mythics[newBee.Type] and (newBee.Type=="Buoyant" or newBee.Type=="Tadpole"))
       end,5000,150,{
-       rollToGifted=true,rollToMythic=true,rollToLegendary=false,rollToMutation=false,
+       rollToGifted=true,rollToMythic=true,rollToLegendary=false,rollToMutation=false,honeyGate=100e9,
        continueFn=continueBlue,maxBatches=15,maxRJs=15000,
       })
       self.nextAction=os.clock()+0.15
@@ -71487,7 +71520,7 @@ do
    self:Status("Blue 50-Bee Hive Complete!")
    return false
   end
-  local minHoney=hasNonMythicNeed and 1e9 or 25e9
+  local minHoney=hasMythicNeed and 100e9 or ((needNonMythic.Ninja or needNonMythic.Music or needNonMythic.Diamond) and 30e9 or 10e9)
   if honey<minHoney and (eggs.RoyalJelly or 0)<100 then
    self:Status("Blue Pivot: Farming Honey ("..formatNumber(honey).."/"..formatNumber(minHoney)..")")
    return false
@@ -71515,10 +71548,89 @@ do
    end
    return false
   end,hasNonMythicNeed and 2000 or 10000,150,{
-   rollToGifted=wantGifted,rollToMythic=wantMythic,rollToLegendary=wantLeg,rollToMutation=false,
+   rollToGifted=wantGifted,rollToMythic=wantMythic,rollToLegendary=wantLeg,rollToMutation=false,honeyGate=minHoney,
    continueFn=continueBlue,maxBatches=20,maxRJs=25000,
   })
   self.nextAction=os.clock()+0.15
+  return true
+ end
+ function p:MotherBearFeedStep(cells)
+  if not cfg.autoquest.motherbear or state.stop then return false end
+  local data=gameApi:Cache() or {}
+  local active=data.Quests and data.Quests.Active or {}
+  local motherSet={}
+  for _,n in ipairs(questData.motherbear or {}) do motherSet[n]=true end
+  local questName
+  for _,q in ipairs(active) do if motherSet[q.Name] then questName=q.Name;break end end
+  if not questName then return false end
+  local quest=secureCall(gameApi.Quests.Get,nil,questName)
+  if not quest or type(quest.Tasks)~="table" then return false end
+  local progress=secureCall(gameApi.Quests.Progress,nil,questName,data)
+  local treatsNeeded=0
+  local feedPlan={}
+  for i,task in ipairs(quest.Tasks) do
+   local prog=progress and progress[i]
+   local current=prog and prog[2] or 0
+   local target=prog and prog[3] or task.Amount or 0
+   if current<target then
+    if task.Type=="Have Bees" and task.Level then
+     local level=tonumber(task.Level)
+     local have=0
+     local candidates={}
+     for _,cell in ipairs(cells) do
+      if (cell.bee.Lvl or 1)>=level then
+       have+=1
+      else
+       local required=self:BondForLevel(level,questData.bond)
+       if required then
+        local amt=math.max(0,math.ceil((required-(cell.bee.Bond or 0))/(self.treatBond or 10)))
+        if amt>0 then table.insert(candidates,{cell=cell,amount=amt}) end
+       end
+      end
+     end
+     table.sort(candidates,function(a,b) return a.amount<b.amount end)
+     local missing=target-have
+     for j=1,math.min(missing,#candidates) do
+      treatsNeeded+=candidates[j].amount
+      table.insert(feedPlan,candidates[j])
+     end
+    elseif task.Type=="Use Items" and task.Item=="Treat" then
+     treatsNeeded+=target-current
+    end
+   end
+  end
+  if treatsNeeded<1 then return false end
+  local stock=(data.Eggs or {}).Treat or 0
+  local deficit=treatsNeeded-stock
+  if deficit>0 then
+   local ok,costs=pcall(secureCall,gameApi.ItemPackages.GetCost,{Category="Eggs",Type="Treat",Amount=deficit},data)
+   local cost=ok and type(costs)=="table" and (costs.Amount or (costs[1] and costs[1].Amount)) or nil
+   local honey=localPlayer.CoreStats.Honey.Value
+   if not cost or honey<cost then
+    self:Status("Mother Bear: need "..formatNumber(cost or 0).." Honey for treats ("..formatNumber(honey).."); farming first")
+    return false
+   end
+   self:Status("Mother Bear priority: buying "..deficit.." treats")
+   if not self:BuyItem("Treat",deficit,true) then return false end
+   local deadline=os.clock()+4
+   while self.pendingPurchase and os.clock()<deadline and not state.stop and not cfg.rbc.enabled do
+    self:PurchasePending()
+    if not self.pendingPurchase then break end
+    task.wait(0.2)
+   end
+   if self.pendingPurchase then return true end
+  end
+  if #feedPlan>0 then
+   if not self:AtHive() then return false end
+   local fed=false
+   for _,plan in ipairs(feedPlan) do
+    if state.stop then break end
+    if self:CellAction(plan.cell,"Treat",plan.amount,{bypassTreatBudget=true}) then fed=true end
+   end
+   if fed then self:Status("Mother Bear: fed bees toward "..questName);return true end
+   return false
+  end
+  self:Status("Mother Bear: treats ready for "..questName)
   return true
  end
  function p:Step()
@@ -71530,6 +71642,7 @@ do
    if self.treasureQueued then self:CollectTreasures();return end
    local cells=self:Observe();local c=cfg.progression
    if self:PurchasePending() then return end
+   if self:MotherBearFeedStep(cells) then self.hiveWork=true;return end
    if c.autoplaybook and c.targetbuild=="Blue" and c.pbhive then
     if self:RunBlueHiveStep(cells,gameApi:Cache() or {}) then return end
    end
@@ -71543,17 +71656,20 @@ do
     if not chosen then self.editTarget=nil;self:Status("Select an occupied bee to roll");return end
     if chosen.bee.Type==job.kind and self:Gifted(chosen.bee)==job.gifted then self.editTarget=nil;self:Status("Target bee reached");return end
     if self:Protected(chosen.bee) then self.editTarget=nil;self:Status("Stopped on protected gifted, mythic or event bee");return end
+    local legendaries={Baby=true,Carpenter=true,Demon=true,Diamond=true,Lion=true,Music=true,Ninja=true,Shy=true}
+    local honeyGate=self.mythics[job.kind] and 100e9 or (legendaries[job.kind] and 30e9 or 10e9)
+    if not self:BulkJellyForRoll(honeyGate) then return end
     local eggs=gameApi:Cache("Eggs") or {}
     local remBudget=math.max(0,(c.jellybudget or 0)-self.spentJelly)
     local aboveReserve=math.max(0,(eggs.RoyalJelly or 0)-(c.jellyreserve or 0))
-    local useServerGifted=job.gifted and remBudget>=1500 and ((c.jellyreserve or 0)<=0 and aboveReserve>=250 or aboveReserve>=1500)
-    local useServerMythic=self.mythics[job.kind] and not job.gifted and remBudget>=25000 and ((c.jellyreserve or 0)<=0 and aboveReserve>=1000 or aboveReserve>=25000)
+    local useServerGifted=job.gifted and remBudget>=100 and aboveReserve>=100
+    local useServerMythic=self.mythics[job.kind] and not job.gifted and remBudget>=1000 and aboveReserve>=1000
     if useServerGifted or useServerMythic then
      self:FastRollBatch(chosen,function(newBee)
       return (newBee.Type==job.kind and self:Gifted(newBee)==job.gifted) or self:Protected(newBee)
      end,0,20,{
       rollToGifted=useServerGifted,rollToMythic=useServerMythic,rollToLegendary=false,rollToMutation=false,
-      bypassBudget=false,allowProtected=false,maxBatches=1,maxRJs=math.min(remBudget,aboveReserve),
+      bypassBudget=false,allowProtected=false,maxBatches=2,maxRJs=math.min(remBudget,aboveReserve),honeyGate=honeyGate,
       continueFn=function() return self.editTarget==job end,
      })
     else
@@ -71562,9 +71678,34 @@ do
     return
    end
    local observed=0;for _ in pairs(self.account.gifted) do observed+=1 end
-   if c.ssa and observed<40 and not self:SSAReady() or c.prefercolor and self:NeedsColor(cells) then
+   local ssaGiftedGoal=c.ssa and observed<40 and not self:SSAReady()
+   if ssaGiftedGoal or c.prefercolor and self:NeedsColor(cells) then
     local cell=self:Replacement(cells)
-    if cell then self:CellAction(cell,"RoyalJelly",1) else self:Status("No unprotected surplus bee to replace") end
+    if not cell then
+     self:Status("No unprotected surplus bee to replace")
+    elseif ssaGiftedGoal then
+     local honeyGate=observed>=29 and 100e9 or 30e9
+     if self:BulkJellyForRoll(honeyGate) then
+      local eggs=gameApi:Cache("Eggs") or {}
+      local remBudget=math.max(0,(c.jellybudget or 0)-self.spentJelly)
+      local aboveReserve=math.max(0,(eggs.RoyalJelly or 0)-(c.jellyreserve or 0))
+      if remBudget>=100 and aboveReserve>=100 then
+       self:FastRollBatch(cell,function(newBee)
+        return (self:Gifted(newBee) and not self.account.gifted[newBee.Type]) or self:Protected(newBee)
+       end,0,20,{
+        rollToGifted=true,rollToMythic=false,rollToLegendary=false,rollToMutation=false,honeyGate=honeyGate,
+        bypassBudget=false,allowProtected=false,maxBatches=2,maxRJs=math.min(remBudget,aboveReserve),
+       })
+      else
+       self:CellAction(cell,"RoyalJelly",1)
+      end
+     end
+    else
+     local eggs=gameApi:Cache("Eggs") or {}
+     if (eggs.RoyalJelly or 0)>=1 or self:BulkJellyForRoll() then
+      self:CellAction(cell,"RoyalJelly",1)
+     end
+    end
    end
   end)
   self:ResetRollSettings()
