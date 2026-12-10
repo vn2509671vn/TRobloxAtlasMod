@@ -69149,7 +69149,18 @@ end
 								until os.clock() >= arriveDeadline or state.stop
 
 								task.wait(0.5)
-								bought = progression:Purchase(slotPackage)
+								local shapes = {
+									{ Category = "HiveSlot", Type = "HiveSlot", Amount = 1 },
+									{ Category = "HiveSlot", Amount = 1 },
+									{ Category = "HiveSlot", Type = "Hive Slot", Amount = 1 },
+									{ Category = "HiveSlot", Type = "HiveSlots", Amount = 1 },
+								}
+
+								local shape = shapes[attempt] or shapes[1]
+								local cpOk, cp = pcall(secureCall, gameApi.ItemPackages.CanPurchase, shape, gameApi:Cache())
+
+								logger.log("Hive slot try", attempt, "Type", tostring(shape.Type), "CanPurchase", cpOk and tostring(cp) or "error")
+								bought = progression:Purchase(shape)
 
 								if not bought and progression.pendingPurchase then
 									break
