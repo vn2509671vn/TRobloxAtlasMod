@@ -62260,6 +62260,16 @@ do
 						vector2 + Vector3.new(0, 0, -22),
 					}
 					local tunnelWpIndex = 1
+					local tunnelLogAt = 0
+					local tunnelDodgeLogAt = 0
+					local tunnelPinnedLogAt = 0
+					local tunnelMinDist = 999
+					local tunnelDodges = 0
+					local tunnelPinned = 0
+					local tunnelTurning = false
+					local tunnelTurnHeading = 1
+					local tunnelTurns = 0
+					logger.log("Tunnel Bear lead: start paced lead 24")
 
 					while not (not v131.Parent or getHumanoid().Health == 0 or not (os.clock() - now < 150)) do
 						if RunService.Heartbeat:Wait() then
@@ -62267,6 +62277,11 @@ do
 								local root = getRootPart()
 								local bearPos = v132.Position
 								local flatDist = distanceTo(bearPos, true)
+								if flatDist < tunnelMinDist then tunnelMinDist = flatDist end
+								if os.clock() - tunnelLogAt >= 5 then
+									tunnelLogAt = os.clock()
+									logger.log("Tunnel Bear lead: dist", math.floor(flatDist), "bearX", math.floor(bearPos.X), "playerX", math.floor(root.Position.X), "hp", math.floor(getHumanoid().Health))
+								end
 								local toPlayer = Vector3.new(root.Position.X - bearPos.X, 0, root.Position.Z - bearPos.Z)
 
 								if toPlayer.Magnitude > 0 then
@@ -62288,45 +62303,104 @@ do
 										local target = insideTunnel(cand1) and cand1 or (insideTunnel(cand2) and cand2 or cand1)
 
 										target = Vector3.new(math.clamp(target.X, 406, 550), vector2.Y, math.clamp(target.Z, -57, -39))
+										tunnelDodges += 1
+										if os.clock() - tunnelDodgeLogAt >= 2 then
+											tunnelDodgeLogAt = os.clock()
+											logger.log("Tunnel Bear dodge: dist", math.floor(flatDist), "charging", charging)
+										end
 										walkTo(target, true, 3)
 
 										return
 									end
 								end
 
-								-- Lead the bear: stay ahead of it at a safe gap and inch
-								-- along in the direction it moves, so the fight ends
-								-- near the tunnel end instead of turning back into it.
+								-- Pace with the bear: move only while it is closing in, so
+								-- tunnel length is spent as slowly as the bear travels and
+								-- the bees get time to finish it before the end.
 								local bearVel = v132.AssemblyLinearVelocity
+								local bearHum = v131:FindFirstChild("Humanoid")
+								local hpFrac = 1
+								
+								if bearHum and bearHum.MaxHealth and bearHum.MaxHealth > 0 then
+									hpFrac = bearHum.Health / bearHum.MaxHealth
+								end
+								
 								local heading = 0
-
-								if math.abs(bearVel.X) > 2 then
+								
+								if math.abs(root.Position.X - bearPos.X) > 10 then
+									heading = root.Position.X >= bearPos.X and 1 or -1
+								elseif math.abs(bearVel.X) > 2 then
 									heading = bearVel.X > 0 and 1 or -1
 								else
 									heading = root.Position.X >= bearPos.X and 1 or -1
 								end
-
+								
 								local laneZ = bearPos.Z > -48 and -56 or -40
-								local targetX = bearPos.X + heading * 32
-								local target = Vector3.new(math.clamp(targetX, 408, 548), vector2.Y, laneZ)
-
-								if (targetX < 408 or targetX > 548) and flatDist < 26 then
-									-- Pinned at the tunnel end: slip to the other lane
-									-- and let the bear pass instead of turning into it.
-									target = Vector3.new(root.Position.X, vector2.Y, root.Position.Z > -48 and -56 or -40)
+								local lead = 24
+								local remaining = heading > 0 and (548 - root.Position.X) or (root.Position.X - 408)
+								
+								if hpFrac > 0.95 and remaining > 60 then
+									tunnelTurning = false
 								end
-
-								local dir = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
-
-								if dir.Magnitude > 4 then
-									local step = root.Position + dir.Unit * math.min(14, dir.Magnitude)
-
-									walkTo(Vector3.new(step.X, vector2.Y, step.Z), true, 3)
+								
+								-- Still healthy but the end is close: start the turnaround
+								-- early instead of getting pinned against the wall.
+								if not tunnelTurning and remaining < 34 and hpFrac > 0.2 and flatDist < 60 then
+									tunnelTurning = true
+									tunnelTurnHeading = heading
+									tunnelTurns += 1
+									logger.log("Tunnel Bear turn: start hp", math.floor(hpFrac * 100), "remaining", math.floor(remaining), "dist", math.floor(flatDist))
+								end
+								
+								local target
+								local maxStep = 7
+								
+								if flatDist > 55 then
+									-- Bear is far: gain room toward the far half of the tunnel.
+									local gainX = root.Position.X < bearPos.X and 40 or -40
+									target = Vector3.new(math.clamp(root.Position.X + gainX, 408, 548), vector2.Y, laneZ)
+									maxStep = 14
+								elseif tunnelTurning then
+									local passLaneZ = bearPos.Z > -48 and -56 or -40
+								
+									if math.abs(root.Position.Z - passLaneZ) > 3 then
+										target = Vector3.new(root.Position.X, vector2.Y, passLaneZ)
+										maxStep = 10
+									else
+										local bearBeyond = (bearPos.X - root.Position.X) * tunnelTurnHeading > 4
+								
+										if bearBeyond or flatDist < 16 then
+											target = Vector3.new(math.clamp(bearPos.X - tunnelTurnHeading * 30, 408, 548), vector2.Y, passLaneZ)
+											maxStep = 12
+								
+											if (root.Position.X - bearPos.X) * tunnelTurnHeading < -20 then
+												tunnelTurning = false
+												logger.log("Tunnel Bear turn: done, leading back")
+											end
+										else
+											target = Vector3.new(root.Position.X, vector2.Y, passLaneZ)
+										end
+									end
 								else
-									task.wait(0.15)
+									local desiredX = math.clamp(bearPos.X + heading * lead, 408, 548)
+								
+									if flatDist <= lead + 8 then
+										target = Vector3.new(desiredX, vector2.Y, laneZ)
+									else
+										-- Hold position and let the bear come to us; running
+										-- early only burns tunnel length.
+										target = Vector3.new(root.Position.X, vector2.Y, laneZ)
+									end
 								end
-
-								if flatDist > 50 then
+								
+								local dir = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+								
+								if dir.Magnitude > 3 then
+									local step = root.Position + dir.Unit * math.min(maxStep, dir.Magnitude)
+								
+									walkTo(Vector3.new(step.X, vector2.Y, step.Z), true, 3)
+									task.wait(0.1)
+								else
 									task.wait(0.2)
 								end
 							end)
@@ -62337,6 +62411,8 @@ do
 							end
 						end
 					end
+
+					logger.log("Tunnel Bear lead: end", (not v131.Parent and "bear_dead") or (getHumanoid().Health == 0 and "player_dead") or "timeout", "minDist", math.floor(tunnelMinDist), "dodges", tunnelDodges, "pinned", tunnelPinned, "turns", tunnelTurns, "seconds", math.floor(os.clock() - now))
 
 					if not (cfg.vars.movement ~= "Walk" or not (os.clock() - now >= 150)) then
 						getHumanoid().Health = 0
@@ -69463,6 +69539,18 @@ end
 					end
 				elseif not (routeItem.Type ~= "Purchase" or not (not routeItem.Bees or not not (routeItem.Bees <= state.bees))) then
 						local data2 = type(routeItem.Data) == "table" and routeItem.Data or { routeItem.Data }
+												local planterPriority = {}
+						if cfg.progression and cfg.progression.targetbuild == "Blue" then
+							planterPriority = { PlasticPlanter = true, CandyPlanter = true, ["Blue ClayPlanter"] = true, ["Red ClayPlanter"] = true, TackyPlanter = true }
+							local reordered = {}
+							for _, planterName in ipairs({ "PlasticPlanter", "CandyPlanter", "Blue ClayPlanter", "Red ClayPlanter", "TackyPlanter" }) do
+								if table.find(data2, planterName) then table.insert(reordered, planterName) end
+							end
+							for _, itemName in ipairs(data2) do
+								if not planterPriority[itemName] then table.insert(reordered, itemName) end
+							end
+							data2 = reordered
+						end
 						local forwardOrder = (routeItem.Forward ~= false)
 						local startIdx, endIdx, stepIdx = 1, #data2, 1
 						if not forwardOrder then
@@ -69562,6 +69650,9 @@ end
 									if name == "RedHQ" and not state.redhq and cfg.progression and cfg.progression.targetbuild == "Blue" then
 										continue
 									end
+									if planterPriority[nextItem] then
+										continue
+									end
 									break
 								end
 
@@ -69600,6 +69691,9 @@ end
 									if controls["Next Item"] then
 										state.legacyNextItem = nextItem
 										controls["Next Item"].Text = ui.Tr("Next item: ") .. nextItem
+									end
+									if planterPriority[nextItem] then
+										continue
 									end
 									break
 								else
@@ -72081,7 +72175,7 @@ do
    end
 
    syncSwitch("Auto Kill King Beetle", beeCount >= 25, cfg.combat, "killkingbeetle")
-   syncSwitch("Auto Kill Tunnel Bear", lv9Plus >= 3 and beeCount >= 15, cfg.combat, "killtunnelbear")
+   syncSwitch("Auto Kill Tunnel Bear", lv9Plus >= 10 and beeCount >= 15, cfg.combat, "killtunnelbear")
    syncSwitch("Auto Kill Vicious Bee", beeCount >= 25, cfg.combat, "killvicious")
    syncSwitch("Gifted Vicious Only", false, cfg.combat, "giftedvicious")
 
@@ -72265,7 +72359,7 @@ do
    syncSwitch("Face Golden Bubbles", true, cfg.face, "gbubbles")
    syncSwitch("Face Center", true, cfg.face, "center")
    syncSwitch("Face Fires", false, cfg.face, "fires")
-   syncOption("Face Method", "Shift Lock", cfg.face, "method")
+   syncOption("Face Method", "BodyGyro", cfg.face, "method")
    syncSwitch("Farm With Shift Lock", false, cfg.face, "shiftlock")
   end
   end)
