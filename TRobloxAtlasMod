@@ -69127,6 +69127,22 @@ end
 								progression.pendingPurchase = nil
 							end
 
+							local destination = locations.Mountaintop
+							local shops = workspace:FindFirstChild("Shops")
+
+							if shops then
+								for _, store in ipairs(shops:GetChildren()) do
+									local items = store:FindFirstChild("Items")
+									local display = items and (items:FindFirstChild("HiveSlot") or items:FindFirstChild("Hive Slot"))
+
+									if display and display:IsA("BasePart") then
+										destination = display.Position
+										logger.log("Hive slot display found in shop", store.Name)
+										break
+									end
+								end
+							end
+
 							local bought = false
 
 							for attempt = 1, 4 do
@@ -69134,14 +69150,14 @@ end
 									break
 								end
 
-								goTo(locations.Mountaintop, "Mountaintop")
+								goTo(destination, "Mountaintop Shop")
 
 								local arriveDeadline = os.clock() + 6
 
 								repeat
 									local root = getRootPart()
 
-									if root and (root.Position - locations.Mountaintop).Magnitude <= 14 then
+									if root and (root.Position - destination).Magnitude <= 10 then
 										break
 									end
 
@@ -69159,7 +69175,7 @@ end
 								local shape = shapes[attempt] or shapes[1]
 								local cpOk, cp = pcall(secureCall, gameApi.ItemPackages.CanPurchase, shape, gameApi:Cache())
 
-								logger.log("Hive slot try", attempt, "Type", tostring(shape.Type), "CanPurchase", cpOk and tostring(cp) or "error")
+								logger.log("Hive slot try", attempt, "Type", tostring(shape.Type), "CanPurchase", cpOk and tostring(cp) or "error", "distance", math.floor(distanceTo(destination)))
 								bought = progression:Purchase(shape)
 
 								if not bought and progression.pendingPurchase then
