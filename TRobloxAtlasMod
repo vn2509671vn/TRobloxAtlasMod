@@ -3704,12 +3704,16 @@ end))
 
 		local function startConsoleDrag(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
+				local indPos = indicator.AbsolutePosition
+				local indSize = indicator.AbsoluteSize
+				if n.Position.X >= indPos.X and n.Position.X <= indPos.X + indSize.X and n.Position.Y >= indPos.Y and n.Position.Y <= indPos.Y + indSize.Y then return end
 				if not dragState then
 					dragState = {}
 				end
 
+				local collapsedAtPress = not consoleExpanded
 				dragState[Frame8] = { n.Position, Frame8.Position, function()
-					if not consoleExpanded then toggleConsole() end
+					if collapsedAtPress and not consoleExpanded then toggleConsole() end
 				end }
 			end
 		end
@@ -3924,12 +3928,16 @@ end))
 
 		local function startWindowDrag(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
+				local indPos = indicator.AbsolutePosition
+				local indSize = indicator.AbsoluteSize
+				if n.Position.X >= indPos.X and n.Position.X <= indPos.X + indSize.X and n.Position.Y >= indPos.Y and n.Position.Y <= indPos.Y + indSize.Y then return end
 				if not dragState then
 					dragState = {}
 				end
 
+				local collapsedAtPress = not windowExpanded
 				dragState[ImageLabel] = { n.Position, ImageLabel.Position, function()
-					if not windowExpanded then toggleWindow() end
+					if collapsedAtPress and not windowExpanded then toggleWindow() end
 				end }
 			end
 		end
