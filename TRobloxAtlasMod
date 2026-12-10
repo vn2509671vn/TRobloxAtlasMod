@@ -3200,7 +3200,7 @@ connections:Add("stopdrag", UserInputService.InputEnded:Connect(function(n)
 		if dragState then
 			for P, Z in pairs(dragState) do
 				if type(Z) == "table" and Z[3] and (n.Position - Z[1]).Magnitude < 6 then
-					Z[3]()
+					Z[3](n.Position)
 				end
 				if type(Z) == "table" and P.Name == "Console" then
 					cfg.misc.consoleposx = P.Position.X.Offset
@@ -3693,35 +3693,52 @@ end))
 		end)
 		clone.Parent = Frame8
 
-				local consoleExpanded = true
+		local consoleExpanded = true
 
 		local function toggleConsole()
 			consoleExpanded = not consoleExpanded
-			clone.Frame.Visible = consoleExpanded
-			TweenService:Create(Frame8, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = consoleExpanded and UDim2.new(0, vector24.X, 0, vector24.Y) or UDim2.new(0, vector24.X, 0, 25) }):Play()
-			TweenService:Create(indicator, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = consoleExpanded and 90 or 180 }):Play()
+			local ok, err = pcall(function()
+				clone.Frame.Visible = consoleExpanded
+				Frame8.Size = consoleExpanded and UDim2.new(0, vector24.X, 0, vector24.Y) or UDim2.new(0, vector24.X, 0, 25)
+				indicator.Rotation = consoleExpanded and 90 or 180
+			end)
+			if logger and logger.log then logger.log("Console", consoleExpanded and "expanded" or "collapsed", ok and "" or tostring(err)) end
 		end
 
-		local function startConsoleDrag(n)
+		local function pressOnIndicator(n)
+			local p = indicator.AbsolutePosition
+			local s = indicator.AbsoluteSize
+			local function inside(pos)
+				return pos.X >= p.X - 4 and pos.X <= p.X + s.X + 4 and pos.Y >= p.Y - 4 and pos.Y <= p.Y + s.Y + 4
+			end
+			return inside(n.Position) or inside(n.Position - Vector2.new(0, 36))
+		end
+
+		local function startDragConsole(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
-				local indPos = indicator.AbsolutePosition
-				local indSize = indicator.AbsoluteSize
-				if n.Position.X >= indPos.X and n.Position.X <= indPos.X + indSize.X and n.Position.Y >= indPos.Y and n.Position.Y <= indPos.Y + indSize.Y then return end
 				if not dragState then
 					dragState = {}
 				end
 
+				local onInd = pressOnIndicator(n)
 				local collapsedAtPress = not consoleExpanded
-				dragState[Frame8] = { n.Position, Frame8.Position, function()
-					if collapsedAtPress and not consoleExpanded then toggleConsole() end
+				local pressPos = n.Position
+				dragState[Frame8] = { pressPos, Frame8.Position, function(releasePos)
+					if (releasePos - pressPos).Magnitude >= 8 then return end
+					if onInd then
+						toggleConsole()
+					elseif collapsedAtPress and not consoleExpanded then
+						toggleConsole()
+					end
 				end }
 			end
 		end
 
-		clone.InputBegan:Connect(startConsoleDrag)
-		clone.Title.InputBegan:Connect(startConsoleDrag)
+		indicator.InputBegan:Connect(startDragConsole)
+		clone.InputBegan:Connect(startDragConsole)
+		clone.Title.InputBegan:Connect(startDragConsole)
 
-		indicator.MouseButton1Click:Connect(toggleConsole)logger.toggle = function(visible2)
+		logger.toggle = function(visible2)
 			logger.visible = visible2
 			Frame8.Visible = visible2
 		end
@@ -3917,35 +3934,50 @@ end))
 		clone.Title.Text = "T-Roblox Group"
 		clone.Parent = ImageLabel
 
-				local windowExpanded = true
+		local windowExpanded = true
 
 		local function toggleWindow()
 			windowExpanded = not windowExpanded
-			clone.Frame.Visible = windowExpanded
-			TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = windowExpanded and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25) }):Play()
-			TweenService:Create(indicator, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = windowExpanded and 90 or 180 }):Play()
+			local ok, err = pcall(function()
+				clone.Frame.Visible = windowExpanded
+				ImageLabel.Size = windowExpanded and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25)
+				indicator.Rotation = windowExpanded and 90 or 180
+			end)
+			if logger and logger.log then logger.log("Window", windowExpanded and "expanded" or "collapsed", ok and "" or tostring(err)) end
 		end
 
-		local function startWindowDrag(n)
+		local function pressOnIndicator(n)
+			local p = indicator.AbsolutePosition
+			local s = indicator.AbsoluteSize
+			local function inside(pos)
+				return pos.X >= p.X - 4 and pos.X <= p.X + s.X + 4 and pos.Y >= p.Y - 4 and pos.Y <= p.Y + s.Y + 4
+			end
+			return inside(n.Position) or inside(n.Position - Vector2.new(0, 36))
+		end
+
+		local function startDragWindow(n)
 			if n.UserInputType == Enum.UserInputType.MouseButton1 or n.UserInputType == Enum.UserInputType.Touch then
-				local indPos = indicator.AbsolutePosition
-				local indSize = indicator.AbsoluteSize
-				if n.Position.X >= indPos.X and n.Position.X <= indPos.X + indSize.X and n.Position.Y >= indPos.Y and n.Position.Y <= indPos.Y + indSize.Y then return end
 				if not dragState then
 					dragState = {}
 				end
 
+				local onInd = pressOnIndicator(n)
 				local collapsedAtPress = not windowExpanded
-				dragState[ImageLabel] = { n.Position, ImageLabel.Position, function()
-					if collapsedAtPress and not windowExpanded then toggleWindow() end
+				local pressPos = n.Position
+				dragState[ImageLabel] = { pressPos, ImageLabel.Position, function(releasePos)
+					if (releasePos - pressPos).Magnitude >= 8 then return end
+					if onInd then
+						toggleWindow()
+					elseif collapsedAtPress and not windowExpanded then
+						toggleWindow()
+					end
 				end }
 			end
 		end
 
-		clone.InputBegan:Connect(startWindowDrag)
-		clone.Title.InputBegan:Connect(startWindowDrag)
-
-		indicator.MouseButton1Click:Connect(toggleWindow)
+		indicator.InputBegan:Connect(startDragWindow)
+		clone.InputBegan:Connect(startDragWindow)
+		clone.Title.InputBegan:Connect(startDragWindow)
 	end
 
 	local Frame8 = Instance.new("Frame")
