@@ -783,6 +783,9 @@ local cfg = {
 		plantnight = false,
 		amount = false,
 		left = 0,
+		hop = false,
+		hopwait = "15",
+		hopmaxplayers = "Any",
 	},
 	stickbug = {
 		enabled = false,
@@ -61267,7 +61270,7 @@ do
 	farmSprouts = function()
 		local sprout, sproutType, sproutField = findSprout()
 
-		if not sprout and not (not cfg.sprouts.plant or not cfg.sprouts.amount or not (not not (cfg.sprouts.left > 0) and (cfg.autofarm.field1 ~= "Mountain Top Field" or not tracked.mondo) and (cfg.autofarm.field1 ~= "Coconut Field" or mobCooldown(monsterSpawners.CoconutCrab)) and (not cfg.sprouts.plantday and not cfg.sprouts.plantnight or not ((not cfg.sprouts.plantnight or not (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)) and (not cfg.sprouts.plantday or not (Lighting.ClockTime < 19) or not (Lighting.ClockTime > 5)))))) then
+		if not sprout and not (state.sproutHop and state.sproutHop:IsActive()) and not (not cfg.sprouts.plant or not cfg.sprouts.amount or not (not not (cfg.sprouts.left > 0) and (cfg.autofarm.field1 ~= "Mountain Top Field" or not tracked.mondo) and (cfg.autofarm.field1 ~= "Coconut Field" or mobCooldown(monsterSpawners.CoconutCrab)) and (not cfg.sprouts.plantday and not cfg.sprouts.plantnight or not ((not cfg.sprouts.plantnight or not (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)) and (not cfg.sprouts.plantday or not (Lighting.ClockTime < 19) or not (Lighting.ClockTime > 5)))))) then
 			local sproutCount = 0
 
 			for k in pairs(tracked.sprouts) do
@@ -61369,7 +61372,7 @@ do
 				error("return", 0)
 			end
 
-			if not cfg.sprouts.plant or cfg.autofarm.field1 ~= sproutField.Name or not cfg.sprouts.amount or not (not not (cfg.sprouts.left > 0) and (sproutField.Name ~= "Mountain Top Field" or not tracked.mondo) and (sproutField.Name ~= "Coconut Field" or mobCooldown(monsterSpawners.CoconutCrab)) and (not cfg.sprouts.plantday and not cfg.sprouts.plantnight or not ((not cfg.sprouts.plantnight or not (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)) and (not cfg.sprouts.plantday or not (Lighting.ClockTime < 19) or not (Lighting.ClockTime > 5))))) then
+			if not cfg.sprouts.plant or (state.sproutHop and state.sproutHop:IsActive()) or cfg.autofarm.field1 ~= sproutField.Name or not cfg.sprouts.amount or not (not not (cfg.sprouts.left > 0) and (sproutField.Name ~= "Mountain Top Field" or not tracked.mondo) and (sproutField.Name ~= "Coconut Field" or mobCooldown(monsterSpawners.CoconutCrab)) and (not cfg.sprouts.plantday and not cfg.sprouts.plantnight or not ((not cfg.sprouts.plantnight or not (Lighting.ClockTime >= 19 or Lighting.ClockTime <= 5)) and (not cfg.sprouts.plantday or not (Lighting.ClockTime < 19) or not (Lighting.ClockTime > 5))))) then
 				local now2 = os.clock()
 
 				while os.clock() - now2 < 20 do
@@ -63590,6 +63593,8 @@ do
 		farmField = nil,
 		savedFarmmarks = nil,
 		markNeeded = false,
+		lastStepAt = 0,
+		lastHandled = false,
 	}
 	state.roboRepair = roboRepair
 
@@ -63633,6 +63638,8 @@ do
 		end
 		self.started = true
 		self.done = false
+		self.lastHandled = false
+		self.lastStepAt = 0
 		if self.savedFarmmarks == nil then
 			self.savedFarmmarks = cfg.autofarm.farmmarks
 		end
@@ -64848,7 +64855,26 @@ do
 	end
 
 	-- ---------- main step (called from v129) ----------
+	-- Heavy quest reads are throttled: between full steps the module only
+	-- re-applies the current farm field so farm movement stays smooth.
 	function roboRepair:Step(options)
+		if not self:IsActive() then
+			return false
+		end
+		local now = os.clock()
+		if self.lastHandled and now - self.lastStepAt < 0.75 then
+			if self.farmField then
+				self:SetFarm(self.farmField, options)
+			end
+			return true
+		end
+		self.lastStepAt = now
+		local handled = self:StepInner(options)
+		self.lastHandled = handled
+		return handled
+	end
+
+	function roboRepair:StepInner(options)
 		if not self:IsActive() then
 			return false
 		end
@@ -64954,6 +64980,261 @@ do
 		return false
 	end
 
+
+	-- =====================================================================
+	-- Sprout Server Hop: join a server, check for a sprout, farm it and
+	-- collect the loot, then hop to the next server. Servers without a
+	-- sprout are skipped right away. Requires Atlas in autoexec so the
+	-- script reloads after every hop (same as Auto Rejoin).
+	-- =====================================================================
+	local sproutHop = {
+		started = false,
+		hopping = false,
+		hopFrom = "",
+		hopAt = 0,
+		teleportFailed = false,
+		statusText = "",
+		statusAt = 0,
+	}
+	state.sproutHop = sproutHop
+
+	function sproutHop:IsActive()
+		if not cfg.sprouts.hop or state.stop then
+			return false
+		end
+		if state.roboRepair and state.roboRepair:IsActive() then
+			return false
+		end
+		return true
+	end
+
+	function sproutHop:Status(...)
+		local parts = {}
+		for _, v in ipairs({ ... }) do
+			table.insert(parts, tostring(v))
+		end
+		local text = "Sprout Hop: " .. table.concat(parts, " ")
+		if text ~= self.statusText or os.clock() - self.statusAt > 30 then
+			self.statusText = text
+			self.statusAt = os.clock()
+			logger.log(text)
+			if self.statusLabel then
+				pcall(function()
+					self.statusLabel.Text = text
+				end)
+			end
+		end
+	end
+
+	function sproutHop:EnsureWatch()
+		if connections:Get("sprouts") then
+			return
+		end
+		connections:Add("sprouts", workspace.Sprouts.ChildAdded:Connect(function(G)
+			if G.Name == "Sprout" then
+				tracked.sprouts[G] = true
+			end
+		end))
+		connections:Add("sprouts2", workspace.Sprouts.ChildRemoved:Connect(function(G)
+			if G.Name == "Sprout" then
+				tracked.sprouts[G] = nil
+			end
+		end))
+		for _, G in ipairs(workspace.Sprouts:GetChildren()) do
+			if G.Name == "Sprout" then
+				tracked.sprouts[G] = true
+			end
+		end
+	end
+
+	function sproutHop:Visited()
+		if type(cache.SproutHopVisited) ~= "table" then
+			cache.SproutHopVisited = {}
+		end
+		local now = os.time()
+		for jobId, at in pairs(cache.SproutHopVisited) do
+			if type(at) ~= "number" or now - at > 3600 then
+				cache.SproutHopVisited[jobId] = nil
+			end
+		end
+		return cache.SproutHopVisited
+	end
+
+	function sproutHop:MarkVisited(jobId)
+		if jobId and jobId ~= "" then
+			self:Visited()[jobId] = os.time()
+		end
+	end
+
+	function sproutHop:FetchServers()
+		local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true"
+		local body = httprequest({ Method = "GET", Url = url }, "Sprout Hop: failed to fetch server list")
+		if not body then
+			return nil
+		end
+		local ok, decoded = pcall(function()
+			return HttpService:JSONDecode(body)
+		end)
+		if not ok or type(decoded) ~= "table" or type(decoded.data) ~= "table" then
+			return nil
+		end
+		return decoded.data
+	end
+
+	function sproutHop:EnsureTeleportWatch()
+		if connections:Get("sprouthopteleport") then
+			return
+		end
+		connections:Add("sprouthopteleport", TeleportService.TeleportInitFailed:Connect(function(player, teleportResult, errorMessage)
+			if player == localPlayer and self.hopping then
+				self.teleportFailed = true
+				self.hopping = false
+				logger.warn("Sprout Hop: Teleport thất bại (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
+			end
+		end))
+	end
+
+	function sproutHop:WaitHop()
+		while self:IsActive() and self.hopping and os.clock() - self.hopAt < 45 do
+			if game.JobId ~= self.hopFrom then
+				return
+			end
+			task.wait(1)
+		end
+		if game.JobId == self.hopFrom then
+			self.hopping = false
+			if self.teleportFailed then
+				self:Status("Teleport thất bại, kiểm tra lại rồi chuyển server tiếp")
+			else
+				self:Status("Teleport chưa hoàn tất sau 45 giây, thử chuyển server lại")
+			end
+			task.wait(3)
+		end
+	end
+
+	function sproutHop:Hop()
+		if self.hopping then
+			return
+		end
+		self.hopping = true
+		self.teleportFailed = false
+		self.hopFrom = game.JobId
+		self.hopAt = os.clock()
+		self:EnsureTeleportWatch()
+		self:MarkVisited(game.JobId)
+		local candidates = {}
+		local servers = self:FetchServers()
+		if servers then
+			local visited = self:Visited()
+			local maxPlayers = tonumber(cfg.sprouts.hopmaxplayers)
+			for _, server in ipairs(servers) do
+				if server.id and server.id ~= game.JobId and not visited[server.id] and (server.playing or 0) < (server.maxPlayers or 50) then
+					if not maxPlayers or (server.playing or 0) <= maxPlayers then
+						table.insert(candidates, server)
+					end
+				end
+			end
+		end
+		saveConfig(true)
+		if #candidates > 0 then
+			local pick = candidates[math.random(1, #candidates)]
+			self:MarkVisited(pick.id)
+			saveConfig(true)
+			self:Status("Chuyển server (" .. tostring(pick.playing or "?") .. " người chơi)")
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, pick.id, localPlayer)
+		else
+			self:Status("Chuyển server ngẫu nhiên")
+			TeleportService:Teleport(game.PlaceId, localPlayer)
+		end
+		task.delay(45, function()
+			if game.JobId == self.hopFrom then
+				self.hopping = false
+			end
+		end)
+	end
+
+	function sproutHop:WaitReady()
+		while self:IsActive() do
+			local character = localPlayer.Character
+			if character and character:FindFirstChild("HumanoidRootPart") and state.hive then
+				return true
+			end
+			task.wait(1)
+		end
+		return false
+	end
+
+	function sproutHop:Loop()
+		while self:IsActive() do
+			local ok, err = pcall(function()
+				if not self:WaitReady() then
+					return
+				end
+				self:EnsureWatch()
+				local waitFor = tonumber(cfg.sprouts.hopwait) or 15
+				local deadline = os.clock() + waitFor
+				local sprout = nil
+				repeat
+					sprout = findSprout()
+					if sprout then
+						break
+					end
+					task.wait(1)
+				until os.clock() >= deadline or not self:IsActive()
+				if not self:IsActive() then
+					return
+				end
+				if sprout then
+					self:Status("Có sprout, đang đánh và nhặt vật phẩm")
+					local guard = 0
+					while self:IsActive() and findSprout() and guard < 10 do
+						guard += 1
+						local ok2, err2 = pcall(farmSprouts)
+						if not ok2 and err2 ~= "return" then
+							logger.warn("Sprout Hop:", err2)
+						end
+						task.wait(0.5)
+					end
+					if shouldConvert() then
+						convertHoney()
+					end
+					self:Status("Farm sprout xong, chuyển server")
+				else
+					self:Status("Server không có sprout, chuyển server")
+				end
+				self:Hop()
+				self:WaitHop()
+			end)
+			if not ok and err ~= "return" then
+				logger.warn("Sprout Hop:", err)
+				task.wait(3)
+			end
+		end
+		self.started = false
+	end
+
+	function sproutHop:Start()
+		if self.started then
+			return
+		end
+		self.started = true
+		self:EnsureWatch()
+		self:EnsureTeleportWatch()
+		if not threads:Get("SproutHop") then
+			threads:Add("SproutHop", function()
+				self:Loop()
+			end)
+		end
+		self:Status("Bắt đầu săn sprout theo server")
+	end
+
+	function sproutHop:Stop()
+		self:Status("Đã tắt Sprout Hop")
+	end
+
+	if cfg.sprouts.hop then
+		sproutHop:Start()
+	end
 
 		v129 = function(options)
 			local popStarAura = cfg.autofarm.autopopstar and (buffs["Pop Star Aura"] or buffs["Tidal Surge"]) or cfg.autofarm.autoscorchingstar and buffs["Scorching Star Aura"] or cfg.autofarm.autogummystar and buffs["Gummy Star Aura"]
@@ -68823,7 +69104,7 @@ end
             if hasEmptyCell or cellCount < (data or 50) then
 				if hasEmptyCell then progression.slotUnlockUntil = nil end
                 if not hasEmptyCell and progression.slotUnlockUntil and os.clock() < progression.slotUnlockUntil then return end
-                if not hasEmptyCell and cellCount < (data or 50) and cellCount >= 25 and cellCount < 50 and (playerData.Totals.Purchases.HiveSlots or 0) < 25 and not (honeyLocked and cellCount >= 45) then
+                if not hasEmptyCell and cellCount < (data or 50) and cellCount >= 25 and cellCount < 50 and (playerData.Totals.Purchases.HiveSlots or 0) < 25 and not (honeyLocked and cellCount >= 45) and (not progression.nextSlotTry or os.clock() >= progression.nextSlotTry) then
 					local slotPackage = { Category = "HiveSlot", Amount = 1 }
 					local amount = secureCall(gameApi.ItemPackages.GetCost, slotPackage, playerData).Amount
 
@@ -68839,10 +69120,41 @@ end
 
 						if progression:Purchase(slotPackage) then
                             progression.slotUnlockUntil = os.clock() + 10
+							progression.slotFails = 0
 							progression.time = nil
 							gameApi:CacheUpdate()
 							return
 						end
+
+						progression.slotFails = (progression.slotFails or 0) + 1
+
+						if not progression.pendingPurchase and progression.slotFails >= 2 then
+							local hive = nil
+
+							for _, h in ipairs(workspace.Honeycombs:GetChildren()) do
+								if h:FindFirstChild("Owner") and h.Owner.Value == localPlayer then
+									hive = h
+									break
+								end
+							end
+
+							if hive and hive:FindFirstChild("patharrow") then
+								logger.log("Retrying hive slot purchase at hive")
+								goTo(hive.patharrow.Base.Position, "Hive")
+								task.wait(0.25)
+
+								if progression:Purchase(slotPackage) then
+									progression.slotFails = 0
+									progression.slotUnlockUntil = os.clock() + 10
+									progression.time = nil
+									gameApi:CacheUpdate()
+									return
+								end
+							end
+						end
+
+						progression.nextSlotTry = os.clock() + 180
+						logger.warn("Hive slot purchase not confirmed; retrying in 3 minutes")
 					end
 				elseif state.bees >= 25 and controls["Hive Slot"] then
 					state.legacyHiveSlotAmt = "0?"
@@ -71860,7 +72172,7 @@ end
 				farmSprouts()
 			end
 
-            if toys.prog then remoteData:Handle() end
+            if toys.prog and not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) then remoteData:Handle() end
 
 			local interrupt = toys.interrupt or state.conversions >= toys.conversions
 			local intwhitelist = toys.intwhitelist
@@ -72352,8 +72664,8 @@ end
 
 				local n, O = pcall(function()
 					if state.bluePlaybook then pcall(function() state.bluePlaybook:Evaluate(false) end) end
-					if state.hiveProgression.treasureQueued or not state.amuletProgression:Step() then state.hiveProgression:Step() end
-					if not (state.roboRepair and state.roboRepair:IsActive() and not state.roboRepair.puffNeeded) and puffChase.findOverride() then
+					if not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) and (state.hiveProgression.treasureQueued or not state.amuletProgression:Step()) then state.hiveProgression:Step() end
+					if not (state.sproutHop and state.sproutHop:IsActive()) and not (state.roboRepair and state.roboRepair:IsActive() and not state.roboRepair.puffNeeded) and puffChase.findOverride() then
 						closePopups()
 						farmPuffshroom()
 					end
@@ -72363,8 +72675,11 @@ end
 					end
 
 					closePopups()
-					v127()
-					v134()
+
+					if not (state.sproutHop and state.sproutHop:IsActive()) then
+						v127()
+						v134()
+					end
 				end)
 
 				if not n and O ~= "return" and not string.find(O, "invalid key to 'next'", 1, true) then
@@ -73301,6 +73616,24 @@ which bees and get all 3 targets if
 						connections:Cancel("sprouts2")
 					end
 				end, "sprouts", "enabled")
+
+				controls["Sprout Server Hop"] = sproutFolder.AddSwitch("Sprout Server Hop", function(n)
+					if n and state.sproutHop then
+						state.sproutHop:Start()
+					elseif state.sproutHop then
+						state.sproutHop:Stop()
+					end
+				end, "sprouts", "hop", { Tooltip = "Hop servers until one has a sprout, farm it, then hop again. Put Atlas in autoexec so it reloads after each hop." })
+				sproutFolder.AddDropdown("Wait For Sprout", { "0", "15", "30", "60" }, nil, nil, "sprouts", "hopwait")
+				sproutFolder.AddDropdown("Max Players", { "Any", "5", "10", "20" }, nil, nil, "sprouts", "hopmaxplayers")
+				if state.sproutHop then
+					state.sproutHop.statusLabel = sproutFolder.AddLabel("Sprout Hop: idle")
+				end
+				sproutFolder.AddButton("Hop Now", function()
+					if state.sproutHop then
+						state.sproutHop:Hop()
+					end
+				end)
 
 				sproutFolder.AddDropdown("Allowed Fields", availableFields, true, nil, "sprouts", "fieldsblacklist", { Field = true, Multiple = true, Blacklist = true })
 				sproutFolder.AddDropdown("Sprout Rarity", { "Basic", "Rare", "Moon", "Gummy", "Epic+" }, nil, nil, "sprouts", "rarity3", { Multiple = true, Blacklist = true })
