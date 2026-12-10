@@ -69115,46 +69115,64 @@ end
 
 					if amount <= localPlayer.CoreStats.Honey.Value then
 						logger.log("Purchasing hive slot")
-						goTo(locations.Mountaintop, "Mountaintop")
-						task.wait(0.25)
+						gameApi:CacheUpdate()
 
-						if progression:Purchase(slotPackage) then
-                            progression.slotUnlockUntil = os.clock() + 10
-							progression.slotFails = 0
-							progression.time = nil
-							gameApi:CacheUpdate()
-							return
-						end
+						local freshAmount = secureCall(gameApi.ItemPackages.GetCost, slotPackage, gameApi:Cache()).Amount
 
-						progression.slotFails = (progression.slotFails or 0) + 1
+						if freshAmount > localPlayer.CoreStats.Honey.Value then
+							progression.nextSlotTry = os.clock() + 180
+							logger.warn("Hive slot needs", freshAmount, "honey but have", localPlayer.CoreStats.Honey.Value, "- retrying in 3 minutes")
+						else
+							if progression.pendingPurchase and os.clock() >= progression.pendingPurchase.deadline then
+								progression.pendingPurchase = nil
+							end
 
-						if not progression.pendingPurchase and progression.slotFails >= 2 then
-							local hive = nil
+							local bought = false
 
-							for _, h in ipairs(workspace.Honeycombs:GetChildren()) do
-								if h:FindFirstChild("Owner") and h.Owner.Value == localPlayer then
-									hive = h
+							for attempt = 1, 4 do
+								if state.stop or bought then
 									break
 								end
-							end
 
-							if hive and hive:FindFirstChild("patharrow") then
-								logger.log("Retrying hive slot purchase at hive")
-								goTo(hive.patharrow.Base.Position, "Hive")
-								task.wait(0.25)
+								goTo(locations.Mountaintop, "Mountaintop")
 
-								if progression:Purchase(slotPackage) then
-									progression.slotFails = 0
-									progression.slotUnlockUntil = os.clock() + 10
-									progression.time = nil
-									gameApi:CacheUpdate()
-									return
+								local arriveDeadline = os.clock() + 6
+
+								repeat
+									local root = getRootPart()
+
+									if root and (root.Position - locations.Mountaintop).Magnitude <= 14 then
+										break
+									end
+
+									task.wait(0.25)
+								until os.clock() >= arriveDeadline or state.stop
+
+								task.wait(0.5)
+								bought = progression:Purchase(slotPackage)
+
+								if not bought and progression.pendingPurchase then
+									break
+								end
+
+								if not bought and attempt < 4 then
+									logger.log("Hive slot purchase attempt", attempt, "rejected; retrying at Mountaintop Shop")
+									task.wait(1)
 								end
 							end
-						end
 
-						progression.nextSlotTry = os.clock() + 180
-						logger.warn("Hive slot purchase not confirmed; retrying in 3 minutes")
+							if bought then
+								progression.slotFails = 0
+								progression.slotUnlockUntil = os.clock() + 10
+								progression.time = nil
+								gameApi:CacheUpdate()
+								return
+							end
+
+							progression.slotFails = (progression.slotFails or 0) + 1
+							progression.nextSlotTry = os.clock() + 180
+							logger.warn("Hive slot purchase not confirmed (cost", freshAmount, "honey", localPlayer.CoreStats.Honey.Value, "); retrying in 3 minutes")
+						end
 					end
 				elseif state.bees >= 25 and controls["Hive Slot"] then
 					state.legacyHiveSlotAmt = "0?"
