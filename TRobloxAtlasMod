@@ -690,6 +690,7 @@ local cfg = {
 		closecogmowers = true,
 		combatdistance = 12,
 		improveddodging = true,
+		showmovementpanel = false,
 		closeroundsonly = false,
 		trailhue = 190,
 		uihue = 215,
@@ -1469,7 +1470,7 @@ configStore.customKeys={
  progression={"amuletprogression","amuletant","amuletmoon","amuletstar","ssa","prefercolor","color","keepblue","giftedcounts","ungiftedcounts","giftedtype","ungiftedtype","giftedcount","ungiftedcount","jellybudget","jellyreserve","selectedcell","targettype","targetstatus","autolevel","level","catchup","levelcolor","prioritytypes","prioritylevels","celllevels","prioritytype","prioritylevel","treatbudget","treatreserve","cloud","cloudbudget","beans","beanbudget","vicious","giftedselection","ungiftedselection","priorityselection","viciousmin","viciousmax","stopviciousafterbuy","buytreats","buyjelly","buyjellyamount","buyjellymax","targetbuild","autoplaybook","pbpurchase","pbquests","pbcombat","pbtoys","pbhive","pbplanters","pbfarming"},
 	autofarm={"betterlineups","gooundersmiley","lineupbuffs"},
 	planters={"optimize"},
-	rbc={"autoglitter","avoidcrowds","betterrefreshflames","closecogmowers","closecogturrets","closeenemies","closeroundsonly","cloudminround","cloudreserve","cloudstalldelay","cloudvial","cloudvialmode","cloudvialrounds","combatdistance","enemyclearance","glitterfields","glitterhivecolor","glitterrounds","glitterstall","glittertrigger","goodcogupgrades","improveddodging","lowhealthretreat","outlinebrightness","outlinehue","outlineneon","outlinethickness","petalmargin","qolpuffalerts","qolpuffhighlight","qolrares","rainbowspeed","rainbowui","retreathealth","shorthops","smartlinks","linkthreshold","dodgetoxin","mechroundpriority","prioritybees","questpreferences","roundquests","smileydetour","starsawcogmowers","starsawcogturrets","stingerreserve","trackstarsaws","trailhue","uibrightness","uihue","uioutline","viewhitboxes","viewmovementtrail"},
+	rbc={"autoglitter","avoidcrowds","betterrefreshflames","closecogmowers","closecogturrets","closeenemies","closeroundsonly","cloudminround","cloudreserve","cloudstalldelay","cloudvial","cloudvialmode","cloudvialrounds","combatdistance","enemyclearance","glitterfields","glitterhivecolor","glitterrounds","glitterstall","glittertrigger","goodcogupgrades","improveddodging","showmovementpanel","lowhealthretreat","outlinebrightness","outlinehue","outlineneon","outlinethickness","petalmargin","qolpuffalerts","qolpuffhighlight","qolrares","rainbowspeed","rainbowui","retreathealth","shorthops","smartlinks","linkthreshold","dodgetoxin","mechroundpriority","prioritybees","questpreferences","roundquests","smileydetour","starsawcogmowers","starsawcogturrets","stingerreserve","trackstarsaws","trailhue","uibrightness","uihue","uioutline","viewhitboxes","viewmovementtrail"},
 	webhook={"rbcgraph"},
 }
 local function saveConfig(cacheOnly)
@@ -2304,6 +2305,7 @@ do
 		["Import Pattern"] = "Nhập mẫu (Pattern)",
 		["Import Route"] = "Nhập lộ trình",
 		["Improved Dodging"] = "Né tránh cải tiến",
+		["Show Movement Panel"] = "Hiện bảng di chuyển",
 		["Includes normal and golden cogmowers."] = "Bao gồm cả Cogmower thường và vàng.",
 		["Inspire"] = "Inspire",
 		["Instant Convert"] = "Đổi mật tức thì",
@@ -54424,6 +54426,7 @@ local qolIcons = {
 		local label=self.intentTime and os.clock()-self.intentTime<3 and ui.Tr(self.intent) or ui.Tr("Travelling / farming")
 		if not root or not humanoid or humanoid.Health<=0 then label=ui.Tr("Waiting for character")
 		elseif self:Flat(humanoid.WalkToPoint-root.Position).Magnitude<1 then label=ui.Tr("At destination: ")..ui.Tr(self.intent or "idle") end
+		self.movementPanel.Visible=cfg.rbc.showmovementpanel==true
 		self.movementPanel.Text=ui.Tr("MOVING TO: ")..label.."\n"..ui.Tr("Bear morph: ")..ui.Tr(buffs and buffs.Bear and "active" or "inactive")
 	end
 
@@ -62269,6 +62272,8 @@ do
 					local tunnelTurning = false
 					local tunnelTurnHeading = 1
 					local tunnelTurns = 0
+					local tunnelTurnPhase = 0
+					local tunnelWallZ = -56
 					logger.log("Tunnel Bear lead: start kite lead 26")
 
 					while not (not v131.Parent or getHumanoid().Health == 0 or not (os.clock() - now < 150)) do
@@ -62303,6 +62308,11 @@ do
 										local target = insideTunnel(cand1) and cand1 or (insideTunnel(cand2) and cand2 or cand1)
 
 										target = Vector3.new(math.clamp(target.X, 406, 550), vector2.Y, math.clamp(target.Z, -57, -39))
+										if tunnelTurning and tunnelTurnPhase == 1 then
+											target = Vector3.new(tunnelTurnHeading > 0 and 545 or 411, vector2.Y, tunnelWallZ == -56 and -39 or -56)
+											tunnelTurnPhase = 2
+											logger.log("Tunnel Bear turn: loop around (charge) dist", math.floor(flatDist))
+										end
 										tunnelDodges += 1
 										if os.clock() - tunnelDodgeLogAt >= 2 then
 											tunnelDodgeLogAt = os.clock()
@@ -62336,7 +62346,7 @@ do
 									heading = root.Position.X >= bearPos.X and 1 or -1
 								end
 								
-								local laneZ = bearPos.Z > -48 and -56 or -40
+								local laneZ = tunnelWallZ
 								local lead = 26
 								local remaining = heading > 0 and (548 - root.Position.X) or (root.Position.X - 408)
 								
@@ -62348,6 +62358,7 @@ do
 								-- early instead of getting pinned against the wall.
 								if not tunnelTurning and remaining < 34 and hpFrac > 0.2 and flatDist < 60 then
 									tunnelTurning = true
+									tunnelTurnPhase = 1
 									tunnelTurnHeading = heading
 									tunnelTurns += 1
 									logger.log("Tunnel Bear turn: start hp", math.floor(hpFrac * 100), "remaining", math.floor(remaining), "dist", math.floor(flatDist))
@@ -62356,22 +62367,37 @@ do
 								local target
 								
 								if tunnelTurning then
-									local passLaneZ = bearPos.Z > -48 and -56 or -40
+									local otherWallZ = tunnelWallZ == -56 and -39 or -56
+									local endX = tunnelTurnHeading > 0 and 545 or 411
 								
-									if math.abs(root.Position.Z - passLaneZ) > 3 then
-										target = Vector3.new(root.Position.X, vector2.Y, passLaneZ)
+									if tunnelTurnPhase == 3 then
+										-- Sprint back along the other wall; the bear is still
+										-- turning at the end wall behind us.
+										target = Vector3.new(math.clamp(bearPos.X - tunnelTurnHeading * 36, 408, 548), vector2.Y, otherWallZ)
+								
+										if (root.Position.X - bearPos.X) * tunnelTurnHeading < -24 then
+											tunnelTurning = false
+											tunnelTurnPhase = 0
+											tunnelWallZ = otherWallZ
+											logger.log("Tunnel Bear turn: done, leading back")
+										end
+									elseif tunnelTurnPhase == 2 then
+										-- Loop around the end wall to the other side.
+										target = Vector3.new(endX, vector2.Y, otherWallZ)
+								
+										if math.abs(root.Position.Z - otherWallZ) < 3 then
+											tunnelTurnPhase = 3
+											logger.log("Tunnel Bear turn: crossed end wall")
+										end
 									else
-										local bearBeyond = (bearPos.X - root.Position.X) * tunnelTurnHeading > 4
+										-- Hold the end corner on our wall until the bear
+										-- commits to its charge; the dodge above then starts
+										-- the loop around the end wall.
+										target = Vector3.new(endX, vector2.Y, tunnelWallZ)
 								
-										if bearBeyond or flatDist < 16 then
-											target = Vector3.new(math.clamp(bearPos.X - tunnelTurnHeading * 30, 408, 548), vector2.Y, passLaneZ)
-								
-											if (root.Position.X - bearPos.X) * tunnelTurnHeading < -20 then
-												tunnelTurning = false
-												logger.log("Tunnel Bear turn: done, leading back")
-											end
-										else
-											target = Vector3.new(root.Position.X, vector2.Y, passLaneZ)
+										if flatDist < 16 then
+											tunnelTurnPhase = 2
+											logger.log("Tunnel Bear turn: loop around (close) dist", math.floor(flatDist))
 										end
 									end
 								else
@@ -75950,6 +75976,7 @@ end
 				combatFolder.AddSwitch("Only Near Mobs on Rounds 10 and 20", nil, "rbc", "closeroundsonly")
 				combatFolder.AddSlider("Enemy Distance (studs)", nil, 8, 25, "rbc", "combatdistance", { Left = true })
 				combatFolder.AddSwitch("Improved Dodging", nil, "rbc", "improveddodging", { Tooltip = "Check enemy clearance, projectile corridors, field edges, and obstacles before moving." })
+				combatFolder.AddSwitch("Show Movement Panel", nil, "rbc", "showmovementpanel", { Tooltip = "Show the bottom-right MOVING TO status panel during RBC." })
 				combatFolder.AddSwitch("Dodge Mechsquito Toxin",nil,"rbc","dodgetoxin",{Tooltip="Best-effort dodging of observed shots; yields to movement if no safe dodge exists."})
                 combatFolder.AddSwitch("Round 5 / 15 Mechsquito Priority",nil,"rbc","mechroundpriority",{Tooltip="After pollen is complete, move under the nearest required Mechsquito (5) or Mega Mechsquito (15), circling and dodging."})
                 combatFolder.AddSwitch("View Hitboxes", function()
