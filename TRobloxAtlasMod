@@ -413,6 +413,9 @@ local cfg = {
 		mondopreptime = 20,
 		killvicious = false,
 		giftedvicious = false,
+		vicioushop = false,
+		vicioushopwait = "15",
+		vicioushopmaxplayers = "Any",
 		viciousmax = 12,
 		viciousmin = 1,
 		killwindy = false,
@@ -65230,6 +65233,9 @@ do
 		if state.roboRepair and state.roboRepair:IsActive() then
 			return false
 		end
+		if state.viciousHop and state.viciousHop:IsActive() then
+			return false
+		end
 		return true
 	end
 
@@ -65461,6 +65467,298 @@ do
 		sproutHop:Start()
 	end
 
+	local viciousHop = {
+		started = false,
+		hopping = false,
+		hopFrom = "",
+		hopAt = 0,
+		teleportFailed = false,
+		fighting = false,
+		statusText = "",
+		statusAt = 0,
+	}
+	state.viciousHop = viciousHop
+
+	function viciousHop:IsActive()
+		if not cfg.combat.vicioushop or state.stop then
+			return false
+		end
+		if state.roboRepair and state.roboRepair:IsActive() then
+			return false
+		end
+		return true
+	end
+
+	function viciousHop:Status(...)
+		local parts = {}
+		for _, v in ipairs({ ... }) do
+			table.insert(parts, tostring(v))
+		end
+		local text = "Vicious Hop: " .. table.concat(parts, " ")
+		if text ~= self.statusText or os.clock() - self.statusAt > 30 then
+			self.statusText = text
+			self.statusAt = os.clock()
+			logger.log(text)
+			if self.statusLabel then
+				pcall(function()
+					self.statusLabel.Text = text
+				end)
+			end
+		end
+	end
+
+	function viciousHop:FindVicious()
+		local monsters = workspace:FindFirstChild("Monsters")
+		if not monsters then
+			return nil
+		end
+		for _, child in ipairs(monsters:GetChildren()) do
+			if string.find(child.Name, "Vicious", 1, true) then
+				local root = child:FindFirstChild("HumanoidRootPart")
+				if root then
+					local field = getFieldAt(root.Position)
+					if field and availableFields[field.Name] then
+						local level = tonumber(string.match(child.Name, "%d+"))
+						local gifted = string.find(child.Name, "Gifted", 1, true) ~= nil
+						return child, level, gifted, field.Name
+					end
+				end
+			end
+		end
+		return nil
+	end
+
+	function viciousHop:Visited()
+		if type(cache.ViciousHopVisited) ~= "table" then
+			cache.ViciousHopVisited = {}
+		end
+		local now = os.time()
+		for jobId, at in pairs(cache.ViciousHopVisited) do
+			if type(at) ~= "number" or now - at > 3600 then
+				cache.ViciousHopVisited[jobId] = nil
+			end
+		end
+		return cache.ViciousHopVisited
+	end
+
+	function viciousHop:MarkVisited(jobId)
+		if jobId and jobId ~= "" then
+			self:Visited()[jobId] = os.time()
+		end
+	end
+
+	function viciousHop:FetchServers()
+		local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&excludeFullGames=true"
+		local body = httprequest({ Method = "GET", Url = url }, "Vicious Hop: failed to fetch server list")
+		if not body then
+			return nil
+		end
+		local ok, decoded = pcall(function()
+			return HttpService:JSONDecode(body)
+		end)
+		if not ok or type(decoded) ~= "table" or type(decoded.data) ~= "table" then
+			return nil
+		end
+		return decoded.data
+	end
+
+	function viciousHop:EnsureTeleportWatch()
+		if connections:Get("vicioushopteleport") then
+			return
+		end
+		connections:Add("vicioushopteleport", TeleportService.TeleportInitFailed:Connect(function(player, teleportResult, errorMessage)
+			if player == localPlayer and self.hopping then
+				self.teleportFailed = true
+				self.hopping = false
+				logger.warn("Vicious Hop: Teleport thất bại (" .. tostring(teleportResult) .. ") " .. tostring(errorMessage or ""))
+			end
+		end))
+	end
+
+	function viciousHop:WaitHop()
+		while self:IsActive() and self.hopping and os.clock() - self.hopAt < 45 do
+			if game.JobId ~= self.hopFrom then
+				return
+			end
+			task.wait(1)
+		end
+		if game.JobId == self.hopFrom then
+			self.hopping = false
+			if self.teleportFailed then
+				self:Status("Teleport thất bại, kiểm tra lại rồi chuyển server tiếp")
+			else
+				self:Status("Teleport chưa hoàn tất sau 45 giây, thử chuyển server lại")
+			end
+			task.wait(3)
+		end
+	end
+
+	function viciousHop:Hop()
+		if self.hopping then
+			return
+		end
+		self.hopping = true
+		self.teleportFailed = false
+		self.hopFrom = game.JobId
+		self.hopAt = os.clock()
+		self:EnsureTeleportWatch()
+		self:MarkVisited(game.JobId)
+		local candidates = {}
+		local servers = self:FetchServers()
+		if servers then
+			local visited = self:Visited()
+			local maxPlayers = tonumber(cfg.combat.vicioushopmaxplayers)
+			for _, server in ipairs(servers) do
+				if server.id and server.id ~= game.JobId and not visited[server.id] and (server.playing or 0) < (server.maxPlayers or 50) then
+					if not maxPlayers or (server.playing or 0) <= maxPlayers then
+						table.insert(candidates, server)
+					end
+				end
+			end
+		end
+		saveConfig(true)
+		if #candidates > 0 then
+			local pick = candidates[math.random(1, #candidates)]
+			self:MarkVisited(pick.id)
+			saveConfig(true)
+			self:Status("Chuyển server (" .. tostring(pick.playing or "?") .. " người chơi)")
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, pick.id, localPlayer)
+		else
+			self:Status("Chuyển server ngẫu nhiên")
+			TeleportService:Teleport(game.PlaceId, localPlayer)
+		end
+		task.delay(45, function()
+			if game.JobId == self.hopFrom then
+				self.hopping = false
+			end
+		end)
+	end
+
+	function viciousHop:WaitReady()
+		while self:IsActive() do
+			local character = localPlayer.Character
+			local humanoid = character and character:FindFirstChild("Humanoid")
+			if character and character:FindFirstChild("HumanoidRootPart") and humanoid and humanoid.Health > 0 then
+				return true
+			end
+			task.wait(1)
+		end
+		return false
+	end
+
+	function viciousHop:Fight(model, level, gifted, fieldName)
+		self:Status("Có", gifted and "Gifted" or "", "Vicious Bee (lvl", tostring(level or "?") .. ") ở", fieldName .. ", mở tổ và đánh")
+		if not state.hive then
+			claimHive()
+			updateAvailableFields()
+		end
+		if not state.hive then
+			self:Status("Không mở được tổ, chuyển server")
+			return
+		end
+		task.wait(2)
+		local saved = {
+			killvicious = cfg.combat.killvicious,
+			giftedvicious = cfg.combat.giftedvicious,
+			combatMin = cfg.combat.viciousmin,
+			combatMax = cfg.combat.viciousmax,
+			progMin = cfg.progression.viciousmin,
+			progMax = cfg.progression.viciousmax,
+		}
+		cfg.combat.killvicious = true
+		cfg.combat.giftedvicious = false
+		cfg.combat.viciousmin = 1
+		cfg.combat.viciousmax = 12
+		cfg.progression.viciousmin = 1
+		cfg.progression.viciousmax = 12
+		self.fighting = true
+		local deadline = os.clock() + 240
+		local killed = false
+		while self:IsActive() and os.clock() < deadline do
+			if not model.Parent then
+				killed = true
+				break
+			end
+			task.wait(1)
+		end
+		if killed then
+			self:Status("Đã kill Vicious Bee, nhặt vật phẩm")
+			local lootDeadline = os.clock() + 8
+			while self:IsActive() and os.clock() < lootDeadline do
+				task.wait(1)
+			end
+		else
+			self:Status("Đánh Vicious Bee quá 240 giây chưa xong, chuyển server")
+		end
+		self.fighting = false
+		cfg.combat.killvicious = saved.killvicious
+		cfg.combat.giftedvicious = saved.giftedvicious
+		cfg.combat.viciousmin = saved.combatMin
+		cfg.combat.viciousmax = saved.combatMax
+		cfg.progression.viciousmin = saved.progMin
+		cfg.progression.viciousmax = saved.progMax
+	end
+
+	function viciousHop:Loop()
+		while self:IsActive() do
+			local ok, err = pcall(function()
+				if not self:WaitReady() then
+					return
+				end
+				local waitFor = tonumber(cfg.combat.vicioushopwait) or 15
+				local deadline = os.clock() + waitFor
+				local model, level, gifted, fieldName = nil, nil, false, nil
+				repeat
+					model, level, gifted, fieldName = self:FindVicious()
+					if model then
+						break
+					end
+					task.wait(1)
+				until os.clock() >= deadline or not self:IsActive()
+				if not self:IsActive() then
+					return
+				end
+				if model then
+					self:Fight(model, level, gifted, fieldName)
+				else
+					self:Status("Server không có Vicious Bee, chuyển server")
+				end
+				self:Hop()
+				self:WaitHop()
+			end)
+			if not ok and err ~= "return" then
+				logger.warn("Vicious Hop:", err)
+				self.fighting = false
+				task.wait(3)
+			end
+		end
+		self.fighting = false
+		self.started = false
+	end
+
+	function viciousHop:Start()
+		if self.started then
+			return
+		end
+		self.started = true
+		self:EnsureTeleportWatch()
+		if not threads:Get("ViciousHop") then
+			threads:Add("ViciousHop", function()
+				self:Loop()
+			end)
+		end
+		self:Status("Bắt đầu săn Vicious Bee theo server")
+	end
+
+	function viciousHop:Stop()
+		self.fighting = false
+		self:Status("Đã tắt Vicious Hop")
+	end
+
+	if cfg.combat.vicioushop then
+		viciousHop:Start()
+	end
+
 		v129 = function(options)
 			local popStarAura = cfg.autofarm.autopopstar and (buffs["Pop Star Aura"] or buffs["Tidal Surge"]) or cfg.autofarm.autoscorchingstar and buffs["Scorching Star Aura"] or cfg.autofarm.autogummystar and buffs["Gummy Star Aura"]
 
@@ -65468,6 +65766,12 @@ do
 				if state.roboRepair:Step(options) then
 					return
 				end
+			end
+
+			
+
+			if state.viciousHop and state.viciousHop:IsActive() then
+				return
 			end
 
 			if not popStarAura and cfg.autoquest.claim2 and not (state.roboRepair and state.roboRepair:IsActive()) then
@@ -72648,7 +72952,7 @@ end
 				farmSprouts()
 			end
 
-            if toys.prog and not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) then remoteData:Handle() end
+            if toys.prog and not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive()) then remoteData:Handle() end
 
 			local interrupt = toys.interrupt or state.conversions >= toys.conversions
 			local intwhitelist = toys.intwhitelist
@@ -73140,8 +73444,8 @@ end
 
 				local n, O = pcall(function()
 					if state.bluePlaybook then pcall(function() state.bluePlaybook:Evaluate(false) end) end
-					if not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) and (state.hiveProgression.treasureQueued or not state.amuletProgression:Step()) then state.hiveProgression:Step() end
-					if not (state.sproutHop and state.sproutHop:IsActive()) and not (state.roboRepair and state.roboRepair:IsActive() and not state.roboRepair.puffNeeded) and puffChase.findOverride() then
+					if not (state.roboRepair and state.roboRepair:IsActive()) and not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive()) and (state.hiveProgression.treasureQueued or not state.amuletProgression:Step()) then state.hiveProgression:Step() end
+					if not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive()) and not (state.roboRepair and state.roboRepair:IsActive() and not state.roboRepair.puffNeeded) and puffChase.findOverride() then
 						closePopups()
 						farmPuffshroom()
 					end
@@ -73152,7 +73456,8 @@ end
 
 					closePopups()
 
-					if not (state.sproutHop and state.sproutHop:IsActive()) then
+					local viciousFighting = state.viciousHop and state.viciousHop:IsActive() and state.viciousHop.fighting
+					if viciousFighting or (not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive())) then
 						v127()
 						v134()
 					end
@@ -73713,7 +74018,11 @@ do
 			end
 
 			_G.loading = nil
-			claimHive()
+			if cfg.combat.vicioushop and not localPlayer:FindFirstChild("Honeycomb") then
+				logger.log("Vicious Hop: hoãn mở tổ, kiểm tra Vicious Bee trước")
+			else
+				claimHive()
+			end
 			if not cfg then
 				return
 			end
@@ -74442,6 +74751,23 @@ which bees and get all 3 targets if
 				controls["Gifted Vicious Only"] = viciousFolder.AddSwitch("Gifted Vicious Only", nil, "combat", "giftedvicious")
 				viciousFolder.AddSlider("Min Level", nil, 1, 12, "combat", "viciousmin", { Left = true })
 				viciousFolder.AddSlider("Max Level", nil, 1, 12, "combat", "viciousmax", { Left = true })
+				controls["Vicious Server Hop"] = viciousFolder.AddSwitch("Vicious Server Hop", function(n)
+					if n and state.viciousHop then
+						state.viciousHop:Start()
+					elseif state.viciousHop then
+						state.viciousHop:Stop()
+					end
+				end, "combat", "vicioushop", { Tooltip = "Hop servers until one has a Vicious Bee (normal or Gifted), open the hive and fight it, then hop again. Put Atlas in autoexec so it reloads after each hop." })
+				viciousFolder.AddDropdown("Wait For Vicious", { "0", "15", "30", "60" }, nil, nil, "combat", "vicioushopwait")
+				viciousFolder.AddDropdown("Max Players", { "Any", "5", "10", "20" }, nil, nil, "combat", "vicioushopmaxplayers")
+				if state.viciousHop then
+					state.viciousHop.statusLabel = viciousFolder.AddLabel("Vicious Hop: idle")
+				end
+				viciousFolder.AddButton("Hop Now", function()
+					if state.viciousHop then
+						state.viciousHop:Hop()
+					end
+				end)
 
 				controls["Auto Kill Windy Bee"] = windyFolder.AddSwitch("Auto Kill Windy Bee", function(n)
 					watchNpcBees(n)
