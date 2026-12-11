@@ -64156,7 +64156,7 @@ do
 					return true
 				end
 				self.genericNpc = npc
-				self:Status("Hoàn thành nốt quest", active.Name, "đang dở, xong sẽ nhận quest Drive (không làm chuỗi quest chính)")
+				self:Status("Hội thoại chưa hiện quest Drive sau nhiều lần thử; hoàn thành nốt quest", active.Name, "đang dở để mở hội thoại (chuỗi sửa Robo không yêu cầu quest này)")
 				return true
 			end
 		end
@@ -65245,15 +65245,16 @@ do
 		if not whiteDone then
 			self.phase = "white"
 			if self:ActiveDef(self.Q.white) then
+				self.driveFail = self.driveFail or {}
+				self.driveFail["Science Bear"] = 0
 				return self:WorkDriveQuest(self.Q.white, "Science Bear", options)
 			end
-			-- Repairing The White Drive runs in parallel with Science Bear's
-			-- main questline: no main quest is a prerequisite. Only a quest
-			-- already active occupies the NPC slot and must be finished.
+			-- The Robo Bear repair chain is fully separate: Drive quests run
+			-- in parallel with each bear's main questline and never require
+			-- finishing a main quest first. Always claim the Drive quest
+			-- directly; only if the dialog repeatedly refuses to surface it
+			-- do we finish the already-active quest as an unblock fallback.
 			if self:DriveCount("Broken") < 1 then
-				if self:GenericStep("Science Bear", self.Q.white) then
-					return false
-				end
 				return self:PickupBrokenDrive()
 			end
 			if not self.roboIntroDone then
@@ -65262,14 +65263,13 @@ do
 				self:TalkRoboBear()
 				return true
 			end
-			if self:GenericStep("Science Bear", self.Q.white) then
-				return false
-			end
-			self:ClaimDrive("Science Bear", { "Drive", "Repair", "Broken", "White" })
+			self:ClaimDrive("Science Bear", { "White Drive", "Repairing", "Broken Drive", "Drive" })
 			if self:ActiveDef(self.Q.white) then
 				return self:WorkDriveQuest(self.Q.white, "Science Bear", options)
 			end
-			if self:GenericStep("Science Bear", self.Q.white) then
+			self.driveFail = self.driveFail or {}
+			self.driveFail["Science Bear"] = (self.driveFail["Science Bear"] or 0) + 1
+			if self.driveFail["Science Bear"] >= 3 and self:GenericStep("Science Bear", self.Q.white) then
 				return false
 			end
 			self:Status("Science Bear chưa đưa Repairing The White Drive, thử lại sau ít giây")
@@ -65279,18 +65279,22 @@ do
 		if not redDone or not blueDone then
 			-- Drive quests are parallel to each bear's main questline too:
 			-- claim the Drive branch directly, never chain main quests.
-			if not redDone and not self:ActiveDef(self.Q.red) and not self:HasActiveFromNpc("Panda Bear") then
-				self:ClaimDrive("Panda Bear", { "Drive", "Red", "Ready" })
+			if not redDone and not self:ActiveDef(self.Q.red) then
+				self:ClaimDrive("Panda Bear", { "Red Drive", "Ready For The Red", "Drive" })
+				self.driveFail = self.driveFail or {}
+				self.driveFail["Panda Bear"] = self:ActiveDef(self.Q.red) and 0 or ((self.driveFail["Panda Bear"] or 0) + 1)
 			end
-			if not blueDone and not self:ActiveDef(self.Q.blue) and not self:HasActiveFromNpc("Dapper Bear") then
-				self:ClaimDrive("Dapper Bear", { "Drive", "Blue", "Barter" })
+			if not blueDone and not self:ActiveDef(self.Q.blue) then
+				self:ClaimDrive("Dapper Bear", { "Blue Drive", "Barter", "Drive" })
+				self.driveFail = self.driveFail or {}
+				self.driveFail["Dapper Bear"] = self:ActiveDef(self.Q.blue) and 0 or ((self.driveFail["Dapper Bear"] or 0) + 1)
 			end
 			if not redDone then
 				self.phase = "red"
 				if self:ActiveDef(self.Q.red) then
 					return self:WorkDriveQuest(self.Q.red, "Panda Bear", options)
 				end
-				if self:GenericStep("Panda Bear", self.Q.red) then
+				if (self.driveFail and self.driveFail["Panda Bear"] or 0) >= 3 and self:GenericStep("Panda Bear", self.Q.red) then
 					return false
 				end
 				self:Status("Panda Bear chưa đưa Ready For The Red Drive?, thử lại sau ít giây")
@@ -65300,7 +65304,7 @@ do
 			if self:ActiveDef(self.Q.blue) then
 				return self:WorkDriveQuest(self.Q.blue, "Dapper Bear", options)
 			end
-			if self:GenericStep("Dapper Bear", self.Q.blue) then
+			if (self.driveFail and self.driveFail["Dapper Bear"] or 0) >= 3 and self:GenericStep("Dapper Bear", self.Q.blue) then
 				return false
 			end
 			self:Status("Dapper Bear chưa đưa Barter For The Blue Drive, thử lại sau ít giây")
@@ -65311,14 +65315,13 @@ do
 		if self:ActiveDef(self.Q.glitched) then
 			return self:WorkDriveQuest(self.Q.glitched, "Science Bear", options)
 		end
-		if self:GenericStep("Science Bear", self.Q.glitched) then
-			return false
-		end
-		self:ClaimDrive("Science Bear", { "Drive", "Glitched", "Corrupt" })
+		self:ClaimDrive("Science Bear", { "Glitched Drive", "Corrupting", "Drive" })
 		if self:ActiveDef(self.Q.glitched) then
 			return self:WorkDriveQuest(self.Q.glitched, "Science Bear", options)
 		end
-		if self:GenericStep("Science Bear", self.Q.glitched) then
+		self.driveFail = self.driveFail or {}
+		self.driveFail["Science Bear"] = (self.driveFail["Science Bear"] or 0) + 1
+		if self.driveFail["Science Bear"] >= 3 and self:GenericStep("Science Bear", self.Q.glitched) then
 			return false
 		end
 		self:Status("Đang nhận Corrupting The Glitched Drive từ Science Bear")
@@ -69988,7 +69991,7 @@ end
 							for _, cp in ipairs(list) do
 								if cp.Category == "Honey" then
 									if honey < cp.Amount then return false end
-								elseif not secureCall(gameApi.ItemPackages.PlayerHas, cp, playerData) then
+								elseif not secureCall(gameApi.ItemPackages.PlayerHas, cp, playerData) or (cp.Category == "Eggs" and ((playerData.Eggs or {})[cp.Type] or 0) < (cp.Amount or 1)) then
 									return false
 								end
 							end
@@ -70196,13 +70199,6 @@ end
 						for i = startIdx, endIdx, stepIdx do
 							if state.stop or not cfg.toys.prog then break end
 							local nextItem = data2[i]
-							if honeyLocked and progression.endgameLockedItems[nextItem] then
-								if controls["Next Item"] then
-									state.legacyNextItem = nextItem
-									controls["Next Item"].Text = ui.Tr("Next item: ") .. nextItem
-								end
-								break
-							end
 							local itemGroup = nil
 							local itemCategory = nil
 							local itemList = nil
@@ -70264,6 +70260,17 @@ end
 							end
 							end
 
+							-- Group floor: within each gear group/lane, items at or below the best owned tier are out of the route entirely (no shop/cost checks).
+							if isOwnedAlready then
+								continue
+							end
+							if honeyLocked and progression.endgameLockedItems[nextItem] then
+								if controls["Next Item"] then
+									state.legacyNextItem = nextItem
+									controls["Next Item"].Text = ui.Tr("Next item: ") .. nextItem
+								end
+								continue
+							end
 							if not isOwnedAlready and itemGroup ~= "planters" and itemCategory ~= "Eggs" then
 								local lane = progression.gearLanes[nextItem]
 								local bestCand, bestIdx = nil, itemIndex
@@ -70336,8 +70343,14 @@ end
 										if value < costPart.Amount then
 											canAfford = false
 										end
-									elseif not secureCall(gameApi.ItemPackages.PlayerHas, costPart, playerData) then
+									elseif not secureCall(gameApi.ItemPackages.PlayerHas, costPart, playerData) or (costPart.Category == "Eggs" and ((playerData.Eggs or {})[costPart.Type] or 0) < (costPart.Amount or 1)) then
 										canAfford = false
+										progression._missingLogged = progression._missingLogged or {}
+										local missKey = nextItem .. ":" .. tostring(costPart.Type)
+										if not progression._missingLogged[missKey] then
+											progression._missingLogged[missKey] = true
+											logger.log("Progression: waiting for materials for", nextItem, "- need", costPart.Amount, costPart.Type, "have", (playerData.Eggs or {})[costPart.Type] or 0)
+										end
 
 										if itemCategory ~= "Sprinkler" and routeItem.Craft and (not craftQueuedItem or craftQueuedItem == nextItem) then
 											craftQueuedItem = nextItem
@@ -70350,7 +70363,7 @@ end
 									canAfford = false
 								end
 
-								if not canAfford or not (itemCategory == "Eggs" or itemCategory == "Parachute" or secureCall(gameApi.ItemPackages.CanPurchase, itemPackage, playerData)) then
+								if not canAfford or (progression._purchaseFailAt and progression._purchaseFailAt[nextItem] and os.clock() - progression._purchaseFailAt[nextItem] < 120) or not (itemCategory == "Eggs" or itemCategory == "Parachute" or secureCall(gameApi.ItemPackages.CanPurchase, itemPackage, playerData)) then
 									if controls["Next Item"] then
 										state.legacyNextItem = nextItem
 										controls["Next Item"].Text = ui.Tr("Next item: ") .. nextItem
@@ -70386,7 +70399,18 @@ end
 
 									task.wait(0.25)
 									if state.stop or not cfg.toys.prog then return end
-									if not progression:Purchase(itemPackage) then return end
+									local shopObj = workspace.Shops:FindFirstChild(name)
+									local disp = shopObj and shopObj:FindFirstChild("Items") and shopObj.Items:FindFirstChild(nextItem)
+									if disp then
+										local part = disp:IsA("BasePart") and disp or disp.PrimaryPart or disp:FindFirstChildWhichIsA("BasePart", true)
+										if part then goTo(part.Position, nextItem) end
+									end
+									if not progression:Purchase(itemPackage) then
+										progression._purchaseFailAt = progression._purchaseFailAt or {}
+										progression._purchaseFailAt[nextItem] = os.clock()
+										logger.warn("Progression: purchase of", nextItem, "was not confirmed; retrying in 2 minutes instead of flying back and forth")
+										return
+									end
                                     playerData = gameApi:Cache()
 								if itemGroup ~= "planters" then pcall(equipBestGear, data2) end
 
@@ -72781,7 +72805,7 @@ do
    end
 
    local beeCount = #cells
-   local hasSSA = hp:HasBlueSSA(playerData)
+   local hasSSA = hp:HasSSA(playerData)
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
    if cfg.progression.pbpurchase then
