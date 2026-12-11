@@ -54468,7 +54468,7 @@ local qolIcons = {
 				local ready = scorch and left and left>0 and left<=1.25 or not scorch and now-(born or now)>=1
 				if ready then
 					if not remaining or (left or 6)<remaining then best,remaining=flame,left or 6 end
-				elseif (scorch and left and left>1.25) or (not scorch and now-(born or now)<1) then waiting=true end
+				elseif (scorch and left and left>1.25 and left<=2.5) or (not scorch and now-(born or now)<1 and now-(born or now)>=0.5) then waiting=true end
 			end
 		end
 		return best, waiting and not best or false
@@ -55664,6 +55664,7 @@ end
 							end
 						else
 							local faceTarget = nil
+							if not (cfg.face.fires and cfg.face.refresh) and not cfg.rbc.betterrefreshflames then state.stopdig = nil end
 							local field = getFieldAt(getRootPart().Position)
 
 							if field then
@@ -69876,7 +69877,10 @@ end
 					if (playerData.Eggs.Basic or 0) < 1 then
 						local eggPackage = { Category = "Eggs", Type = "Basic", Amount = 1 }
 
-						if gameApi:CanBuy(playerData, nil, eggPackage) then
+						local gearReserve = 0
+						do local _r = progression:Route() for _, _ri in ipairs(_r) do if _ri.Type == "Purchase" then for _, _it in ipairs(type(_ri.Data) == "table" and _ri.Data or { _ri.Data }) do local _owned = false for _, _k in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do for _, _o in pairs(playerData[_k] or {}) do if _o == _it then _owned = true break end end if _owned then break end end if not _owned then local _c = secureCall(gameApi.ItemPackages.GetCost, { Type = _it, Category = "Accessory" }, playerData) local _cl = (type(_c) == "table" and not _c[1]) and { _c } or (_c or {}) for _, _cp in ipairs(_cl) do if _cp.Category == "Honey" then gearReserve = _cp.Amount break end end end if gearReserve > 0 then break end end end if gearReserve > 0 then break end end end
+						local eggPrice = secureCall(gameApi.ItemPackages.GetCost, eggPackage, playerData).Amount or 0
+						if gearReserve > 0 and localPlayer.CoreStats.Honey.Value - eggPrice < gearReserve then logger.log("Progression: saving honey for gear before buying more eggs") elseif gameApi:CanBuy(playerData, nil, eggPackage) then
 							logger.log("Buying basic eggs")
 							goTo(locations.BasicEggShop, "Basic Egg Shop")
 							task.wait(0.25)
@@ -70323,7 +70327,8 @@ end
 									if planterPriority[nextItem] then
 										continue
 									end
-									break
+									logger.log("Progression: skipping", nextItem, "- shop not accessible yet")
+									continue
 								end
 
 								local itemPackage = { Type = nextItem, Category = itemCategory }
@@ -71736,6 +71741,7 @@ do
     if not state or not cfg then break end
     if configStore.ready and not threads:Get("Autofarm") and not state.stop then
      if state.bluePlaybook then pcall(function() state.bluePlaybook:Evaluate(false) end) end
+if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") then logger.log("Auto Dig thread restarted") controls["Auto Dig"].Set(true) end
      if self.treasureQueued then self:Step()
      elseif not state.amuletProgression:Step() and not state.amuletProgression.busy then self:Step();self:Materials() end
     end
@@ -74404,7 +74410,7 @@ do
 					if n and not threads:Get("autodig") then
 						threads:Add("autodig", function()
 							while RunService.Heartbeat:Wait() do
-								if not state.stop and not state.stopdig then
+								if not state.stop and (not state.stopdig or (cfg.rbc.enabled and gameApi:Cache("EquippedCollector") ~= "Dark Scythe")) then
 									secureCall(gameApi.LocalCollect)
 									task.wait(0.1)
 								end
