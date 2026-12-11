@@ -64060,6 +64060,109 @@ do
 		gameApi:CacheUpdate()
 	end
 
+	-- Claim a Drive (repair) quest specifically. The repair quests run in
+	-- parallel with each bear's main questline, so the dialog must pick the
+	-- Drive branch instead of accepting the next main quest. Reads the
+	-- dialog body/options for Drive keywords; if the dialog only offers a
+	-- main quest, it leaves without accepting it.
+	function roboRepair:ClaimDrive(npc, keywords)
+		local now = os.clock()
+		if self.lastClaim[npc] and now - self.lastClaim[npc] < 5 then
+			return false
+		end
+		self.lastClaim[npc] = now
+		local npcModel = workspace.NPCs:FindFirstChild(npc)
+		if not npcModel or not npcModel:FindFirstChild("Platform") then
+			return false
+		end
+		reportStatus(3)
+		goTo(npcModel.Platform.Position, npc)
+		secureCall(gameApi.NPCs, localPlayer, npcModel)
+		local dialog = gameGui.Dialog
+		local t0 = os.clock()
+		while not dialog.Visible and os.clock() - t0 < 2 do
+			RunService.Heartbeat:Wait()
+		end
+		local function hasKeyword(text)
+			if type(text) ~= "string" or text == "" then
+				return false
+			end
+			for _, kw in ipairs(keywords) do
+				if string.find(text, kw, 1, true) then
+					return true
+				end
+			end
+			return false
+		end
+		local sawDrive = false
+		local deadline = os.clock() + 25
+		while dialog.Visible and os.clock() < deadline do
+			local body = dialog:FindFirstChild("TextBox") and dialog.TextBox.Text or ""
+			if hasKeyword(body) then
+				sawDrive = true
+			end
+			local optionFrame = dialog.OptionFrame
+			if optionFrame and optionFrame.Visible then
+				local chosen = nil
+				for _, optName in ipairs({ "Option1", "Option2", "Option3" }) do
+					local opt = optionFrame:FindFirstChild(optName)
+					if opt and opt.Visible then
+						local text = opt.Text or ""
+						if text == "" then
+							local label = opt:FindFirstChildOfClass("TextLabel")
+							text = label and label.Text or ""
+						end
+						if hasKeyword(text) then
+							chosen = opt
+							sawDrive = true
+							break
+						end
+					end
+				end
+				if not chosen then
+					if sawDrive then
+						chosen = optionFrame:FindFirstChild("Option1")
+					else
+						local o3 = optionFrame:FindFirstChild("Option3")
+						local o2 = optionFrame:FindFirstChild("Option2")
+						chosen = (o3 and o3.Visible and o3) or (o2 and o2.Visible and o2) or optionFrame:FindFirstChild("Option1")
+					end
+				end
+				if chosen then
+					input:pressButton(chosen, true, true)
+				end
+			else
+				local inc = localPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
+				secureCall(inc.Invoke, inc)
+			end
+			RunService.Heartbeat:Wait()
+		end
+		gameApi:CacheUpdate()
+		logger.log("Robo Repair: dialog", npc, "driveText =", tostring(sawDrive))
+		return sawDrive
+	end
+
+	-- Finish only the quest of this NPC that is already active (it occupies
+	-- the NPC's quest slot). Never starts the next main quest.
+	function roboRepair:GenericStep(npc, questName)
+		local data = gameApi:Cache()
+		for _, active in ipairs((data.Quests and data.Quests.Active) or {}) do
+			local def = secureCall(gameApi.Quests.Get, nil, active.Name)
+			if def and def.NPC == npc and active.Name ~= questName then
+				local tasks, allDone = self:QuestTasks(active.Name)
+				if tasks and allDone then
+					self:Status("Đang trả quest", active.Name, "để nhận quest Drive")
+					self:Claim(npc)
+					return true
+				end
+				self.genericNpc = npc
+				self:Status("Hoàn thành nốt quest", active.Name, "đang dở, xong sẽ nhận quest Drive (không làm chuỗi quest chính)")
+				return true
+			end
+		end
+		return false
+	end
+
 	-- ---------- Robo Bear dialog / Broken Drive ----------
 	function roboRepair:TalkRoboBear()
 		local roboBear = workspace.NPCs:FindFirstChild("Robo Bear")
@@ -65144,68 +65247,82 @@ do
 			if self:ActiveDef(self.Q.white) then
 				return self:WorkDriveQuest(self.Q.white, "Science Bear", options)
 			end
-			if self:DriveCount("Broken") >= 1 and not self.roboIntroDone then
+			-- Repairing The White Drive runs in parallel with Science Bear's
+			-- main questline: no main quest is a prerequisite. Only a quest
+			-- already active occupies the NPC slot and must be finished.
+			if self:DriveCount("Broken") < 1 then
+				if self:GenericStep("Science Bear", self.Q.white) then
+					return false
+				end
+				return self:PickupBrokenDrive()
+			end
+			if not self.roboIntroDone then
 				self.roboIntroDone = true
 				self:Status("Gặp Robo Bear để nhận nhiệm vụ sửa chữa")
 				self:TalkRoboBear()
 				return true
 			end
-			if self:DriveCount("Broken") < 1 and not self:HasActiveFromNpc("Science Bear") then
-				self:Claim("Science Bear")
-				if self:ActiveDef(self.Q.white) then
-					return self:WorkDriveQuest(self.Q.white, "Science Bear", options)
-				end
-				if self:HasActiveFromNpc("Science Bear") then
-					self.genericNpc = "Science Bear"
-					return false
-				end
-				return self:PickupBrokenDrive()
+			if self:GenericStep("Science Bear", self.Q.white) then
+				return false
 			end
-			self:Claim("Science Bear")
+			self:ClaimDrive("Science Bear", { "Drive", "Repair", "Broken", "White" })
 			if self:ActiveDef(self.Q.white) then
 				return self:WorkDriveQuest(self.Q.white, "Science Bear", options)
 			end
-			self.genericNpc = "Science Bear"
-			self:Status("Đang làm quest Science Bear trước Repairing The White Drive")
-			return false
+			if self:GenericStep("Science Bear", self.Q.white) then
+				return false
+			end
+			self:Status("Science Bear chưa đưa Repairing The White Drive, thử lại sau ít giây")
+			return true
 		end
 
 		if not redDone or not blueDone then
-			if not redDone and not self:ActiveDef(self.Q.red) then
-				self:Claim("Panda Bear")
+			-- Drive quests are parallel to each bear's main questline too:
+			-- claim the Drive branch directly, never chain main quests.
+			if not redDone and not self:ActiveDef(self.Q.red) and not self:HasActiveFromNpc("Panda Bear") then
+				self:ClaimDrive("Panda Bear", { "Drive", "Red", "Ready" })
 			end
-			if not blueDone and not self:ActiveDef(self.Q.blue) then
-				self:Claim("Dapper Bear")
+			if not blueDone and not self:ActiveDef(self.Q.blue) and not self:HasActiveFromNpc("Dapper Bear") then
+				self:ClaimDrive("Dapper Bear", { "Drive", "Blue", "Barter" })
 			end
 			if not redDone then
 				self.phase = "red"
 				if self:ActiveDef(self.Q.red) then
 					return self:WorkDriveQuest(self.Q.red, "Panda Bear", options)
 				end
-				self.genericNpc = "Panda Bear"
-				self:Status("Đang làm quest Panda Bear trước Ready For The Red Drive?")
-				return false
+				if self:GenericStep("Panda Bear", self.Q.red) then
+					return false
+				end
+				self:Status("Panda Bear chưa đưa Ready For The Red Drive?, thử lại sau ít giây")
+				return true
 			end
 			self.phase = "blue"
 			if self:ActiveDef(self.Q.blue) then
 				return self:WorkDriveQuest(self.Q.blue, "Dapper Bear", options)
 			end
-			self.genericNpc = "Dapper Bear"
-			self:Status("Đang làm quest Dapper Bear trước Barter For The Blue Drive")
-			return false
+			if self:GenericStep("Dapper Bear", self.Q.blue) then
+				return false
+			end
+			self:Status("Dapper Bear chưa đưa Barter For The Blue Drive, thử lại sau ít giây")
+			return true
 		end
 
 		self.phase = "glitched"
 		if self:ActiveDef(self.Q.glitched) then
 			return self:WorkDriveQuest(self.Q.glitched, "Science Bear", options)
 		end
-		self:Claim("Science Bear")
+		if self:GenericStep("Science Bear", self.Q.glitched) then
+			return false
+		end
+		self:ClaimDrive("Science Bear", { "Drive", "Glitched", "Corrupt" })
 		if self:ActiveDef(self.Q.glitched) then
 			return self:WorkDriveQuest(self.Q.glitched, "Science Bear", options)
 		end
-		self.genericNpc = "Science Bear"
+		if self:GenericStep("Science Bear", self.Q.glitched) then
+			return false
+		end
 		self:Status("Đang nhận Corrupting The Glitched Drive từ Science Bear")
-		return false
+		return true
 	end
 
 
@@ -65812,7 +65929,7 @@ do
 
 				if ok14 then
 					local v134 = gameApi:Cache()
-					local bluePreSSA = cfg.progression.autoplaybook and cfg.progression.targetbuild == "Blue" and not (state.hiveProgression and state.hiveProgression:HasBlueSSA(v134))
+					local bluePreSSA = cfg.progression.autoplaybook and cfg.progression.targetbuild == "Blue" and not (state.hiveProgression and state.hiveProgression:HasSSA(v134))
 
 					for _, v135 in ipairs(v134.Quests.Active) do
 						local v136 = secureCall(gameApi.Quests.Get, nil, v135.Name)
@@ -69307,26 +69424,24 @@ end
 			["Coconut Belt"] = true,
 		},
 		gearLanes = {
+			["Bomber Guard"] = "Left",
 			["Looker Guard"] = "Left",
-			["Blue Guard"] = "Left",
-			["Elite Blue Guard"] = "Left",
-			["Bucko Guard"] = "Left",
-			["Cobalt Guard"] = "Left",
+			["Red Guard"] = "Left",
+			["Elite Red Guard"] = "Left",
+			["Riley Guard"] = "Left",
+			["Crimson Guard"] = "Left",
 			["Brave Guard"] = "Right",
-			["Red Guard"] = "Right",
-			["Elite Red Guard"] = "Right",
-			["Riley Guard"] = "Right",
-			["Crimson Guard"] = "Right",
-			["Hasty Guard"] = "Hasty",
-			["Bomber Guard"] = "Bomber",
+			["Hasty Guard"] = "Right",
+			["Blue Guard"] = "Right",
+			["Elite Blue Guard"] = "Right",
+			["Bucko Guard"] = "Right",
+			["Cobalt Guard"] = "Right",
 			["Bubble Mask"] = "Blue",
 			["Diamond Mask"] = "Blue",
 			["Fire Mask"] = "Red",
 			["Demon Mask"] = "Red",
 			["Honey Mask"] = "White",
 			["Gummy Mask"] = "White",
-			["Blue Port-O-Hive"] = "Blue",
-			["Red Port-O-Hive"] = "Red",
 			["Bubble Wand"] = "Blue",
 			["Scythe"] = "Red",
 			["Sticker-Seeker"] = "Sticker",
@@ -69842,6 +69957,116 @@ end
 			for _, routeItem in ipairs_2(route2) do
 				if not (routeItem.Type ~= "Present" or not ((playerData.Eggs.Present or 0) > 0)) then
 					local ipairs_3 = ipairs
+						local function purchasableNow(itemName)
+							local grp, cat, lst = nil, nil, nil
+							for k, item in pairs(progression.items) do
+								for _, li in ipairs(item) do
+									if li == itemName then grp = k; cat = progression:ResolveCategory(k, itemName, playerData); lst = item; break end
+								end
+								if lst then break end
+							end
+							if not lst then return false end
+							local shopName = nil
+							if itemName == "HydroponicPlanter" then shopName = "BlueHQ"
+							elseif itemName == "PetalPlanter" then shopName = "Petal Shop"
+							else
+								for _, child in ipairs(workspace.Shops:GetChildren()) do
+									for _, c2 in ipairs(child:FindFirstChild("Items") and child.Items:GetChildren() or {}) do
+										if c2.Name == itemName then shopName = child.Name; break end
+									end
+									if shopName then break end
+								end
+							end
+							if not shopName then return false end
+							local accessible = (shopName == "BasicShop" or (shopName == "ProShop" and state.bees >= 10) or (shopName == "DiamondMaskShop" and state.bees >= 15) or (shopName == "Mountaintop" and state.bees >= 25) or (shopName == "Petal Shop" and state.bees >= 35) or (shopName == "BlueHQ" and state.bluehq) or (shopName == "RedHQ" and state.redhq) or (shopName == "GummyBearShop" and gooBadgeUnlocked) or (shopName == "LavaShop" and cfg.vars.movement == "Tween") or (shopName == "CoconutShop" and state.bees >= 35 and mobCooldown(monsterSpawners.CoconutCrab)) or (shopName == "DapperPlanterShop" and dapperShopOpen) or (shopName == "BadgeBearersGuild" and badgeGateOpen) or (shopName == "MasterRoomShop" and masterRoomOpen))
+							if not accessible then return false end
+							local pkg = { Type = itemName, Category = cat }
+							if cat == "Eggs" then pkg.Amount = 1 end
+							local cost = secureCall(gameApi.ItemPackages.GetCost, pkg, playerData)
+							local honey = localPlayer.CoreStats.Honey.Value
+							local list = (type(cost) == "table" and not cost[1]) and { cost } or (cost or {})
+							for _, cp in ipairs(list) do
+								if cp.Category == "Honey" then
+									if honey < cp.Amount then return false end
+								elseif not secureCall(gameApi.ItemPackages.PlayerHas, cp, playerData) then
+									return false
+								end
+							end
+							if not (cat == "Eggs" or cat == "Parachute" or secureCall(gameApi.ItemPackages.CanPurchase, pkg, playerData)) then return false end
+							return true
+						end
+												local function equipBestGear(routeData)
+							local function ownedSet(key)
+								local s = {}
+								for _, o in pairs(gameApi:Cache(key) or {}) do s[o] = true end
+								return s
+							end
+							local function bestOwned(list, set)
+								local best = nil
+								for _, n in ipairs(list or {}) do if set[n] then best = n end end
+								return best
+							end
+							local function isWorn(name)
+								local ch = localPlayer.Character
+								return ch ~= nil and ch:FindFirstChild(name) ~= nil
+							end
+							local function equipAcc(name, kind)
+								if name and not isWorn(name) then
+									gameApi:Event("ItemPackageEvent", "Equip", { Type = name, Category = "Accessory" })
+									logger.log("Progression: equipping best", kind, name)
+								end
+							end
+							local acc = ownedSet("Accessories")
+							local bestGuards = {}
+							for _, gname in ipairs(progression.items.guards or {}) do
+								if acc[gname] then bestGuards[progression.gearLanes[gname] or gname] = gname end
+							end
+							for _, gname in pairs(bestGuards) do equipAcc(gname, "guard") end
+							equipAcc(bestOwned(progression.items.belts, acc), "belt")
+							equipAcc(bestOwned(progression.items.boots, acc), "boots")
+							local bestBag = bestOwned(progression.items.backpacks, ownedSet("Backpacks"))
+							if bestBag and not isWorn(bestBag) then
+								gameApi:Event("ItemPackageEvent", "Equip", { Type = bestBag, Category = progression:ResolveCategory("backpacks", bestBag, playerData) })
+								logger.log("Progression: equipping best backpack", bestBag)
+							end
+							local buildLane = cfg.progression.targetbuild
+							local bestMask, bestMaskIdx = nil, 0
+							for idx, mname in ipairs(progression.items.masks or {}) do
+								local mlane = progression.gearLanes[mname]
+								if acc[mname] and (not mlane or mlane == buildLane) and idx > bestMaskIdx then bestMask, bestMaskIdx = mname, idx end
+							end
+							if bestMask and not isWorn(bestMask) then
+								logger.log("Progression: equipping best mask", bestMask)
+								pcall(equipAccessory, bestMask)
+							end
+							local bestSprinkler = bestOwned(progression.items.sprinklers, ownedSet("Sprinklers"))
+							if bestSprinkler and gameApi:Cache("EquippedSprinkler") ~= bestSprinkler then
+								gameApi:Event("ItemPackageEvent", "Equip", { Type = bestSprinkler, Category = "Sprinkler" })
+								logger.log("Progression: equipping best sprinkler", bestSprinkler)
+							end
+							local bestGlider = bestOwned(progression.items.gliders, ownedSet("Parachutes"))
+							if bestGlider and not isWorn(bestGlider) then
+								gameApi:Event("ItemPackageEvent", "Equip", { Type = bestGlider, Category = "Parachute" })
+								logger.log("Progression: equipping best glider", bestGlider)
+							end
+							local collectors = ownedSet("Collectors")
+							local bestTool, bestToolIdx = nil, 0
+							for idx, tname in ipairs(progression.items.tools or {}) do
+								local inRoute = routeData == nil
+								if routeData then for _, r in ipairs(routeData) do if r == tname then inRoute = true; break end end end
+								if inRoute and collectors[tname] and idx > bestToolIdx then bestTool, bestToolIdx = tname, idx end
+							end
+							if bestTool and gameApi:Cache("EquippedCollector") ~= bestTool then
+								cfg.autoquest.oldtool = bestTool
+								saveConfig()
+								logger.log("Progression: equipping best tool", bestTool)
+								pcall(equipCollector, bestTool)
+							end
+						end
+						if not progression._bestGuardsEquipped then
+							progression._bestGuardsEquipped = true
+							pcall(equipBestGear, data2)
+						end
 					local data2 = type(routeItem.Data) == "table" and routeItem.Data or { routeItem.Data }
 
 					for _, label in ipairs_3(data2) do
@@ -70030,8 +70255,35 @@ end
 									end
 								end
 								isOwnedAlready = (ownedIndex ~= nil and ownedIndex >= itemIndex)
+							if isOwnedAlready and ownedIndex and ownedIndex > itemIndex then
+								progression._skipLogged = progression._skipLogged or {}
+								if not progression._skipLogged[nextItem] then
+									progression._skipLogged[nextItem] = true
+									logger.log("Progression: skipping", nextItem, "- already own better gear in this slot")
+								end
+							end
 							end
 
+							if not isOwnedAlready and itemGroup ~= "planters" and itemCategory ~= "Eggs" then
+								local lane = progression.gearLanes[nextItem]
+								local bestCand, bestIdx = nil, itemIndex
+								for j = i + 1, #data2 do
+									local cand = data2[j]
+									local candIdx = table.find(itemList, cand)
+									if candIdx and candIdx > bestIdx and (not ownedIndex or ownedIndex < candIdx) then
+										local candLane = progression.gearLanes[cand]
+										if ((not lane and not candLane) or candLane == lane) and not (honeyLocked and progression.endgameLockedItems[cand]) and purchasableNow(cand) then
+											bestCand, bestIdx = cand, candIdx
+										end
+									end
+								end
+								if bestCand then
+									logger.log("Progression: buying best gear first:", bestCand, "instead of", nextItem)
+									nextItem = bestCand
+									itemIndex = bestIdx
+									itemCategory = progression:ResolveCategory(itemGroup, nextItem, playerData)
+								end
+							end
 							if nextItem ~= "HydroponicPlanter" then
 								if nextItem ~= "PetalPlanter" then
 									for _, child in ipairs(workspace.Shops:GetChildren()) do
@@ -70136,6 +70388,7 @@ end
 									if state.stop or not cfg.toys.prog then return end
 									if not progression:Purchase(itemPackage) then return end
                                     playerData = gameApi:Cache()
+								if itemGroup ~= "planters" then pcall(equipBestGear, data2) end
 
 									if name == "DapperPlanterShop" then
 										inventory.planters = nil
@@ -70852,6 +71105,11 @@ do
   local ok,desc=pcall(secureCall,gameApi.Amulets,star)
   if not ok or type(desc)~="string" then return false end
   return string.find(desc,"Passive: Pop Star",1,true)~=nil and string.find(desc,"Blue Pollen",1,true)~=nil and string.find(desc,"Convert Rate",1,true)~=nil
+ end
+ function p:HasSSA(data)
+  local d=data or gameApi:Cache()
+  local star=d and d.Amulets and d.Amulets.Star
+  return type(star)=="table" and star.Type=="Supreme Star Amulet"
  end
  function p:ConfigureBlueSSA()
   if not state.amulets then
@@ -71701,7 +71959,7 @@ do
     end
    end
   end
-  if self:HasBlueSSA(gameApi:Cache()) then
+  if self:HasSSA(gameApi:Cache()) then
    for _,cell in ipairs(cells) do
     if cell.bee.Type=="Fuzzy" and not self:Gifted(cell.bee) then
      return self:CellAction(cell,"StarTreat",1)
@@ -71944,7 +72202,7 @@ do
   if #cells<45 then return false end
   local honey=localPlayer.CoreStats.Honey.Value
   local missing28,hasBasic,giftedMythics,gifted,normal=self:CountBelowLegGifted(cells)
-  local hasSSA=self:HasBlueSSA(data)
+  local hasSSA=self:HasSSA(data)
   -- Step A: 30B -> 28 Gifted Rare..Legendary (using BSS Until Gifted)
   if not hasSSA and #missing28>0 then
    if honey>=30e9 or (eggs.RoyalJelly or 0)>=1000 then
@@ -72028,6 +72286,11 @@ do
     end
     return false
    end
+  end
+  if hasSSA and not self:HasBlueSSA(data) and self:SSAReady() and honey>1e10 and not threads:Get("Auto Star Amulet") then
+   self:ConfigureBlueSSA()
+   self:Status("Rolling Blue SSA stats (Pop Star + Blue Pollen + Convert Rate)")
+   if controls["Auto Star Amulet"] then controls["Auto Star Amulet"].Set(true) end
   end
   -- Step E: Final 50-Bee Blue Hive Pivot (post-SSA)
   local needNonMythic,needMythic,needGiftedBasic=self:BluePivotNeeds(cells)
@@ -72268,7 +72531,7 @@ do
  }
  state.bluePlaybook = pb
 
- local promoCodes = { "Wax", "Roof", "Nectar", "Crawlers", "Connoisseur", "Bopmaster", "38217" }
+ local promoCodes = { "Wax", "Roof", "Nectar", "Crawlers", "Connoisseur", "Bopmaster", "38217", "BeesBuzz123", "FOURtunate", "15MMembers", "ClubBean" }
  local windySpiritQuests = {
   ["Out-Questing Questions"] = true,
   ["Forcefully Friendly"] = true,
@@ -72407,7 +72670,7 @@ do
   if type(d) ~= "table" or type(d.Honeycomb) ~= "table" then return false end
   local cells = state.hiveProgression and state.hiveProgression:Cells(d.Honeycomb) or {}
   if #cells < 45 then return false end
-  return not (state.hiveProgression and state.hiveProgression:HasBlueSSA(d))
+  return not (state.hiveProgression and state.hiveProgression:HasSSA(d))
  end
 
  function pb:IsManagingBasic(data, cellCount)
@@ -72430,8 +72693,13 @@ do
    for _ in pairs(g) do giftedCount += 1 end
   end
   local hasBlueSSA = hp and hp:HasBlueSSA(playerData) or false
+  local hasSSA = hp and hp:HasSSA(playerData) or false
   local ssaReady = hp and hp:SSAReady() or false
-  local ssaText = hasBlueSSA and "Blue SSA Ready" or (ssaReady and "Ready" or "No SSA")
+  local ssaText = hasBlueSSA and "Blue SSA Ready" or (hasSSA and "SSA Ready" or (ssaReady and "Ready" or "No SSA"))
+  if hasSSA and not hasBlueSSA and not self._ssaDiagLogged then
+   self._ssaDiagLogged = true
+   logger.log("Blue Playbook: SSA detected but stats are not Pop Star + Blue Pollen + Convert Rate yet; treating account as post-SSA (Blue Pivot)")
+  end
   local honey = localPlayer and localPlayer:FindFirstChild("CoreStats") and localPlayer.CoreStats.Honey.Value or 0
   local stage
   if cfg.progression.targetbuild ~= "Blue" then
@@ -72444,7 +72712,7 @@ do
    stage = "Early Game (1-14)"
   elseif beeCount < 45 then
    stage = "Mid Game (15-44)"
-  elseif not hasBlueSSA then
+  elseif not hasSSA then
    local missing28, hasBasic, giftedMythics = hp:CountBelowLegGifted(cells)
    if #missing28 > 0 then
     stage = "Gifted <= Leg (30B)"
@@ -72528,9 +72796,11 @@ do
       redeemed[string.lower(tostring(code))] = true
      end
      local redeemedAny = false
+     self.codeTried = self.codeTried or {}
      for _, code in ipairs(promoCodes) do
       if state.stop or not cfg.progression.autoplaybook or cfg.progression.targetbuild ~= "Blue" then break end
-      if not redeemed[string.lower(code)] then
+      if not redeemed[string.lower(code)] and not self.codeTried[string.lower(code)] then
+       self.codeTried[string.lower(code)] = true
        logger.log("Playbook redeeming code:", code)
        gameApi:Event("PromoCodeEvent", code)
        redeemedAny = true
