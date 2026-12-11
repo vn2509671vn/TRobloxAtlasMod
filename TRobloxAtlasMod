@@ -70279,26 +70279,6 @@ end
 								end
 								continue
 							end
-							if not isOwnedAlready and itemGroup ~= "planters" and itemCategory ~= "Eggs" then
-								local lane = progression.gearLanes[nextItem]
-								local bestCand, bestIdx = nil, itemIndex
-								for j = i + 1, #data2 do
-									local cand = data2[j]
-									local candIdx = table.find(itemList, cand)
-									if candIdx and candIdx > bestIdx and (not ownedIndex or ownedIndex < candIdx) then
-										local candLane = progression.gearLanes[cand]
-										if ((not lane and not candLane) or candLane == lane) and not (honeyLocked and progression.endgameLockedItems[cand]) and purchasableNow(cand) then
-											bestCand, bestIdx = cand, candIdx
-										end
-									end
-								end
-								if bestCand then
-									logger.log("Progression: buying best gear first:", bestCand, "instead of", nextItem)
-									nextItem = bestCand
-									itemIndex = bestIdx
-									itemCategory = progression:ResolveCategory(itemGroup, nextItem, playerData)
-								end
-							end
 							if nextItem ~= "HydroponicPlanter" then
 								if nextItem ~= "PetalPlanter" then
 									for _, child in ipairs(workspace.Shops:GetChildren()) do
