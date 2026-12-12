@@ -72852,7 +72852,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 15:10") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 15:15") end
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
    if cfg.progression.pbpurchase then
@@ -73011,6 +73011,11 @@ do
    if cfg.stickbug.enabled ~= endgameCombat then cfg.stickbug.enabled = endgameCombat saveConfig() end
   end
 
+  if not self._combatDiagLogged then
+   self._combatDiagLogged = true
+   local kingControl = controls["Auto Kill King Beetle"]
+   logger.log("Playbook combat gates: pbcombat =", tostring(cfg.progression.pbcombat), "bees =", beeCount, "kingCfg =", tostring(cfg.combat.killkingbeetle), "kingSwitch =", tostring(kingControl and kingControl.Get and kingControl.Get()))
+  end
   -- 4. Toys & Boosters
   if cfg.progression.pbtoys then
    local discoveredTotal, discoveredBlue = countDiscovered(playerData, cells)
