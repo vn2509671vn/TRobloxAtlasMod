@@ -46668,7 +46668,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 
 			local ipairs_ = ipairs
-			local route = cfg.toys.route or remoteData.default
+			local route = (remoteData.Route and remoteData:Route()) or cfg.toys.route or remoteData.default
 
 			for _, routeStep in ipairs_(route) do
 				table.insert(routeList, routeStep)
@@ -72823,7 +72823,8 @@ do
   if not self.statusLabel or not self.statusLabel.Parent then return end
   local line1 = ui.Tr("Stage: ") .. ui.Tr(self.lastStage) .. " | " .. ui.Tr("Bees: ") .. tostring(self.lastBees) .. "/50 | " .. ui.Tr("Gifted: ") .. tostring(math.min(self.lastGifted, 40)) .. "/40"
   local line2 = ui.Tr("SSA: ") .. ui.Tr(self.lastSSA) .. " | " .. ui.Tr("Honey: ") .. formatNumber(self.lastHoney) .. " | " .. ui.Tr("Next: ") .. ui.Tr(tostring(self.lastNext))
-  self.statusLabel.Text = line1 .. "\n" .. line2
+  local line3 = ui.Tr("Next gear: ") .. tostring(state.legacyNextItem or "-")
+  self.statusLabel.Text = line1 .. "\n" .. line2 .. "\n" .. line3
  end
 
  function pb:RefreshStatus()
@@ -72858,7 +72859,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 19:57") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:04") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
