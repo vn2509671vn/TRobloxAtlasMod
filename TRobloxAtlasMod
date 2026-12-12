@@ -4448,6 +4448,10 @@ end))
 					end
 				end)
 
+				switchApi.Get = function()
+					return isOn
+				end
+
 				switchApi.Set = function(newState)
 					isOn = newState
 					switch.Text = isOn and utf8.char(10003) or ""
@@ -72605,7 +72609,8 @@ do
 
  local function syncSwitch(controlName, desired, cfgTable, cfgKey)
   local current = cfgTable[cfgKey] == true
-  if current == desired then return end
+  local controlState = controls[controlName] and controls[controlName].Get and controls[controlName].Get()
+  if current == desired and (controlState == nil or controlState == desired) then return end
   if controls[controlName] and controls[controlName].Set then
    controls[controlName].Set(desired)
   else
@@ -72847,7 +72852,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 15:00") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 15:10") end
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
    if cfg.progression.pbpurchase then
