@@ -66147,14 +66147,12 @@ do
 								end
 							end
 
-							if not (not not (state.bees >= 5) and (v134.Type == "Rage" or string.find(v134.Description, "Ladybug")) and not mobCooldown(monsterSpawners["Ladybug Bush 2"])) then
-
+							if state.bees >= 5 and (v134.Type == "Rage" or string.find(v134.Description, "Ladybug")) and not mobCooldown(monsterSpawners["Ladybug Bush 2"]) then
+								questData:Status(v134.Type == "Mob" and "Auto Quest: Defeating Ladybug" or "Auto Quest: Collecting rage tokens from Ladybug", "(" .. v134.Title .. ")")
+								if v131("Ladybug Bush 2", "Ladybug Bush 3") then
+									return
+								end
 							end
-							questData:Status(v134.Type == "Mob" and "Auto Quest: Defeating Ladybug" or "Auto Quest: Collecting rage tokens from Ladybug", "(" .. v134.Title .. ")")
-							if not v131("Ladybug Bush 2", "Ladybug Bush 3") then
-
-							end
-							return
 						end
 
 						if v134.Type == "Feed" then
@@ -72393,6 +72391,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
   local treatsNeeded=0
   local useTreats=0
   local useRJ=0
+  local feedItems={}
   local feedPlan={}
   for i,task in ipairs(quest.Tasks) do
    local prog=progress and progress[i]
@@ -72422,13 +72421,15 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
      end
     elseif task.Type=="Use Items" and task.Item=="RoyalJelly" then
      useRJ+=target-current
+    elseif task.Type=="Use Items" and (task.Item=="SunflowerSeed" or task.Item=="Strawberry" or task.Item=="Blueberry" or task.Item=="Pineapple") then
+     feedItems[task.Item]=(feedItems[task.Item] or 0)+(target-current)
     elseif task.Type=="Use Items" and task.Item=="Treat" then
      treatsNeeded+=target-current
      useTreats+=target-current
     end
    end
   end
-  if treatsNeeded<1 and useRJ<1 then return false end
+  if treatsNeeded<1 and useRJ<1 and not next(feedItems) then return false end
   local stock=(data.Eggs or {}).Treat or 0
   local deficit=treatsNeeded-stock
   if deficit>0 then
@@ -72483,6 +72484,17 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
    for _,cell in ipairs(cells) do if not bestCell or (cell.bee.Lvl or 1)<(bestCell.bee.Lvl or 1) then bestCell=cell end end
    if bestCell and self:CellAction(bestCell,"Treat",useTreats,{bypassTreatBudget=true}) then
     self:Status("Mother Bear: fed "..useTreats.." treats for "..questName);return true
+   end
+   return false
+  end
+  for item,remaining in pairs(feedItems) do
+   local amount=math.min(remaining,(data.Eggs or {})[item] or 0)
+   if amount<1 then self:Status("Mother Bear: need "..item.." for "..questName);return false end
+   if not self:AtHive() then return false end
+   local bestCell
+   for _,cell in ipairs(cells) do if not bestCell or (cell.bee.Lvl or 1)<(bestCell.bee.Lvl or 1) then bestCell=cell end end
+   if bestCell and self:CellAction(bestCell,item,amount) then
+    self:Status("Mother Bear: fed "..amount.." "..item.." for "..questName);return true
    end
    return false
   end
@@ -72835,7 +72847,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 14:44") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 15:00") end
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
    if cfg.progression.pbpurchase then
@@ -73080,6 +73092,22 @@ do
    syncSwitch("Autofarm", true, cfg.autofarm, "enabled")
    syncSwitch("Farm Fireflies", not hasSSA, cfg.autofarm, "farmfireflies")
    syncSwitch("Auto Claim Badges", true, cfg.autofarm, "badgesclaim")
+   -- Farm Badges: 25+ bees until Badge Bearers Guild (blender) opens, then stop;
+   -- after SSA, farm again until eligible for The Supreme Saturator.
+   local guildGate = workspace:FindFirstChild("Gates") and workspace.Gates:FindFirstChild("Badge Build Gate")
+   local guildDoor = guildGate and guildGate:FindFirstChild("Door")
+   local guildOpen = beeCount >= 15 and guildDoor ~= nil and guildDoor:IsA("BasePart") and not guildDoor.CanCollide
+   local saturatorOwned = false
+   for _, sprinklerName in pairs(playerData.Sprinklers or {}) do
+    if sprinklerName == "The Supreme Saturator" then saturatorOwned = true break end
+   end
+   local saturatorEligible = saturatorOwned
+   if not saturatorEligible then
+    local okReq, reqMet = pcall(secureCall, gameApi.StatReqs, playerData, { Type = "Earn Badges", Amount = 10, Tier = 5 })
+    saturatorEligible = okReq and reqMet == true
+   end
+   local farmBadgesOn = (beeCount >= 25 and not guildOpen and not hasSSA) or (hasSSA and not saturatorEligible)
+   syncSwitch("Farm Badges", farmBadgesOn, cfg.autofarm, "farmbadges")
 
    -- Anti Lag (per user screenshot: all on except Hide Flowers, Disable 3D Rendering, Hide BSS UI)
    syncSwitch("Hide Tokens", true, cfg.antilag, "tokens")
