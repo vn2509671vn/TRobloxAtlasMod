@@ -46143,6 +46143,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 	end
 
 	discord.SendDashboard = function()
+		logger.log("Dashboard: sending update to gumtune.net")
 		if cfg.webhook.key == "" or state.disconnect then
 			return
 		end
@@ -70504,6 +70505,10 @@ end
 				end
 			end
 
+            if #blenderQueue > 0 and (not progression._craftDiagAt or os.clock() - progression._craftDiagAt > 60) then
+                progression._craftDiagAt = os.clock()
+                logger.log("Progression: craft queue size =", #blenderQueue, "badgeGateOpen =", tostring(badgeGateOpen), "first =", tostring(blenderQueue[1] and blenderQueue[1].Item))
+            end
             if state.routeBuilder and #blenderQueue > 0 and badgeGateOpen then
                 state.routeBuilder:CraftQueue(blenderQueue)
                 return
@@ -70767,6 +70772,7 @@ do
     end
 
     function builder:CraftMissing(item, amount, tickets, label)
+        logger.log("CraftMissing:", item, "x" .. tostring(amount), "for", label)
         local data = gameApi:Cache()
         if data.BlenderState then
             self.farmField = nil
@@ -72852,11 +72858,27 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 15:27") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 19:57") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
     logger.log("Playbook combat gates: pbcombat =", tostring(cfg.progression.pbcombat), "bees =", beeCount, "kingCfg =", tostring(cfg.combat.killkingbeetle), "kingSwitch =", tostring(kingControl and kingControl.Get and kingControl.Get()))
+   end
+
+   if cfg.progression.pbcombat then
+    local lv9PlusEarly = 0
+    for _, cell in ipairs(cells) do if (cell.bee.Lvl or 1) >= 9 then lv9PlusEarly += 1 end end
+    syncSwitch("Auto Kill King Beetle", beeCount >= 25, cfg.combat, "killkingbeetle")
+    syncSwitch("Auto Kill Tunnel Bear", lv9PlusEarly >= 10 and beeCount >= 15, cfg.combat, "killtunnelbear")
+    syncSwitch("Auto Kill Vicious Bee", beeCount >= 25, cfg.combat, "killvicious")
+    syncSwitch("Gifted Vicious Only", false, cfg.combat, "giftedvicious")
+    syncSwitch("Auto Kill Mondo Chick", beeCount >= 25, cfg.combat, "killmondochick")
+    syncSwitch("Collect Mondo Chick Loot", beeCount >= 25, cfg.combat, "lootmondo")
+    if not self._combatSyncLogged then
+     self._combatSyncLogged = true
+     local kc = controls["Auto Kill King Beetle"]
+     logger.log("Playbook combat sync: kingCfg =", tostring(cfg.combat.killkingbeetle), "kingSwitch =", tostring(kc and kc.Get and kc.Get()))
+    end
    end
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
@@ -72907,6 +72929,17 @@ do
    local poolCounts = (playerData.Totals and playerData.Totals.QuestPoolCounts) or {}
 
    local blackDone = completed["Quest Of Legends"] == true or poolCounts["Black Bear 2"] ~= nil
+   local blackCompletedCount = 0
+   if questData and questData.blackbear then
+    for _, qName in ipairs(questData.blackbear) do
+     if completed[qName] then blackCompletedCount += 1 end
+    end
+   end
+   if blackCompletedCount >= 35 then blackDone = true end
+   if not self._blackDiagLogged then
+    self._blackDiagLogged = true
+    logger.log("Playbook Black Bear: completed =", blackCompletedCount, "blackDone =", tostring(blackDone), "pool =", tostring(poolCounts["Black Bear"]), "pool2 =", tostring(poolCounts["Black Bear 2"]))
+   end
    if not blackDone and questData and questData.blackbear then
     for i = 35, #questData.blackbear do
      if completed[questData.blackbear[i]] then blackDone = true break end
@@ -77327,7 +77360,7 @@ more accurate dodging]],
 				end, "webhook", "dashboard")
 
 				dashboardFolder.AddTextBox("API Key", function(n)
-					webhook2.key = n
+					webhook2.key = string.gsub(tostring(n or ""), "^%s*(.-)%s*$", "%1")
 					saveConfig()
 				end, webhook2.key, true)
 
