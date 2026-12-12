@@ -69737,6 +69737,8 @@ end
 			local hasEmptyCell = nil
 			local blenderQueue = {}
 			local craftQueuedItem = nil
+			local planterBlenderQueue = {}
+			local planterCraftQueuedItem = nil
 			local ipairs_ = ipairs
 			local route = progression:Route()
 			local honeyLocked = state.bluePlaybook and state.bluePlaybook:IsHoneyLocked(playerData) or false
@@ -70350,9 +70352,15 @@ end
 											logger.log("Progression: waiting for materials for", nextItem, "- need", costPart.Amount, costPart.Type, "have", (playerData.Eggs or {})[costPart.Type] or 0)
 										end
 
-										if itemCategory ~= "Sprinkler" and routeItem.Craft and (not craftQueuedItem or craftQueuedItem == nextItem) then
-											craftQueuedItem = nextItem
-											table.insert(blenderQueue, { Cost = costPart, Item = nextItem, Tickets = routeItem.BlenderTickets })
+										if itemCategory ~= "Sprinkler" and routeItem.Craft then
+										 local isPlanterItem = string.find(nextItem, "Planter") ~= nil
+										 if isPlanterItem and (not planterCraftQueuedItem or planterCraftQueuedItem == nextItem) then
+										  planterCraftQueuedItem = nextItem
+										  table.insert(planterBlenderQueue, { Cost = costPart, Item = nextItem, Tickets = routeItem.BlenderTickets })
+										 elseif not isPlanterItem and (not craftQueuedItem or craftQueuedItem == nextItem) then
+										  craftQueuedItem = nextItem
+										  table.insert(blenderQueue, { Cost = costPart, Item = nextItem, Tickets = routeItem.BlenderTickets })
+										 end
 										end
 									end
 								end
@@ -70505,6 +70513,7 @@ end
 				end
 			end
 
+            if #blenderQueue == 0 and #planterBlenderQueue > 0 then blenderQueue = planterBlenderQueue end
             if #blenderQueue > 0 and (not progression._craftDiagAt or os.clock() - progression._craftDiagAt > 60) then
                 progression._craftDiagAt = os.clock()
                 logger.log("Progression: craft queue size =", #blenderQueue, "badgeGateOpen =", tostring(badgeGateOpen), "first =", tostring(blenderQueue[1] and blenderQueue[1].Item))
@@ -70793,6 +70802,14 @@ do
             if state.bluePlaybook and state.bluePlaybook:IsHoneyLocked(data) then
                 self:Status("Waiting for " .. deficit .. " RoyalJelly (Honey locked) for " .. label)
                 return
+            end
+            if state.legacyNextItem then
+                local gearCost = secureCall(gameApi.ItemPackages.GetCost, { Category = "Accessory", Type = state.legacyNextItem, Amount = 1 }, data)
+                local honeyNow = (data.CoreStats and data.CoreStats.Honey) or 0
+                if gearCost and gearCost.Category == "Honey" and honeyNow < (gearCost.Amount or 0) then
+                    self:Status("Saving honey for gear " .. tostring(state.legacyNextItem) .. " before buying RoyalJelly for " .. label)
+                    return
+                end
             end
             self:Status("Buying " .. deficit .. " RoyalJelly for " .. label)
             if state.hiveProgression then
@@ -72823,8 +72840,8 @@ do
   if not self.statusLabel or not self.statusLabel.Parent then return end
   local line1 = ui.Tr("Stage: ") .. ui.Tr(self.lastStage) .. " | " .. ui.Tr("Bees: ") .. tostring(self.lastBees) .. "/50 | " .. ui.Tr("Gifted: ") .. tostring(math.min(self.lastGifted, 40)) .. "/40"
   local line2 = ui.Tr("SSA: ") .. ui.Tr(self.lastSSA) .. " | " .. ui.Tr("Honey: ") .. formatNumber(self.lastHoney) .. " | " .. ui.Tr("Next: ") .. ui.Tr(tostring(self.lastNext))
-  local line3 = ui.Tr("Next gear: ") .. tostring(state.legacyNextItem or "-")
-  self.statusLabel.Text = line1 .. "\n" .. line2 .. "\n" .. line3
+  if self.nextGearLabel and self.nextGearLabel.Parent then self.nextGearLabel.Text = ui.Tr("Next gear: ") .. tostring(state.legacyNextItem or "-") end
+  self.statusLabel.Text = line1 .. "\n" .. line2
  end
 
  function pb:RefreshStatus()
@@ -72859,7 +72876,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:10") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:32") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -76136,6 +76153,7 @@ do
         end
     end, "progression", "autoplaybook")
     pb.statusLabel = pbFolder.AddLabel("")
+    pb.nextGearLabel = pbFolder.AddLabel("")
     pb.statusLabel.TextWrapped = true
     pb.statusLabel.Size = UDim2.new(1, 0, 0, 34)
     pbFolder.AddButton("Run Playbook Step Now", function()
