@@ -72428,7 +72428,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
     end
    end
   end
-  if treatsNeeded<1 then return false end
+  if treatsNeeded<1 and useRJ<1 then return false end
   local stock=(data.Eggs or {}).Treat or 0
   local deficit=treatsNeeded-stock
   if deficit>0 then
@@ -72835,6 +72835,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 14:44") end
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
    if cfg.progression.pbpurchase then
