@@ -70803,10 +70803,20 @@ do
                 self:Status("Waiting for " .. deficit .. " RoyalJelly (Honey locked) for " .. label)
                 return
             end
-            if state.legacyNextItem then
-                local gearCost = secureCall(gameApi.ItemPackages.GetCost, { Category = "Accessory", Type = state.legacyNextItem, Amount = 1 }, data)
+            if state.legacyNextItem and label ~= state.legacyNextItem then
+                local gearPackage = self:Package(state.legacyNextItem)
+                local gearCost = gearPackage and secureCall(gameApi.ItemPackages.GetCost, gearPackage, data)
+                local gearHoney = nil
+                local gearCostList = (type(gearCost) == "table" and not gearCost[1]) and { gearCost } or (gearCost or {})
+                for _, gearCostPart in ipairs(gearCostList) do
+                    if gearCostPart.Category == "Honey" then gearHoney = gearCostPart.Amount break end
+                end
                 local honeyNow = (data.CoreStats and data.CoreStats.Honey) or 0
-                if gearCost and gearCost.Category == "Honey" and honeyNow < (gearCost.Amount or 0) then
+                if gearHoney and honeyNow < gearHoney then
+                    if state._rjSaveLoggedFor ~= state.legacyNextItem then
+                        state._rjSaveLoggedFor = state.legacyNextItem
+                        logger.log("Progression: saving honey for gear", state.legacyNextItem, gearHoney, "- not buying RoyalJelly for", label)
+                    end
                     self:Status("Saving honey for gear " .. tostring(state.legacyNextItem) .. " before buying RoyalJelly for " .. label)
                     return
                 end
@@ -72876,7 +72886,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:32") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:38") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
