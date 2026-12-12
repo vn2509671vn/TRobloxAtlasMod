@@ -72392,6 +72392,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
   local progress=secureCall(gameApi.Quests.Progress,nil,questName,data)
   local treatsNeeded=0
   local useTreats=0
+  local useRJ=0
   local feedPlan={}
   for i,task in ipairs(quest.Tasks) do
    local prog=progress and progress[i]
@@ -72419,6 +72420,8 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
       treatsNeeded+=candidates[j].amount
       table.insert(feedPlan,candidates[j])
      end
+    elseif task.Type=="Use Items" and task.Item=="RoyalJelly" then
+     useRJ+=target-current
     elseif task.Type=="Use Items" and task.Item=="Treat" then
      treatsNeeded+=target-current
      useTreats+=target-current
@@ -72454,6 +72457,24 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
     if self:CellAction(plan.cell,"Treat",plan.amount,{bypassTreatBudget=true}) then fed=true end
    end
    if fed then self:Status("Mother Bear: fed bees toward "..questName);return true end
+   return false
+  end
+  if useRJ>0 then
+   if ((data.Eggs or {}).RoyalJelly or 0)<1 then self:Status("Mother Bear: need Royal Jelly for "..questName);return false end
+   local common={Basic=true,Bomber=true,Brave=true,Bumble=true,Cool=true,Hasty=true,Looker=true,Rad=true,Rascal=true,Stubborn=true}
+   local eventBee={Tabby=true,Festive=true,Vicious=true,Gummy=true,Cobalt=true,Crimson=true,Photon=true,Puppy=true,Bear=true,Digital=true,Windy=true}
+   local pickCommon,pickPlain,pickAny
+   for _,cell in ipairs(cells) do
+    if not self:Gifted(cell.bee) then
+     if common[cell.bee.Type] and not pickCommon then pickCommon=cell end
+     if not eventBee[cell.bee.Type] and not pickPlain then pickPlain=cell end
+     if not pickAny then pickAny=cell end
+    end
+   end
+   local pick=pickCommon or pickPlain or pickAny
+   if pick and self:CellAction(pick,"RoyalJelly",1,{bypassBudget=true}) then
+    self:Status("Mother Bear: used Royal Jelly for "..questName);return true
+   end
    return false
   end
   if useTreats>0 then
