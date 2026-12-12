@@ -72859,7 +72859,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:04") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:10") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -72879,6 +72879,49 @@ do
      self._combatSyncLogged = true
      local kc = controls["Auto Kill King Beetle"]
      logger.log("Playbook combat sync: kingCfg =", tostring(cfg.combat.killkingbeetle), "kingSwitch =", tostring(kc and kc.Get and kc.Get()))
+    end
+   end
+
+   -- Early quest toggles sync (before sections that may yield/error)
+   if cfg.progression.pbquests then
+    local completedEarly = {}
+    for _, qName in ipairs((playerData.Quests and playerData.Quests.Completed) or {}) do completedEarly[qName] = true end
+    local blackCountEarly = 0
+    if questData and questData.blackbear then
+     for _, qName in ipairs(questData.blackbear) do
+      if completedEarly[qName] then blackCountEarly += 1 end
+     end
+    end
+    local blackDoneEarly = completedEarly["Quest Of Legends"] == true or blackCountEarly >= 35
+    syncSwitch("Auto Black Bear", not blackDoneEarly, cfg.autoquest, "blackbear")
+    syncSwitch("Auto Black Bear 2", false, cfg.autoquest, "blackbear2")
+    syncSwitch("Auto Mother Bear", completedEarly["The Family Final"] ~= true, cfg.autoquest, "motherbear")
+    syncSwitch("Auto Panda Bear", not (completedEarly["Ultimate Ant Annihilation 5"] == true or completedEarly["Ready For The Red Drive?"] == true), cfg.autoquest, "pandabear")
+    syncSwitch("Auto Science Bear", beeCount >= 10, cfg.autoquest, "sciencebear")
+    syncSwitch("Auto Dapper Bear", beeCount >= 10 and state.dapper == true, cfg.autoquest, "dapperbear")
+    syncSwitch("Auto Onett", beeCount >= 30, cfg.autoquest, "onett")
+    syncSwitch("Auto Spirit Bear", beeCount >= 35, cfg.autoquest, "spiritbear")
+    if not self._blackDiagLogged then
+     self._blackDiagLogged = true
+     local bc = controls["Auto Black Bear"]
+     logger.log("Playbook Black Bear: completed =", blackCountEarly, "blackDone =", tostring(blackDoneEarly), "switch =", tostring(bc and bc.Get and bc.Get()))
+    end
+   end
+
+   -- Puffshroom farming from 25 bees (config chosen for blue progression)
+   if cfg.progression.pbfarming then
+    local puffOn = beeCount >= 25
+    syncSwitch("Farm Puffshrooms Combat", puffOn, cfg.puffshrooms, "enabled")
+    if puffOn then
+     syncSwitch("Puff High Level Priority", true, cfg.puffshrooms, "highlvlpriority")
+     syncSwitch("Puff Maintain Blessing", true, cfg.puffshrooms, "maintain")
+     syncSwitch("Puff Chase Zone", true, cfg.puffshrooms, "chase")
+     syncOption("Preferred Chase Field", "Pine Tree Forest", cfg.puffshrooms, "chasefield")
+     syncOption("Minimum Rarity", "Common", cfg.puffshrooms, "rarity")
+     syncSlider("Minimum Level", 1, cfg.puffshrooms, "min")
+     syncSlider("Maximum Level", 15, cfg.puffshrooms, "max")
+     syncSlider("Minimum Time (seconds)", 30, cfg.puffshrooms, "mintime")
+     syncMultiMap("Priority Fields", { ["Pine Tree Forest"]=true, ["Bamboo Field"]=true }, cfg.puffshrooms, "priorityfields")
     end
    end
 
@@ -75009,7 +75052,7 @@ which bees and get all 3 targets if
 			controls["Face Method"] = faceFolder.AddDropdown("Face Method", { "Shift Lock", "BodyGyro" }, nil, nil, "face", "method")
 			faceFolder.AddDropdown("Shift Lock Direction", { "North", "East", "South", "West" }, nil, nil, "face", "sldirection")
 
-			Puffshrooms.AddSwitch("Farm Puffshrooms", function(n)
+			controls["Farm Puffshrooms Combat"] = Puffshrooms.AddSwitch("Farm Puffshrooms", function(n)
 				if n and not connections:Get("puffshrooms") then
 					connections:Add("puffshrooms", workspace.Happenings.Puffshrooms.ChildAdded:Connect(function(G)
 						tracked.puffshrooms[G] = true
@@ -75028,15 +75071,15 @@ which bees and get all 3 targets if
 				end
 			end, "puffshrooms", "enabled")
 
-			Puffshrooms.AddSwitch("High Level Priority", nil, "puffshrooms", "highlvlpriority")
-			Puffshrooms.AddSwitch("Maintain 100x Blessing", nil, "puffshrooms", "maintain")
+			controls["Puff High Level Priority"] = Puffshrooms.AddSwitch("High Level Priority", nil, "puffshrooms", "highlvlpriority")
+			controls["Puff Maintain Blessing"] = Puffshrooms.AddSwitch("Maintain 100x Blessing", nil, "puffshrooms", "maintain")
 			Puffshrooms.AddSlider("Minimum Level", nil, 1, 30, "puffshrooms", "min", { Left = true })
 			Puffshrooms.AddSlider("Maximum Level", nil, 1, 30, "puffshrooms", "max", { Left = true })
 			Puffshrooms.AddSlider("Minimum Time (seconds)", nil, 1, 60, "puffshrooms", "mintime", { Left = true })
 			Puffshrooms.AddDropdown("Minimum Rarity", { "Common", "Rare", "Epic", "Legendary" }, nil, nil, "puffshrooms", "rarity")
 			Puffshrooms.AddDropdown("Allowed Fields", availableFields, true, nil, "puffshrooms", "blacklistedfields", { Field = true, Multiple = true, Blacklist = true })
 			Puffshrooms.AddDropdown("Priority Fields", availableFields, true, nil, "puffshrooms", "priorityfields", { Field = true, Multiple = true })
-			Puffshrooms.AddSwitch("Chase to 15 Bee Zone", nil, "puffshrooms", "chase")
+			controls["Puff Chase Zone"] = Puffshrooms.AddSwitch("Chase to 15 Bee Zone", nil, "puffshrooms", "chase")
 			Puffshrooms.AddDropdown("Preferred Chase Field", puffChase.mainFields, nil, nil, "puffshrooms", "chasefield")
 			Puffshrooms.AddSlider("Swap Field After (seconds)", nil, 5, 120, "puffshrooms", "chaseswap", { Left = true })
 			Puffshrooms.AddSlider("Zone Mode From Level", nil, 1, 15, "puffshrooms", "chasemin", { Left = true })
