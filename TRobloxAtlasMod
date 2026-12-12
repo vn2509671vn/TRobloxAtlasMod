@@ -53817,6 +53817,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
             local root = getRootPart()
             if not point or not root or not humanoid or humanoid.Health <= 0 then
                 tokenWalk = nil
+if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbear or {}) do local _hrp=_tb:FindFirstChild("HumanoidRootPart") local _hum=_tb:FindFirstChild("Humanoid") if _hrp and (not _hum or _hum.Health>0) and (targetObject.Position-_hrp.Position).Magnitude<35 then logger.log("Skipping token near Tunnel Bear") return false end end end
                 tracked.tokenlink[token], tracked.tokens[token] = nil, nil
                 return false
             end
@@ -54229,7 +54230,8 @@ local qolIcons = {
   local best,bestDistance
   for link in pairs(tracked.tokenlink or {}) do
    local point=(type(link)=="table" or link.Parent) and link.Position
-   if point and getFieldAt(point)==currentField then
+   local nearTunnel=false for _tb in pairs(tracked.tunnelbear or {}) do local _hrp=_tb:FindFirstChild("HumanoidRootPart") local _hum=_tb:FindFirstChild("Humanoid") if _hrp and (not _hum or _hum.Health>0) and self:Flat(point-_hrp.Position).Magnitude<35 then nearTunnel=true break end end
+   if point and not nearTunnel and getFieldAt(point)==currentField then
     local distance=self:Flat(point-root).Magnitude
     if distance<=25 and (not bestDistance or distance<bestDistance) and self:Safe(point,root,currentField,mobs,nil,options) then best,bestDistance=link,distance end
    end
@@ -55499,6 +55501,7 @@ do
 end
 
 		farmStep = function(options)
+			if state.tunnelFighting then return end
             state.rbcCombat.farmingTick=os.clock();state.rbcCombat.farmingOptions=options
             if state.dev then
                 local flags={};for k,v in pairs(options) do if type(v)~="table" and typeof(v)~="Instance" then table.insert(flags,tostring(k).."="..tostring(v)) end end
@@ -62372,6 +62375,7 @@ do
 					local tunnelTurnPhase = 0
 					local tunnelWallZ = -56
 					logger.log("Tunnel Bear lead: start kite lead 26")
+					state.tunnelFighting = true
 
 					while not (not v131.Parent or getHumanoid().Health == 0 or not (os.clock() - now < 150)) do
 						if RunService.Heartbeat:Wait() then
@@ -62524,6 +62528,7 @@ do
 						end
 					end
 
+					state.tunnelFighting = nil
 					logger.log("Tunnel Bear lead: end", (not v131.Parent and "bear_dead") or (getHumanoid().Health == 0 and "player_dead") or "timeout", "minDist", math.floor(tunnelMinDist), "dodges", tunnelDodges, "pinned", tunnelPinned, "turns", tunnelTurns, "seconds", math.floor(os.clock() - now))
 
 					if not (cfg.vars.movement ~= "Walk" or not (os.clock() - now >= 150)) then
@@ -72382,6 +72387,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
   if not quest or type(quest.Tasks)~="table" then return false end
   local progress=secureCall(gameApi.Quests.Progress,nil,questName,data)
   local treatsNeeded=0
+  local useTreats=0
   local feedPlan={}
   for i,task in ipairs(quest.Tasks) do
    local prog=progress and progress[i]
@@ -72411,6 +72417,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
      end
     elseif task.Type=="Use Items" and task.Item=="Treat" then
      treatsNeeded+=target-current
+     useTreats+=target-current
     end
    end
   end
@@ -72443,6 +72450,15 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
     if self:CellAction(plan.cell,"Treat",plan.amount,{bypassTreatBudget=true}) then fed=true end
    end
    if fed then self:Status("Mother Bear: fed bees toward "..questName);return true end
+   return false
+  end
+  if useTreats>0 then
+   if not self:AtHive() then return false end
+   local bestCell
+   for _,cell in ipairs(cells) do if not bestCell or (cell.bee.Lvl or 1)<(bestCell.bee.Lvl or 1) then bestCell=cell end end
+   if bestCell and self:CellAction(bestCell,"Treat",useTreats,{bypassTreatBudget=true}) then
+    self:Status("Mother Bear: fed "..useTreats.." treats for "..questName);return true
+   end
    return false
   end
   self:Status("Mother Bear: treats ready for "..questName)
@@ -72891,6 +72907,8 @@ do
 
    syncSwitch("Auto Spirit Bear", spiritOn, cfg.autoquest, "spiritbear")
    syncClaimNpc("Spirit Bear", spiritOn)
+   syncSwitch("Feed Bees", true, cfg.autoquest, "feedbees")
+   syncSwitch("Level Up Bees", true, cfg.autoquest, "levelbees")
   end
 
   -- 3. Combat Gates
@@ -73014,6 +73032,23 @@ do
    syncOption("Field 3", "None", cfg.autofarm, "field3")
    syncSwitch("Auto Sprinkler", true, cfg.autofarm, "autosprinkler")
    syncSwitch("Auto Dig", true, cfg.autofarm, "autodig")
+   syncSwitch("Autofarm", true, cfg.autofarm, "enabled")
+   syncSwitch("Farm Fireflies", not hasSSA, cfg.autofarm, "farmfireflies")
+   -- Anti Lag (per user screenshot: all on except Hide Flowers, Disable 3D Rendering, Hide BSS UI)
+   syncSwitch("Hide Tokens", true, cfg.antilag, "tokens")
+   syncSwitch("Hide Particles", true, cfg.antilag, "particles")
+   syncSwitch("Hide Precise Targets", true, cfg.antilag, "precise")
+   syncSwitch("Hide Duped Tokens", true, cfg.antilag, "dupedtokens")
+   syncSwitch("Hide Marks", true, cfg.antilag, "stations")
+   syncSwitch("Hide Bees", true, cfg.antilag, "bees")
+   syncSwitch("Hide Flowers", false, cfg.antilag, "flowers")
+   syncSwitch("Destroy Balloons", true, cfg.antilag, "balloons")
+   syncSwitch("Destroy Textures", true, cfg.antilag, "textures")
+   syncSwitch("Destroy Decorations", true, cfg.antilag, "decorations")
+   syncSwitch("Disable 3D Rendering", false, cfg.antilag, "norender")
+   syncSwitch("Hide Other Players", true, cfg.antilag, "players")
+   syncSwitch("Hide BSS UI", false, cfg.antilag, "bssui")
+   syncSwitch("Anti Lag", true, cfg.antilag, "main")
 
    -- Farm Settings (Blue)
    syncSwitch("Auto Pop Star", true, cfg.autofarm, "autopopstar")
@@ -74358,7 +74393,7 @@ do
 				controls["Field Interval"] = fieldIntervalSlider
 				fieldIntervalSlider.SetVisible(false)
 
-				Farming.AddSwitch("Autofarm", function(n)
+				controls["Autofarm"] = Farming.AddSwitch("Autofarm", function(n)
 					if n and not state.stop and not threads:Get("Autofarm") then
 						threads:Add("Autofarm", autofarmLoop)
 					elseif not n and threads:Get("Autofarm") then
@@ -74444,7 +74479,7 @@ do
 					watchFlames(n)
 				end, "autofarm", "farmfires")
 
-				farmFolder.AddSwitch("Farm Fireflies", function(n)
+				controls["Farm Fireflies"] = farmFolder.AddSwitch("Farm Fireflies", function(n)
 					watchNpcBees(n)
 				end, "autofarm", "farmfireflies")
 
@@ -77756,7 +77791,7 @@ Are you sure you want to enable it?]])
 
 				Debug.Toggle(true)
 
-				antiLagFolder.AddSwitch("Hide Tokens", function(n)
+				controls["Hide Tokens"] = antiLagFolder.AddSwitch("Hide Tokens", function(n)
 					if n then
 						local n, p = pcall(function()
 							local u = require(ReplicatedStorage.CollectiblesAnimator)
@@ -77801,7 +77836,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "tokens", { Hook = true })
 
-				antiLagFolder.AddSwitch("Hide Particles", function(n)
+				controls["Hide Particles"] = antiLagFolder.AddSwitch("Hide Particles", function(n)
 					if n then
 						local n, p = pcall(function()
 							local o = require(ReplicatedStorage.LocalAmulets).CreatePlayerAmulets
@@ -77837,7 +77872,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "particles", { Hook = true })
 
-				antiLagFolder.AddSwitch("Hide Precise Targets", function(n)
+				controls["Hide Precise Targets"] = antiLagFolder.AddSwitch("Hide Precise Targets", function(n)
 					if n then
 						local n, p = pcall(function()
 							local O = require(ReplicatedStorage.LocalFX).ClientRun
@@ -77864,7 +77899,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "precise", { Hook = true })
 
-				antiLagFolder.AddSwitch("Hide Duped Tokens", function(n)
+				controls["Hide Duped Tokens"] = antiLagFolder.AddSwitch("Hide Duped Tokens", function(n)
 					if n then
 						local n, p = pcall(function()
 							local y = require(ReplicatedStorage.DupedTokensAnimator)
@@ -77931,7 +77966,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "dupedtokens", { Hook = true })
 
-				antiLagFolder.AddSwitch("Hide Marks", function(n)
+				controls["Hide Marks"] = antiLagFolder.AddSwitch("Hide Marks", function(n)
 					if n then
 						local n, p = pcall(function()
 							local L = require(ReplicatedStorage.ClientScripts.Listeners.StationsListener).Actions
@@ -77976,7 +78011,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "stations", { Hook = true })
 
-				antiLagFolder.AddSwitch("Hide Bees", function(n)
+				controls["Hide Bees"] = antiLagFolder.AddSwitch("Hide Bees", function(n)
 					if n and not connections:Get("bees") then
 						for n, n in ipairs(workspace.Bees:GetChildren()) do
 							n:Destroy()
@@ -77989,7 +78024,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "bees")
 
-				antiLagFolder.AddSwitch("Hide Flowers", function(n)
+				controls["Hide Flowers"] = antiLagFolder.AddSwitch("Hide Flowers", function(n)
 					if n then
 						local n = workspace:FindFirstChild("Flowers")
 
@@ -77999,7 +78034,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "flowers")
 
-				antiLagFolder.AddSwitch("Destroy Balloons", function(n)
+				controls["Destroy Balloons"] = antiLagFolder.AddSwitch("Destroy Balloons", function(n)
 					if n then
 						local n = workspace.Balloons:FindFirstChild("FieldBalloons")
 
@@ -78043,7 +78078,7 @@ Are you sure you want to enable it?]])
 					end
 				end)
 
-				antiLagFolder.AddSwitch("Destroy Decorations", function(n)
+				controls["Destroy Decorations"] = antiLagFolder.AddSwitch("Destroy Decorations", function(n)
 					if n then
 						local n = workspace:FindFirstChild("Amulets")
 
@@ -78351,8 +78386,9 @@ Are you sure you want to enable it?]])
 				end, "antilag", "decorations")
 
 				destroyTexturesSwitch.Set(cfg.antilag.textures)
+				controls["Destroy Textures"] = destroyTexturesSwitch
 
-				antiLagFolder.AddSwitch("Disable 3D Rendering", function(n)
+				controls["Disable 3D Rendering"] = antiLagFolder.AddSwitch("Disable 3D Rendering", function(n)
 					RunService:Set3dRenderingEnabled(not n)
 
 					if n then
@@ -78371,7 +78407,7 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "norender")
 
-				antiLagFolder.AddSwitch("Hide Other Players", function(n)
+				controls["Hide Other Players"] = antiLagFolder.AddSwitch("Hide Other Players", function(n)
 					if n and not connections:Get("antilagplayers") then
 						for n, n in game.Players:GetPlayers() do
 							if n ~= localPlayer then
@@ -78391,11 +78427,11 @@ Are you sure you want to enable it?]])
 					end
 				end, "antilag", "players")
 
-				antiLagFolder.AddSwitch("Hide BSS UI", function(n)
+				controls["Hide BSS UI"] = antiLagFolder.AddSwitch("Hide BSS UI", function(n)
 					localPlayer.PlayerGui.ScreenGui.Enabled = not n
 				end, "antilag", "bssui")
 
-				antiLagFolder.AddSwitch("Anti Lag", function(enabled)
+				controls["Anti Lag"] = antiLagFolder.AddSwitch("Anti Lag", function(enabled)
 					if not (not enabled or connections:Get("antilag")) then
 						settings().Rendering.QualityLevel = "Level01"
 						workspace.Terrain.WaterWaveSize = 0
