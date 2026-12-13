@@ -57486,6 +57486,7 @@ end
 		end
 
 		doAntChallenge = function()
+			if state.bees < 20 then return end
 			local antChallenge = workspace.Toys["Ant Challenge"]
 			if antChallenge.Busy.Value then
 				return
@@ -72897,7 +72898,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 06:02") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 06:10") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
