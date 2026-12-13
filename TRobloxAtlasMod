@@ -72475,12 +72475,12 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
    local ok,costs=pcall(secureCall,gameApi.ItemPackages.GetCost,{Category="Eggs",Type="Treat",Amount=deficit},data)
    local cost=ok and type(costs)=="table" and (costs.Amount or (costs[1] and costs[1].Amount)) or nil
    local honey=localPlayer.CoreStats.Honey.Value
-   if (not cost or honey<cost) and stock<1 then
+   if (not cost or honey<cost) then
     self:Status("Mother Bear: need "..formatNumber(cost or 0).." Honey for treats ("..formatNumber(honey).."); farming first")
     return false
    end
    local buyAmount=deficit
-   if cost and honey<cost then buyAmount=math.max(0,math.floor(honey*0.98*deficit/cost)) end
+   -- full deficit affordable here (checked above)
    if buyAmount<1 then
     if stock<1 then self:Status("Mother Bear: need "..formatNumber(cost or 0).." Honey for treats ("..formatNumber(honey).."); farming first");return false end
    else
@@ -72897,7 +72897,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-13 20:51") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 06:02") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
