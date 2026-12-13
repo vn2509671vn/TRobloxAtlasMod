@@ -69742,6 +69742,7 @@ end
 			local ipairs_ = ipairs
 			local route = progression:Route()
 			local honeyLocked = state.bluePlaybook and state.bluePlaybook:IsHoneyLocked(playerData) or false
+			if state.motherBearPriority then return end
 
 			for _, routeStep in ipairs_(route) do
 				if not (routeStep.Type ~= "Bees" or type(routeStep.Data) ~= "number") then
@@ -72466,33 +72467,40 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
     end
    end
   end
-  if treatsNeeded<1 and useRJ<1 and not next(feedItems) then return false end
+  state.motherBearPriority = treatsNeeded>0
+  if treatsNeeded<1 and useRJ<1 and not next(feedItems) then state.motherBearPriority=false return false end
   local stock=(data.Eggs or {}).Treat or 0
   local deficit=treatsNeeded-stock
   if deficit>0 then
    local ok,costs=pcall(secureCall,gameApi.ItemPackages.GetCost,{Category="Eggs",Type="Treat",Amount=deficit},data)
    local cost=ok and type(costs)=="table" and (costs.Amount or (costs[1] and costs[1].Amount)) or nil
    local honey=localPlayer.CoreStats.Honey.Value
-   if not cost or honey<cost then
+   if (not cost or honey<cost) and stock<1 then
     self:Status("Mother Bear: need "..formatNumber(cost or 0).." Honey for treats ("..formatNumber(honey).."); farming first")
     return false
    end
-   self:Status("Mother Bear priority: buying "..deficit.." treats")
-   if not self:BuyItem("Treat",deficit,true) then return false end
-   local deadline=os.clock()+4
-   while self.pendingPurchase and os.clock()<deadline and not state.stop and not cfg.rbc.enabled do
-    self:PurchasePending()
-    if not self.pendingPurchase then break end
-    task.wait(0.2)
+   local buyAmount=deficit
+   if cost and honey<cost then buyAmount=math.max(0,math.floor(honey*0.98*deficit/cost)) end
+   if buyAmount<1 then
+    if stock<1 then self:Status("Mother Bear: need "..formatNumber(cost or 0).." Honey for treats ("..formatNumber(honey).."); farming first");return false end
+   else
+    self:Status("Mother Bear priority: buying "..buyAmount.." treats")
+    if not self:BuyItem("Treat",buyAmount,true) then return false end
+    local deadline=os.clock()+4
+    while self.pendingPurchase and os.clock()<deadline and not state.stop and not cfg.rbc.enabled do
+     self:PurchasePending()
+     if not self.pendingPurchase then break end
+     task.wait(0.2)
+    end
+    if self.pendingPurchase then return true end
    end
-   if self.pendingPurchase then return true end
   end
   if #feedPlan>0 then
    if not self:AtHive() then return false end
    local fed=false
    for _,plan in ipairs(feedPlan) do
     if state.stop then break end
-    if self:CellAction(plan.cell,"Treat",plan.amount,{bypassTreatBudget=true}) then fed=true end
+    if self:CellAction(plan.cell,"Treat",math.min(plan.amount, math.max(1, stock)),{bypassTreatBudget=true}) then fed=true end
    end
    if fed then self:Status("Mother Bear: fed bees toward "..questName);return true end
    return false
@@ -72886,7 +72894,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-12 20:38") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-13 20:42") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -72950,6 +72958,19 @@ do
      syncSlider("Minimum Time (seconds)", 30, cfg.puffshrooms, "mintime")
      syncMultiMap("Priority Fields", { ["Pine Tree Forest"]=true, ["Bamboo Field"]=true }, cfg.puffshrooms, "priorityfields")
     end
+   end
+
+   -- Dispensers early sync (free ones always on, gated ones by bee count)
+   if cfg.progression.pbtoys then
+    syncSwitch("Auto Blueberry Dispenser", false, cfg.dispensers, "blueberry")
+    syncSwitch("Auto Honey Dispenser", false, cfg.dispensers, "honey")
+    syncSwitch("Auto Strawberry Dispenser", false, cfg.dispensers, "strawberry")
+    syncSwitch("Auto Treat Dispenser", false, cfg.dispensers, "treat")
+    syncSwitch("Auto Coconut Dispenser", false, cfg.dispensers, "coconut")
+    syncSwitch("Auto Royal Jelly Dispenser", false, cfg.dispensers, "royaljelly")
+    syncSwitch("Auto Glue Dispenser", beeCount >= 20, cfg.dispensers, "glue")
+    syncSwitch("Auto Ant Pass Dispenser", beeCount >= 20, cfg.dispensers, "antpass")
+    syncSwitch("Auto Robo Pass Dispenser", beeCount >= 30, cfg.dispensers, "robopass")
    end
 
    -- 1. Purchase, Craft RJ, Promo Codes & Field Transition
@@ -75905,11 +75926,11 @@ which bees and get all 3 targets if
 
 				Boosters.AddSlider("Minimum Field Boost To Farm", nil, 1, 4, "boosters", "min", { Left = true })
 				Boosters.AddSlider("Wanted Field Boost", nil, 1, 4, "boosters", "wanted", { Left = true })
-				Dispensers.AddSwitch("Auto Blueberry Dispenser", nil, "dispensers", "blueberry", { Group = true })
-				Dispensers.AddSwitch("Auto Honey Dispenser", nil, "dispensers", "honey", { Group = true })
-				Dispensers.AddSwitch("Auto Strawberry Dispenser", nil, "dispensers", "strawberry", { Group = true })
-				Dispensers.AddSwitch("Auto Treat Dispenser", nil, "dispensers", "treat", { Group = true })
-				Dispensers.AddSwitch("Auto Coconut Dispenser", nil, "dispensers", "coconut")
+				controls["Auto Blueberry Dispenser"] = Dispensers.AddSwitch("Auto Blueberry Dispenser", nil, "dispensers", "blueberry", { Group = true })
+				controls["Auto Honey Dispenser"] = Dispensers.AddSwitch("Auto Honey Dispenser", nil, "dispensers", "honey", { Group = true })
+				controls["Auto Strawberry Dispenser"] = Dispensers.AddSwitch("Auto Strawberry Dispenser", nil, "dispensers", "strawberry", { Group = true })
+				controls["Auto Treat Dispenser"] = Dispensers.AddSwitch("Auto Treat Dispenser", nil, "dispensers", "treat", { Group = true })
+				controls["Auto Coconut Dispenser"] = Dispensers.AddSwitch("Auto Coconut Dispenser", nil, "dispensers", "coconut")
 				controls["Auto Ant Pass Dispenser"] = Dispensers.AddSwitch("Auto Ant Pass Dispenser", nil, "dispensers", "antpass")
 				controls["Auto Robo Pass Dispenser"] = Dispensers.AddSwitch("Auto Robo Pass Dispenser", nil, "dispensers", "robopass")
 				controls["Auto Royal Jelly Dispenser"] = Dispensers.AddSwitch("Auto Royal Jelly Dispenser", nil, "dispensers", "royaljelly", { Cannon = true })
