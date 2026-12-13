@@ -64314,7 +64314,8 @@ do
 		if self:DriveCount("Broken") >= 1 then
 			self:Status("Đã nhặt Broken Drive, tới Science Bear")
 		else
-			self:Status("Chưa thấy Broken Drive, sẽ tìm lại sau Robo Pass Dispenser")
+			self.brokenDriveAssumed = true
+			self:Status("Không thấy Broken Drive trong map, coi như đã nhặt trước đó, tới Science Bear nhận nhiệm vụ")
 		end
 		return true
 	end
@@ -65271,7 +65272,7 @@ do
 			-- finishing a main quest first. Always claim the Drive quest
 			-- directly; only if the dialog repeatedly refuses to surface it
 			-- do we finish the already-active quest as an unblock fallback.
-			if self:DriveCount("Broken") < 1 then
+			if self:DriveCount("Broken") < 1 and not self.brokenDriveAssumed then
 				return self:PickupBrokenDrive()
 			end
 			if not self.roboIntroDone then
@@ -72898,7 +72899,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 06:10") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 06:14") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
