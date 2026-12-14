@@ -70048,7 +70048,8 @@ end
 				for _, gname in pairs(bestGuards) do equipAcc(gname, "guard") end
 				equipAcc(bestOwned(progression.items.belts, acc), "belt")
 				equipAcc(bestOwned(progression.items.boots, acc), "boots")
-				local bestBag = bestOwned(progression.items.backpacks, ownedSet("Backpacks"))
+local _bagSet = ownedSet("Backpacks") for _bn in pairs(ownedSet("Accessories")) do _bagSet[_bn] = true end
+				local bestBag = bestOwned(progression.items.backpacks, _bagSet)
 				if bestBag and not isWorn(bestBag) then
 					gameApi:Event("ItemPackageEvent", "Equip", { Type = bestBag, Category = progression:ResolveCategory("backpacks", bestBag, playerData) })
 					logger.log("Progression: equipping best backpack", bestBag)
@@ -72902,7 +72903,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 13:56") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 22:32") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
