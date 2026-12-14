@@ -69583,13 +69583,15 @@ end
             if group == "gliders" then return "Parachute" end
             if group == "planters" then return "Eggs" end
             if group == "backpacks" then
-                if progression.backpackCategory then return progression.backpackCategory end
+                -- probe both categories every time; caching a failed probe
+                -- permanently skipped every backpack upgrade
                 local ok, cost = pcall(secureCall, gameApi.ItemPackages.GetCost, { Category = "Backpack", Type = itemName }, data or gameApi:Cache())
                 if ok and cost then
-                    progression.backpackCategory = "Backpack"
+                    -- category confirmed by cost probe
                     return "Backpack"
                 end
-                progression.backpackCategory = "Accessory"
+                local ok2, cost2 = pcall(secureCall, gameApi.ItemPackages.GetCost, { Category = "Accessory", Type = itemName }, data or gameApi:Cache())
+                if not (ok2 and cost2) then return "Backpack" end
                 return "Accessory"
             end
             return "Accessory"
@@ -72900,7 +72902,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 10:54") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 13:56") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
