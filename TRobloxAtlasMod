@@ -737,6 +737,7 @@ local cfg = {
 		glitterfields = false,
 		glitterrounds = false,
 		goodcogupgrades = false,
+		smartupgrade = false,
 		viewhitboxes = false,
 		viewmovementtrail = false,
 		precise = false,
@@ -67532,6 +67533,9 @@ do
 		},
 		whitebees = { Digital = 1, Tabby = 2, Bear = 3, Photon = 4, Gummy = 5, Vector = 6 },
 		cogupgrades = { "Botnet", "Credit", "RAM", "Subscribe", "beeBay", "Stack Overflow" },
+		smartBlue = {"Botnet", "Credit", "RAM", "Subscribe", "VPN", "Nullify", "Homepage", "Sharpen", "Blue Screen", "Commit", "Equalize", "Expansion", "Multithread", "Outsource", "Router", "Saturate", "Virus", "Bandwidth", "Base-15", "beeBay", "Demarcate", "F5", "Inject", "Invert", "Proxy", "Refactor", "Respec: Red", "RGB", "Synchronize", "Torrent", "Virtual Pet", "Bluetooth", "Bruteforce", "Corrupt", "Fluid Simulation", "Optimize", "Overclock", "Pseudo-RNG", "Reboot", "The Cloud", "Wifi"},
+		smartRed = {"Botnet", "Credit", "RAM", "Subscribe", "VPN", "Nullify", "Homepage", "Overfit: Red", "Sharpen", "Equalize", "Expansion", "Multithread", "Outsource", "Router", "SSD: Red", "Virus", "Bandwidth", "Base-15", "beeBay", "Demarcate", "F5", "Inject", "Invert", "Proxy", "Refactor", "Respec: Blue", "RGB", "Synchronize", "Torrent", "Virtual Pet", "Bruteforce", "Corrupt", "Fluid Simulation", "Optimize", "Overclock", "Pseudo-RNG", "Reboot", "The Cloud", "Wifi"},
+		smartCaps = { Homepage = 5, Sharpen = 6, ["Overfit: Red"] = 5 },
 		upgrades = {},
 		bluepollen = { "Blue Pollen", "Blue Flowers" },
 		redpollen = { "Red Pollen", "Red Flowers" },
@@ -68281,11 +68285,22 @@ end
 
 				if not (not upgradeSelectScreen.Visible or not cfg.rbc.cogupgrades and not cfg.rbc.upgradesenabled and not cfg.rbc.goodcogupgrades) then
 					local canRerollUpgrades = true
+                        rbc._smartBestPrio = nil
+                        if cfg.rbc.smartupgrade then local _list = cfg.rbc.preset == "Red" and rbc.smartRed or rbc.smartBlue for _, _ch in ipairs(upgradeSelectScreen.ButtonFrame:GetChildren()) do if string.find(_ch.Name, "Button") and _ch.Visible and _ch.TextTitle.Visible and not _ch.FadeOut.Visible then local _nm = string.gsub(string.gsub(string.match(_ch.TextTitle.Text, "%[.-%]") or "", "%[", ""), "%]", "") local _lv = tonumber(string.match(_ch.TextTitle.Text, "LVL (%d+)")) or 1 local _cp = rbc.smartCaps[_nm] local _pr = table.find(_list, _nm) if _pr and (not _cp or _lv <= _cp) and (not rbc._smartBestPrio or _pr < rbc._smartBestPrio) then rbc._smartBestPrio = _pr end end end end
 
 					for _, child in ipairs(upgradeSelectScreen.ButtonFrame:GetChildren()) do
 						if not (not string.find(child.Name, "Button") or not child.Visible or not child.TextTitle.Visible) then
 							local incomeUpgrade=findMatch(rbc.cogupgrades,child.TextTitle.Text)
-							local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not child.FadeOut.Visible and incomeUpgrade
+local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not child.FadeOut.Visible and incomeUpgrade
+                        if cfg.rbc.smartupgrade then
+                            local _list = cfg.rbc.preset == "Red" and rbc.smartRed or rbc.smartBlue
+                            local _name = string.gsub(string.gsub(string.match(child.TextTitle.Text, "%[.-%]") or "", "%[", ""), "%]", "")
+                            local _lvl = tonumber(string.match(child.TextTitle.Text, "LVL (%d+)")) or 1
+                            local _cap = rbc.smartCaps[_name]
+                            local _prio = table.find(_list, _name)
+                            pickUpgrade = (not child.FadeOut.Visible) and _prio ~= nil and (not _cap or _lvl <= _cap) and (not rbc._smartBestPrio or _prio <= rbc._smartBestPrio)
+                            if pickUpgrade then logger.log("Smart upgrade pick", _name, "priority", table.find(_list, _name)) end
+                        end
 							if cfg.rbc.goodcogupgrades and incomeUpgrade and child.FadeOut.Visible then
 								canRerollUpgrades=nil
 								local lockButton=upgradeSelectScreen.LockFrame:FindFirstChild("Button"..(tonumber(string.match(child.Name,"%d+")) or 1))
@@ -68344,7 +68359,7 @@ end
 						end
 					end
 
-					if not (not canRerollUpgrades or not cfg.rbc.rerollupgrades or not box.RerollButton.Visible or box.RerollButton.BackgroundTransparency ~= 0 or not (rbc.rerollupground ~= box.TitleBar.Title.Text or rbc.rerollupg < cfg.rbc.rerollupgmax)) then
+					if not (not canRerollUpgrades or not (cfg.rbc.rerollupgrades or cfg.rbc.smartupgrade) or not box.RerollButton.Visible or box.RerollButton.BackgroundTransparency ~= 0 or not (rbc.rerollupground ~= box.TitleBar.Title.Text or rbc.rerollupg < (cfg.rbc.smartupgrade and 1 or cfg.rbc.rerollupgmax))) then
 						if rbc.reroll then
 							local reroll = rbc.reroll
 							local sinceUpgradeReroll = os.clock() - reroll
@@ -70206,11 +70221,12 @@ local _bagSet = ownedSet("Backpacks") for _bn in pairs(ownedSet("Accessories")) 
 						if cfg.progression and cfg.progression.targetbuild == "Blue" then
 							planterPriority = { PlasticPlanter = true, CandyPlanter = true, ["Blue ClayPlanter"] = true, ["Red ClayPlanter"] = true, TackyPlanter = true }
 							local reordered = {}
+for _, _bagName in ipairs(progression.items.backpacks) do if table.find(data2, _bagName) then table.insert(reordered, _bagName) end end
 							for _, planterName in ipairs({ "PlasticPlanter", "CandyPlanter", "Blue ClayPlanter", "Red ClayPlanter", "TackyPlanter" }) do
 								if table.find(data2, planterName) then table.insert(reordered, planterName) end
 							end
 							for _, itemName in ipairs(data2) do
-								if not planterPriority[itemName] then table.insert(reordered, itemName) end
+								if not planterPriority[itemName] and not table.find(progression.items.backpacks, itemName) then table.insert(reordered, itemName) end
 							end
 							data2 = reordered
 						end
@@ -72903,7 +72919,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-14 22:32") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-15 11:31") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -77122,6 +77138,7 @@ more accurate dodging]],
                 rbcQuestFolder.AddSwitch("Reroll If Hive Color Not Met", nil, "rbc", "rerollquests")
 				rbcQuestFolder.AddSlider("Minimum Round For Reroll", nil, 4, 25, "rbc", "rerollmin", { Left = true })
 				rbcQuestFolder.Toggle(true, true)
+rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade", {Tooltip="Buy upgrades by Blue/Red preset priority; reroll when no good upgrade is offered and cogs >= 20."})
 				rbcUpgradeFolder.AddSwitch("Good Auto Buy Cog Upgrades", nil, "rbc", "goodcogupgrades", {Tooltip="Buy offered cog-income upgrades and lock unaffordable ones until they can be purchased. Prevents rerolls while saving a desired offer."})
 				rbcUpgradeFolder.AddSwitch("Buy Cog Upgrades", nil, "rbc", "cogupgrades")
 				controls["Auto Buy Upgrades"] = rbcUpgradeFolder.AddSwitch("Auto Buy Upgrades", nil, "rbc", "upgradesenabled")
