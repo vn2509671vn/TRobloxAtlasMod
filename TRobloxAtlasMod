@@ -70535,6 +70535,7 @@ for _, _bagName in ipairs(progression.items.backpacks) do if table.find(data2, _
 				end
 			end
 
+table.sort(blenderQueue, function(x, y) local xb = table.find(progression.items.backpacks, x.Item) and 0 or 1 local yb = table.find(progression.items.backpacks, y.Item) and 0 or 1 return xb < yb end)
             if #blenderQueue == 0 and #planterBlenderQueue > 0 then blenderQueue = planterBlenderQueue end
             if #blenderQueue > 0 and (not progression._craftDiagAt or os.clock() - progression._craftDiagAt > 60) then
                 progression._craftDiagAt = os.clock()
@@ -72919,7 +72920,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-15 11:31") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-15 19:58") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
