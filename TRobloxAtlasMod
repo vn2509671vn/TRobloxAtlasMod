@@ -70230,7 +70230,7 @@ for _, _bagName in ipairs(progression.items.backpacks) do if table.find(data2, _
 							end
 							data2 = reordered
 						end
-local _eok, _eerr = pcall(equipBestGear, data2) if not _eok then logger.warn("Progression: equip best gear failed:", _eerr) end
+if not progression._equipBestAt or os.clock() - progression._equipBestAt > 60 then progression._equipBestAt = os.clock() local _eok, _eerr = pcall(equipBestGear, data2) if not _eok then logger.warn("Progression: equip best gear failed:", _eerr) end end
 						local forwardOrder = (routeItem.Forward ~= false)
 						local startIdx, endIdx, stepIdx = 1, #data2, 1
 						if not forwardOrder then
@@ -72922,7 +72922,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 11:20") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 13:49") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -73125,6 +73125,7 @@ do
    syncSwitch("Craft Items", true, cfg.autoquest, "craft")
    syncSwitch("Use Toys", true, cfg.autoquest, "toys")
    syncSwitch("Use Tools", true, cfg.autoquest, "tools")
+   syncMultiMap("Allowed Planters", { ["Paper Planter"]=true, ["Plastic Planter"]=true, ["Candy Planter"]=true, ["Red Clay Planter"]=true, ["Blue Clay Planter"]=true, ["Tacky Planter"]=true, ["Pesticide Planter"]=true, ["Petal Planter"]=true, ["Heat-Treated Planter"]=true, ["Hydroponic Planter"]=true, ["The Planter Of Plenty"]=true }, cfg.autoquest, "allowedplanters")
    syncSwitch("Plant Planters", true, cfg.autoquest, "planters")
    syncSwitch("Purchase Treats To Level Up", true, cfg.autoquest, "treats")
    syncSwitch("Use Royal Jelly", true, cfg.autoquest, "rj")
