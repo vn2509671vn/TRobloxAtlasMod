@@ -70230,7 +70230,7 @@ for _, _bagName in ipairs(progression.items.backpacks) do if table.find(data2, _
 							end
 							data2 = reordered
 						end
-						if not progression._bestGuardsEquipped then progression._bestGuardsEquipped = true local _eok, _eerr = pcall(equipBestGear, data2) if not _eok then logger.warn("Progression: equip best gear failed:", _eerr) end end
+local _eok, _eerr = pcall(equipBestGear, data2) if not _eok then logger.warn("Progression: equip best gear failed:", _eerr) end
 						local forwardOrder = (routeItem.Forward ~= false)
 						local startIdx, endIdx, stepIdx = 1, #data2, 1
 						if not forwardOrder then
@@ -70293,7 +70293,7 @@ for _, _bagName in ipairs(progression.items.backpacks) do if table.find(data2, _
 								end
 								isOwnedAlready = (ownedIndex ~= nil and ownedIndex >= itemIndex)
 							if itemGroup == "backpacks" and isOwnedAlready and ownedIndex and ownedIndex > itemIndex and not progression._bagDiagLogged then progression._bagDiagLogged = true local _bags = {} for _, _k in ipairs(keys) do for _, _o in pairs(playerData[_k] or {}) do if table.find(itemList, _o) then table.insert(_bags, _o) end end end logger.log("Progression: backpack owned check", nextItem, "ownedIndex", ownedIndex, "bags:", table.concat(_bags, ", ")) end
-							if itemGroup == "backpacks" and isOwnedAlready then local _eqIdx = 0 local _ch = localPlayer.Character if _ch then for _i, _bn in ipairs(itemList) do if _ch:FindFirstChild(_bn) then _eqIdx = _i end end end if _eqIdx > 0 and _eqIdx < itemIndex then isOwnedAlready = false logger.log("Progression: equipped backpack is below", nextItem, "- treating as not owned") end end
+							if isOwnedAlready then local _eqIdx = 0 local _ch = localPlayer.Character if _ch then for _i, _bn in ipairs(itemList) do if _ch:FindFirstChild(_bn) then _eqIdx = _i end end end if _eqIdx > 0 and _eqIdx < itemIndex then isOwnedAlready = false logger.log("Progression: equipped gear is below", nextItem, "- treating as not owned") end end
 							if isOwnedAlready and ownedIndex and ownedIndex > itemIndex then
 								progression._skipLogged = progression._skipLogged or {}
 								if not progression._skipLogged[nextItem] then
@@ -72922,7 +72922,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 10:28") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 10:34") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
