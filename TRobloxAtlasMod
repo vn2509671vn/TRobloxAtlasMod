@@ -6924,9 +6924,28 @@ end))
 		local z = vector.Z
 
 		if not constraints.avoid and not constraints.range then
-			local y = position.Y
-			local z2 = position.Z
-			return Vector3.new(position.X + math.random(-x / 2, x / 2), y, z2 + math.random(-z / 2, z / 2))
+			-- Smart farm movement: cover the field in a 5x5 grid, always walk
+			-- to the nearest cell not visited recently instead of jumping to a
+			-- uniformly random point (which backtracks and wastes travel time).
+			local _g = _G.__atlasFarmGrid
+			if not _g or _g.field ~= position then _g = { field = position, visited = {} } _G.__atlasFarmGrid = _g end
+			local _root = getRootPart and getRootPart()
+			local _here = _root and _root.Position or position
+			local _px = math.floor((_here.X - (position.X - x / 2)) / (x / 5))
+			local _pz = math.floor((_here.Z - (position.Z - z / 2)) / (z / 5))
+			if _px >= 0 and _px <= 4 and _pz >= 0 and _pz <= 4 then _g.visited[_px .. ":" .. _pz] = os.clock() end
+			local _best, _bestScore = nil, nil
+			for _ix = 0, 4 do for _iz = 0, 4 do
+				local _cx = position.X - x / 2 + x * (_ix + 0.5) / 5
+				local _cz = position.Z - z / 2 + z * (_iz + 0.5) / 5
+				local _key = _ix .. ":" .. _iz
+				local _age = os.clock() - (_g.visited[_key] or 0)
+				local _dist = math.sqrt((_cx - _here.X) ^ 2 + (_cz - _here.Z) ^ 2)
+				local _score = _dist - math.min(_age, 60) * 1.5 + (_dist < 7 and 1000 or 0)
+				if not _bestScore or _score < _bestScore then _bestScore = _score _best = { x = _cx, z = _cz, key = _key } end
+			end end
+			_g.visited[_best.key] = os.clock()
+			return Vector3.new(_best.x + math.random(-3, 3), position.Y, _best.z + math.random(-3, 3))
 		end
 
 		if widen then
@@ -48949,7 +48968,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			local standInPrecise = cfg.convert.standInPrecise and localPlayer.CoreStats.Pollen.Value / localPlayer.CoreStats.Capacity.Value * 100 >= cfg.convert.standInPreciseAt
 			local precision, preciseMarkActive, preciseMarkCount, name, isPurpleMark, preciseKind, preciseDistance, precise2Kind, ownGroup, otherMark, sameGroupMark, precise2Distance, showerWalkTime, start, showerArrival, showerScore, start2, target3, now, start3, target2, now2, start4, petalDistance, target, now3, start5, duped, match, icon2, dupedDistance, coconutWalkTime, start6, coconutArrival, coconutScore, start7, bestBloom, Stem, bloomDistance
 
-			if not autofarm.farmcombococonuts then
+			if true then
 				if not (not standInPrecise and not autofarm.farmprecise and not autofarm.farmprecisemark) then
 					precision = buffs.Precision
 					preciseMarkActive = autofarm.farmprecisemark and precision and precision.Text.Text == "x10" and precision.Percent.Size.Y.Scale > 0.5
@@ -49078,7 +49097,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
-				if not (not bestPrecise or not (bestPrecise.name == "Precise" or not not (preciseCount > 2))) then
+				if not (not bestPrecise or not (bestPrecise.name == "Precise" or not not (preciseCount >= 1))) then
 					return bestPrecise.name, bestPrecise.v
 				end
 
@@ -72922,7 +72941,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 18:37") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 22:16") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
