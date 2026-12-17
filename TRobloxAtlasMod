@@ -48968,7 +48968,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			local standInPrecise = cfg.convert.standInPrecise and localPlayer.CoreStats.Pollen.Value / localPlayer.CoreStats.Capacity.Value * 100 >= cfg.convert.standInPreciseAt
 			local precision, preciseMarkActive, preciseMarkCount, name, isPurpleMark, preciseKind, preciseDistance, precise2Kind, ownGroup, otherMark, sameGroupMark, precise2Distance, showerWalkTime, start, showerArrival, showerScore, start2, target3, now, start3, target2, now2, start4, petalDistance, target, now3, start5, duped, match, icon2, dupedDistance, coconutWalkTime, start6, coconutArrival, coconutScore, start7, bestBloom, Stem, bloomDistance
 
-			if true then
+			if not autofarm.farmcombococonuts then
 				if not (not standInPrecise and not autofarm.farmprecise and not autofarm.farmprecisemark) then
 					precision = buffs.Precision
 					preciseMarkActive = autofarm.farmprecisemark and precision and precision.Text.Text == "x10" and precision.Percent.Size.Y.Scale > 0.5
@@ -50536,7 +50536,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							end
 						end
 
-						if not (not bestPrecise or not (bestPrecise.name == "Precise" or not not (preciseCount > 2))) then
+						if not (not bestPrecise or not (bestPrecise.name == "Precise" or not not (preciseCount >= 1))) then
 							return bestPrecise.name, bestPrecise.v
 						end
 
@@ -51851,7 +51851,27 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 
-			if bestTarget then
+			local _precisePending = false
+			if standInPrecise or autofarm.farmprecise or autofarm.farmprecisemark then
+				local _prec = buffs.Precision
+				local _markActive = autofarm.farmprecisemark and _prec and _prec.Text.Text == "x10" and _prec.Percent.Size.Y.Scale > 0.5
+				if not state.precise then
+					for k in pairs(tracked.precise) do
+						if k.BrickColor.Name ~= "Flint" and not touchedMarks[k] and (opts.ignorefield or getFieldAt(k.Position) == currentField) and (standInPrecise or not _markActive or k.BrickColor.Name == "Alder") then
+							_precisePending = true
+							break
+						end
+					end
+				else
+					for _, m in pairs(tracked.precise2) do
+						if not m.Touched and not touchedMarks[m] and (opts.ignorefield or getFieldAt(m.Position) == currentField) and (standInPrecise or not _markActive or m.Mark) then
+							_precisePending = true
+							break
+						end
+					end
+				end
+			end
+			if bestTarget and not _precisePending then
 				local comboCoconut = bestTarget.v
 
 				if comboamount ~= 0 then
@@ -51863,6 +51883,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 				return "Combo Coconut", comboCoconut
 			end
+			if _precisePending then bestTarget = nil end
 
 			if not (not standInPrecise and not autofarm.farmprecise and not autofarm.farmprecisemark) then
 				precision = buffs.Precision
@@ -51992,7 +52013,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 
-			if not (not bestPrecise or not (bestPrecise.name == "Precise" or not not (preciseCount > 2))) then
+			if not (not bestPrecise or not (bestPrecise.name == "Precise" or not not (preciseCount >= 1))) then
 				return bestPrecise.name, bestPrecise.v
 			end
 
@@ -72941,7 +72962,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-16 22:16") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-17 08:45") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -72974,11 +72995,12 @@ do
       if completedEarly[qName] then blackCountEarly += 1 end
      end
     end
-    local blackDoneEarly = completedEarly["Quest Of Legends"] == true or blackCountEarly >= 35
+    local _poolEarly = (playerData.Totals and playerData.Totals.QuestPoolCounts) or {}
+    local blackDoneEarly = completedEarly["Quest Of Legends"] == true or blackCountEarly >= 35 or (_poolEarly["Black Bear"] or 0) >= 35 or _poolEarly["Black Bear 2"] ~= nil
     syncSwitch("Auto Black Bear", not blackDoneEarly, cfg.autoquest, "blackbear")
     syncSwitch("Auto Black Bear 2", false, cfg.autoquest, "blackbear2")
-    syncSwitch("Auto Mother Bear", completedEarly["The Family Final"] ~= true, cfg.autoquest, "motherbear")
-    syncSwitch("Auto Panda Bear", not (completedEarly["Ultimate Ant Annihilation 5"] == true or completedEarly["Ready For The Red Drive?"] == true), cfg.autoquest, "pandabear")
+    syncSwitch("Auto Mother Bear", not (completedEarly["The Family Final"] == true or (_poolEarly["Mother Bear"] or 0) >= 14), cfg.autoquest, "motherbear")
+    syncSwitch("Auto Panda Bear", not (completedEarly["Ultimate Ant Annihilation 5"] == true or completedEarly["Ready For The Red Drive?"] == true or (_poolEarly["Panda Bear"] or 0) >= 27), cfg.autoquest, "pandabear")
     syncSwitch("Auto Science Bear", beeCount >= 10, cfg.autoquest, "sciencebear")
     syncSwitch("Auto Dapper Bear", beeCount >= 10 and state.dapper == true, cfg.autoquest, "dapperbear")
     syncSwitch("Auto Onett", beeCount >= 30, cfg.autoquest, "onett")
@@ -72986,7 +73008,7 @@ do
     if not self._blackDiagLogged then
      self._blackDiagLogged = true
      local bc = controls["Auto Black Bear"]
-     logger.log("Playbook Black Bear: completed =", blackCountEarly, "blackDone =", tostring(blackDoneEarly), "switch =", tostring(bc and bc.Get and bc.Get()))
+     logger.log("Playbook Black Bear: completed =", blackCountEarly, "blackDone =", tostring(blackDoneEarly), "switch =", tostring(bc and bc.Get and bc.Get()), "motherPool =", tostring(_poolEarly["Mother Bear"]), "pandaPool =", tostring(_poolEarly["Panda Bear"]))
     end
    end
 
@@ -73067,7 +73089,7 @@ do
    end
    local poolCounts = (playerData.Totals and playerData.Totals.QuestPoolCounts) or {}
 
-   local blackDone = completed["Quest Of Legends"] == true or poolCounts["Black Bear 2"] ~= nil
+   local blackDone = completed["Quest Of Legends"] == true or poolCounts["Black Bear 2"] ~= nil or (poolCounts["Black Bear"] or 0) >= 35
    local blackCompletedCount = 0
    if questData and questData.blackbear then
     for _, qName in ipairs(questData.blackbear) do
@@ -73084,8 +73106,8 @@ do
      if completed[questData.blackbear[i]] then blackDone = true break end
     end
    end
-   local motherDone = completed["The Family Final"] == true
-   local pandaDone = completed["Ultimate Ant Annihilation 5"] == true or completed["Ready For The Red Drive?"] == true
+   local motherDone = completed["The Family Final"] == true or (poolCounts["Mother Bear"] or 0) >= 14
+   local pandaDone = completed["Ultimate Ant Annihilation 5"] == true or completed["Ready For The Red Drive?"] == true or (poolCounts["Panda Bear"] or 0) >= 27
 
    local polarPower = 0
    if buffs and buffs.PolarBear and buffs.PolarBear.Text then
