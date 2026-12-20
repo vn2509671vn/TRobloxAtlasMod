@@ -69859,9 +69859,10 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 					end
 					return _b, _bi
 				end
-				if not progression._equipBestAt or os.clock() - progression._equipBestAt > 60 then
+				if _ch and (not progression._equipBestAt or os.clock() - progression._equipBestAt > 60) then
 					progression._equipBestAt = os.clock()
-					local function _equip(name, kind, cats)
+					local function _equip(name, kind, cats, list)
+						if name and list then local _bi2 = table.find(list, name) or 0 for _wi, _wn in ipairs(list) do if _worn[_wn] and _wi > _bi2 and not (progression.gearLanes[_wn] and progression.gearLanes[name] and progression.gearLanes[_wn] ~= progression.gearLanes[name]) then return end end end
 						if name and not _worn[name] then
 							for _, _cat in ipairs(cats) do
 								pcall(function() gameApi:Event("ItemPackageEvent", "Equip", { Type = name, Category = _cat }) end)
@@ -69869,14 +69870,14 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 							logger.log("Progression: equipping best", kind, name)
 						end
 					end
-					_equip(_best(progression.items.guards, "Left"), "guard", { "Accessory" })
-					_equip(_best(progression.items.guards, "Right"), "guard", { "Accessory" })
-					_equip(_best(progression.items.belts), "belt", { "Accessory" })
-					_equip(_best(progression.items.boots), "boots", { "Accessory" })
-					_equip(_best(progression.items.backpacks), "backpack", { "Accessory", "Backpack" })
-					_equip(_best(progression.items.masks, cfg.progression and cfg.progression.targetbuild), "mask", { "Accessory" })
-					_equip(_best(progression.items.sprinklers), "sprinkler", { "Sprinkler" })
-					_equip(_best(progression.items.gliders), "glider", { "Parachute" })
+					_equip(_best(progression.items.guards, "Left"), "guard", { "Accessory" }, progression.items.guards)
+					_equip(_best(progression.items.guards, "Right"), "guard", { "Accessory" }, progression.items.guards)
+					_equip(_best(progression.items.belts), "belt", { "Accessory" }, progression.items.belts)
+					_equip(_best(progression.items.boots), "boots", { "Accessory" }, progression.items.boots)
+					_equip(_best(progression.items.backpacks), "backpack", { "Accessory", "Backpack" }, progression.items.backpacks)
+					_equip(_best(progression.items.masks, cfg.progression and cfg.progression.targetbuild), "mask", { "Accessory" }, progression.items.masks)
+					_equip(_best(progression.items.sprinklers), "sprinkler", { "Sprinkler" }, progression.items.sprinklers)
+					_equip(_best(progression.items.gliders), "glider", { "Parachute" }, progression.items.gliders)
 				end
 				-- Next gear from the same floor, refreshed every Handle round
 				local _routeItems = {}
@@ -69891,6 +69892,7 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 					for _, _n in ipairs(_routeItems) do if not table.find(progression.items.backpacks, _n) then table.insert(_re, _n) end end
 					_routeItems = _re
 				end
+				local _nextFound = false
 				for _, _it in ipairs(_routeItems) do
 					local _grp, _list = nil, nil
 					for _gk, _gl in pairs(progression.items) do if table.find(_gl, _it) then _grp, _list = _gk, _gl break end end
@@ -69902,10 +69904,12 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 								logger.log("Progression: next gear is", _it, "- equipped/owned floor in", _grp, "is tier", _floor)
 							end
 							state.legacyNextItem = _it
+							_nextFound = true
 							break
 						end
 					end
 				end
+				if not _nextFound then state.legacyNextItem = nil end
 			end
 			-- Mother Bear done but flag stale: clear it here, MotherBearFeedStep
 			-- only runs inside playbook Step which has its own early returns.
@@ -70076,7 +70080,7 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 						local eggPackage = { Category = "Eggs", Type = "Basic", Amount = 1 }
 
 						local gearReserve = 0 local gearReserveItem = nil
-						do local _r = progression:Route() for _, _ri in ipairs(_r) do if _ri.Type == "Purchase" then for _, _it in ipairs(type(_ri.Data) == "table" and _ri.Data or { _ri.Data }) do local _owned = false for _, _k in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do for _, _o in pairs(playerData[_k] or {}) do if _o == _it then _owned = true break end end if _owned then break end end if not _owned then local _shop = nil for _, _ch in ipairs(workspace.Shops:GetChildren()) do local _items = _ch:FindFirstChild("Items") if _items and _items:FindFirstChild(_it) then _shop = _ch.Name break end end local _acc = _shop == "BasicShop" or (_shop == "ProShop" and state.bees >= 10) or (_shop == "Mountaintop" and state.bees >= 25) or (_shop == "DiamondMaskShop" and state.bees >= 15) or (_shop == "BlueHQ" and state.bluehq) or (_shop == "RedHQ" and state.redhq) or (_shop == "Petal Shop" and state.bees >= 35) or (_shop == "DapperPlanterShop" and state.bees >= 10) or (_shop == "BadgeBearersGuild" and state.bees >= 15) or (_shop == "MasterRoomShop" and state.bees >= 15) or (_shop == "CoconutShop" and state.bees >= 35) or (_shop == "GummyBearShop" and state.bees >= 15) or (_shop == "LavaShop" and cfg.vars.movement == "Tween") if _acc then local _grp = nil for _gk, _gl in pairs(progression.items) do if table.find(_gl, _it) then _grp = _gk break end end local _cat = _grp and progression:ResolveCategory(_grp, _it, playerData) or "Accessory" local _c = secureCall(gameApi.ItemPackages.GetCost, { Type = _it, Category = _cat }, playerData) local _cl = (type(_c) == "table" and not _c[1]) and { _c } or (_c or {}) local _matsOk = true for _, _cp in ipairs(_cl) do if _cp.Category ~= "Honey" and not secureCall(gameApi.ItemPackages.PlayerHas, _cp, playerData) and not ({ Gumdrops = true, Oil = true, Enzymes = true, Glue = true, RedExtract = true, BlueExtract = true, SoftWax = true, HardWax = true, SwirledWax = true, CausticWax = true, Turpentine = true })[_cp.Type] then _matsOk = false break end end if _matsOk then for _, _cp in ipairs(_cl) do if _cp.Category == "Honey" then gearReserve = _cp.Amount gearReserveItem = _it break end end end end end if gearReserve > 0 then break end end end if gearReserve > 0 then break end end end
+						do local _r = progression:Route() for _, _ri in ipairs(_r) do if _ri.Type == "Purchase" then for _, _it in ipairs(type(_ri.Data) == "table" and _ri.Data or { _ri.Data }) do local _owned = false for _, _k in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do for _, _o in pairs(playerData[_k] or {}) do if _o == _it then _owned = true break end end if _owned then break end end if not _owned and localPlayer.Character and localPlayer.Character:FindFirstChild(_it) then _owned = true end if not _owned then local _shop = nil for _, _ch in ipairs(workspace.Shops:GetChildren()) do local _items = _ch:FindFirstChild("Items") if _items and _items:FindFirstChild(_it) then _shop = _ch.Name break end end local _acc = _shop == "BasicShop" or (_shop == "ProShop" and state.bees >= 10) or (_shop == "Mountaintop" and state.bees >= 25) or (_shop == "DiamondMaskShop" and state.bees >= 15) or (_shop == "BlueHQ" and state.bluehq) or (_shop == "RedHQ" and state.redhq) or (_shop == "Petal Shop" and state.bees >= 35) or (_shop == "DapperPlanterShop" and state.bees >= 10) or (_shop == "BadgeBearersGuild" and state.bees >= 15) or (_shop == "MasterRoomShop" and state.bees >= 15) or (_shop == "CoconutShop" and state.bees >= 35) or (_shop == "GummyBearShop" and state.bees >= 15) or (_shop == "LavaShop" and cfg.vars.movement == "Tween") if _acc then local _grp = nil for _gk, _gl in pairs(progression.items) do if table.find(_gl, _it) then _grp = _gk break end end local _cat = _grp and progression:ResolveCategory(_grp, _it, playerData) or "Accessory" local _c = secureCall(gameApi.ItemPackages.GetCost, { Type = _it, Category = _cat }, playerData) local _cl = (type(_c) == "table" and not _c[1]) and { _c } or (_c or {}) local _matsOk = true for _, _cp in ipairs(_cl) do if _cp.Category ~= "Honey" and not secureCall(gameApi.ItemPackages.PlayerHas, _cp, playerData) and not ({ Gumdrops = true, Oil = true, Enzymes = true, Glue = true, RedExtract = true, BlueExtract = true, SoftWax = true, HardWax = true, SwirledWax = true, CausticWax = true, Turpentine = true })[_cp.Type] then _matsOk = false break end end if _matsOk then for _, _cp in ipairs(_cl) do if _cp.Category == "Honey" then gearReserve = _cp.Amount gearReserveItem = _it break end end end end end if gearReserve > 0 then break end end end if gearReserve > 0 then break end end end
 						local eggPrice = secureCall(gameApi.ItemPackages.GetCost, eggPackage, playerData).Amount or 0
 						if gearReserve > 0 and localPlayer.CoreStats.Honey.Value - eggPrice < gearReserve then logger.log("Progression: saving honey for gear before buying more eggs:", gearReserveItem, gearReserve) elseif gameApi:CanBuy(playerData, nil, eggPackage) then
 							logger.log("Buying basic eggs")
@@ -70452,6 +70456,7 @@ if not progression._equipBestAt or os.clock() - progression._equipBestAt > 60 th
 									end
 								end
 								isOwnedAlready = (ownedIndex ~= nil and ownedIndex >= itemIndex)
+								if not isOwnedAlready then local _wornNames = {} local _wch = localPlayer.Character if _wch then for _, _wc in ipairs(_wch:GetChildren()) do _wornNames[_wc.Name] = true end end local _wet = gameApi:Cache("EquippedCollector") if _wet then _wornNames[_wet] = true end local _wes = gameApi:Cache("EquippedSprinkler") if _wes then _wornNames[_wes] = true end for _wi, _wn in ipairs(itemList) do if _wornNames[_wn] and _wi >= itemIndex and (not lane or not progression.gearLanes[_wn] or progression.gearLanes[_wn] == lane) and (not ownedIndex or _wi > ownedIndex) then ownedIndex = _wi isOwnedAlready = true end end end
 							if itemGroup == "backpacks" and isOwnedAlready and ownedIndex and ownedIndex > itemIndex and not progression._bagDiagLogged then progression._bagDiagLogged = true local _bags = {} for _, _k in ipairs(keys) do for _, _o in pairs(playerData[_k] or {}) do if table.find(itemList, _o) then table.insert(_bags, _o) end end end logger.log("Progression: backpack owned check", nextItem, "ownedIndex", ownedIndex, "bags:", table.concat(_bags, ", ")) end
 							if isOwnedAlready and ownedIndex then local _eqIdx = 0 local _eqKnown = false local _ch = localPlayer.Character if itemGroup == "tools" then local _eqName = gameApi:Cache("EquippedCollector") _eqKnown = true if _eqName then local _i = table.find(itemList, _eqName) if _i and (_i < itemIndex or not lane or not progression.gearLanes[_eqName] or progression.gearLanes[_eqName] == lane) then _eqIdx = _i end end elseif itemGroup == "sprinklers" then local _eqName = gameApi:Cache("EquippedSprinkler") _eqKnown = true if _eqName then _eqIdx = table.find(itemList, _eqName) or 0 end elseif _ch then _eqKnown = true for _i, _bn in ipairs(itemList) do if _ch:FindFirstChild(_bn) and (_i < itemIndex or not lane or not progression.gearLanes[_bn] or progression.gearLanes[_bn] == lane) then _eqIdx = _i end end end progression._equipRetry = progression._equipRetry or {} local _ownedName = itemList[ownedIndex] local _key = itemGroup .. ":" .. _ownedName if _eqIdx >= ownedIndex then progression._equipRetry[_key] = nil elseif _eqKnown and _eqIdx < itemIndex then local _rt = progression._equipRetry[_key] if not _rt then _rt = { n = 0, at = 0 } progression._equipRetry[_key] = _rt end if _rt.n > 0 and os.clock() - _rt.at > 3 then isOwnedAlready = false if not _rt.logged then _rt.logged = true logger.log("Progression: equipped gear is below", nextItem, "and equip of", _ownedName, "failed after recheck - treating as not owned") end elseif _rt.n == 0 and os.clock() - _rt.at > 3 then _rt.at = os.clock() _rt.n = _rt.n + 1 pcall(function() gameApi:Event("ItemPackageEvent", "Equip", { Type = _ownedName, Category = itemCategory }) if itemGroup == "backpacks" then gameApi:Event("ItemPackageEvent", "Equip", { Type = _ownedName, Category = itemCategory == "Accessory" and "Backpack" or "Accessory" }) end end) logger.log("Progression: owned but not equipped", _ownedName, "- equipping and rechecking next scan, attempt", _rt.n) end end end
 							if isOwnedAlready and ownedIndex and ownedIndex > itemIndex then
@@ -73082,7 +73087,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-20 10:14") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-20 10:22") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
