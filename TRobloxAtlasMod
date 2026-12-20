@@ -69,6 +69,23 @@ local VirtualUser = getService("VirtualUser")
 local RunService = getService("RunService")
 local Lighting = getService("Lighting")
 
+task.spawn(function()
+	local _wdStart = os.clock()
+	while os.clock() - _wdStart < 150 do
+		local _ok, _loaded = pcall(function()
+			local _screen = localPlayer.PlayerGui:FindFirstChild("LoadingScreenGui")
+			return _screen ~= nil and not _screen.LoadingMessage.Visible
+		end)
+		if _ok and _loaded then return end
+		if os.clock() - _wdStart > 120 then
+			warn("[Atlas] Stuck on Loading screen for 2 minutes, hopping server")
+			pcall(function() game:GetService("TeleportService"):Teleport(game.PlaceId, localPlayer) end)
+			return
+		end
+		task.wait(2)
+	end
+end)
+
 while not localPlayer.PlayerGui:FindFirstChild("LoadingScreenGui") or localPlayer.PlayerGui.LoadingScreenGui.LoadingMessage.Visible do
 	RunService.Heartbeat:Wait()
 end
@@ -3869,7 +3886,14 @@ end))
 		end
 	end
 
+	local _logSeen = {}
 	logger.log = function(...)
+		local _parts = {}
+		for _i = 1, select("#", ...) do _parts[_i] = tostring(select(_i, ...)) end
+		local _key = table.concat(_parts, " ")
+		local _now = os.clock()
+		if _logSeen[_key] and _now - _logSeen[_key] < 600 then return end
+		_logSeen[_key] = _now
 		logger.print("Info", Color3.fromRGB(255, 255, 255), ...)
 	end
 
@@ -46744,8 +46768,14 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							if itemKind ~= "Eggs" then
 								local ipairs_2 = ipairs
 								local inventoryKey = itemKind == "Accessory" and "Accessories" or itemKind .. "s"
+								local _ownedList = {}
+								for _, _k in ipairs({ inventoryKey, "Backpacks", "Accessories" }) do
+									for _, _o in pairs(playerCache[_k] or {}) do if type(_o) == "string" then table.insert(_ownedList, _o) end end
+								end
+								local _ch = localPlayer.Character
+								if _ch then for _, _c in ipairs(_ch:GetChildren()) do table.insert(_ownedList, _c.Name) end end
 
-								for _, ownedItem in ipairs_2(playerCache[inventoryKey]) do
+								for _, ownedItem in ipairs_2(_ownedList) do
 									local ownedItemIndex = table.find(itemList, ownedItem)
 									local sameLane = not lane or (remoteData.gearLanes and remoteData.gearLanes[ownedItem] == lane)
 									local sameTool = not exactTool or ownedItem == purchaseItem
@@ -69801,6 +69831,96 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 			local ipairs_ = ipairs
 			local route = progression:Route()
 			local honeyLocked = state.bluePlaybook and state.bluePlaybook:IsHoneyLocked(playerData) or false
+			-- Gear floor at Handle start (2026-12-20): equip-best and Next gear
+			-- used to live inside the Purchase route, so Mother Bear priority or
+			-- slot buying starved them: mountain bag stayed unequipped and the
+			-- Next gear label went stale (Hiking Boots while wearing better).
+			do
+				local _owned = {}
+				for _, _k in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do
+					for _kk, _vv in pairs(playerData[_k] or {}) do
+						if type(_vv) == "string" then _owned[_vv] = true end
+						if type(_kk) == "string" and _vv == true then _owned[_kk] = true end
+					end
+				end
+				local _worn = {}
+				local _ch = localPlayer.Character
+				if _ch then for _, _c in ipairs(_ch:GetChildren()) do _worn[_c.Name] = true end end
+				local _eqTool = gameApi:Cache("EquippedCollector")
+				local _eqSpr = gameApi:Cache("EquippedSprinkler")
+				if _eqTool then _worn[_eqTool] = true end
+				if _eqSpr then _worn[_eqSpr] = true end
+				-- worn gear is proof of ownership even if the owned list lags
+				for _n in pairs(_worn) do _owned[_n] = true end
+				local function _best(list, lane)
+					local _b, _bi = nil, 0
+					for _i, _n in ipairs(list or {}) do
+						if _owned[_n] and (not lane or not progression.gearLanes[_n] or progression.gearLanes[_n] == lane) and _i > _bi then _b, _bi = _n, _i end
+					end
+					return _b, _bi
+				end
+				if not progression._equipBestAt or os.clock() - progression._equipBestAt > 60 then
+					progression._equipBestAt = os.clock()
+					local function _equip(name, kind, cats)
+						if name and not _worn[name] then
+							for _, _cat in ipairs(cats) do
+								pcall(function() gameApi:Event("ItemPackageEvent", "Equip", { Type = name, Category = _cat }) end)
+							end
+							logger.log("Progression: equipping best", kind, name)
+						end
+					end
+					_equip(_best(progression.items.guards, "Left"), "guard", { "Accessory" })
+					_equip(_best(progression.items.guards, "Right"), "guard", { "Accessory" })
+					_equip(_best(progression.items.belts), "belt", { "Accessory" })
+					_equip(_best(progression.items.boots), "boots", { "Accessory" })
+					_equip(_best(progression.items.backpacks), "backpack", { "Accessory", "Backpack" })
+					_equip(_best(progression.items.masks, cfg.progression and cfg.progression.targetbuild), "mask", { "Accessory" })
+					_equip(_best(progression.items.sprinklers), "sprinkler", { "Sprinkler" })
+					_equip(_best(progression.items.gliders), "glider", { "Parachute" })
+				end
+				-- Next gear from the same floor, refreshed every Handle round
+				local _routeItems = {}
+				for _, _rs in ipairs(route) do
+					if _rs.Type == "Purchase" then
+						for _, _it in ipairs(type(_rs.Data) == "table" and _rs.Data or { _rs.Data }) do table.insert(_routeItems, _it) end
+					end
+				end
+				if cfg.progression and cfg.progression.targetbuild ~= "Custom" then
+					local _re = {}
+					for _, _n in ipairs(progression.items.backpacks) do if table.find(_routeItems, _n) then table.insert(_re, _n) end end
+					for _, _n in ipairs(_routeItems) do if not table.find(progression.items.backpacks, _n) then table.insert(_re, _n) end end
+					_routeItems = _re
+				end
+				for _, _it in ipairs(_routeItems) do
+					local _grp, _list = nil, nil
+					for _gk, _gl in pairs(progression.items) do if table.find(_gl, _it) then _grp, _list = _gk, _gl break end end
+					if _list and _grp ~= "planters" then
+						local _idx = table.find(_list, _it)
+						local _, _floor = _best(_list, progression.gearLanes[_it])
+						if _idx and _idx > _floor then
+							if state.legacyNextItem ~= _it then
+								logger.log("Progression: next gear is", _it, "- equipped/owned floor in", _grp, "is tier", _floor)
+							end
+							state.legacyNextItem = _it
+							break
+						end
+					end
+				end
+			end
+			-- Mother Bear done but flag stale: clear it here, MotherBearFeedStep
+			-- only runs inside playbook Step which has its own early returns.
+			if state.motherBearPriority then
+				local _motherActive = false
+				local _motherSet = {}
+				for _, _n in ipairs(questData.motherbear or {}) do _motherSet[_n] = true end
+				for _, _q in ipairs(playerData.Quests and playerData.Quests.Active or {}) do
+					if _motherSet[_q.Name] then _motherActive = true break end
+				end
+				if not _motherActive then
+					state.motherBearPriority = false
+					logger.log("Progression: Mother Bear priority cleared - no active Mother Bear quest")
+				end
+			end
 			if state.motherBearPriority then return end
 
 			for _, routeStep in ipairs_(route) do
@@ -72962,7 +73082,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-17 08:45") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-20 10:14") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -73152,6 +73272,9 @@ do
    syncSwitch("Feed Bees", true, cfg.autoquest, "feedbees")
    syncSwitch("Level Up Bees", true, cfg.autoquest, "levelbees")
    syncSwitch("Auto Quest", true, cfg.autoquest, "enabled")
+   syncSwitch("Do Xmas Quests", true, cfg.autoquest, "xmas")
+   syncSwitch("Auto Bee Bear", true, cfg.autoquest, "beebear")
+   syncSwitch("Auto Gummy Bear", true, cfg.autoquest, "gummybear")
    syncSwitch("Farm Pollen", true, cfg.autoquest, "pollen")
    syncSwitch("Farm Goo", true, cfg.autoquest, "goo")
    syncSwitch("Farm Mobs", true, cfg.autoquest, "mobs")
@@ -75511,33 +75634,34 @@ which bees and get all 3 targets if
 				questSettingsFolder.AddDropdown("Goo Method", { "Passive", "Gumdrops" }, nil, nil, "autoquest", "goomethod")
 
 				if state.beesmas then
-					questSettingsFolder.AddSwitch("Do Xmas Quests", nil, "autoquest", "xmas")
+					controls["Do Xmas Quests"] = questSettingsFolder.AddSwitch("Do Xmas Quests", nil, "autoquest", "xmas")
 				end
 
-				questSettingsFolder.AddSwitch("Farm Pollen", nil, "autoquest", "pollen")
-				questSettingsFolder.AddSwitch("Farm Goo", nil, "autoquest", "goo")
-				questSettingsFolder.AddSwitch("Farm Mobs", nil, "autoquest", "mobs")
+				controls["Farm Pollen"] = questSettingsFolder.AddSwitch("Farm Pollen", nil, "autoquest", "pollen")
+				controls["Farm Goo"] = questSettingsFolder.AddSwitch("Farm Goo", nil, "autoquest", "goo")
+				controls["Farm Mobs"] = questSettingsFolder.AddSwitch("Farm Mobs", nil, "autoquest", "mobs")
 
 				controls["Farm Ants"] = questSettingsFolder.AddSwitch("Farm Ants", function(n)
 					watchFlowers(n)
 				end, "autoquest", "ants")
 
-				questSettingsFolder.AddSwitch("Farm Rage Tokens", nil, "autoquest", "ragetokens")
-				questSettingsFolder.AddSwitch("Farm Puffshrooms", nil, "autoquest", "puffshrooms")
-				questSettingsFolder.AddSwitch("Farm Blooms", nil, "autoquest", "blooms")
+				controls["Farm Rage Tokens"] = questSettingsFolder.AddSwitch("Farm Rage Tokens", nil, "autoquest", "ragetokens")
+				controls["Farm Puffshrooms"] = questSettingsFolder.AddSwitch("Farm Puffshrooms", nil, "autoquest", "puffshrooms")
+				controls["Farm Blooms"] = questSettingsFolder.AddSwitch("Farm Blooms", nil, "autoquest", "blooms")
 
 				controls["Do Duped Tokens"] = questSettingsFolder.AddSwitch("Do Duped Tokens", function(n)
 					watchDupedTokens(n)
 					watchAlerts(n)
 				end, "autoquest", "dupedtokens")
 
-				questSettingsFolder.AddSwitch("Do Wind Shrine", nil, "autoquest", "windshrine")
-				questSettingsFolder.AddSwitch("Do Memory Match", nil, "autoquest", "memorymatch")
-				questSettingsFolder.AddSwitch("Share Jelly Beans", nil, "autoquest", "sharebeans")
-				questSettingsFolder.AddSwitch("Craft Items", nil, "autoquest", "craft")
-				questSettingsFolder.AddSwitch("Use Toys", nil, "autoquest", "toys")
-				questSettingsFolder.AddSwitch("Use Tools", nil, "autoquest", "tools")
+				controls["Do Wind Shrine"] = questSettingsFolder.AddSwitch("Do Wind Shrine", nil, "autoquest", "windshrine")
+				controls["Do Memory Match"] = questSettingsFolder.AddSwitch("Do Memory Match", nil, "autoquest", "memorymatch")
+				controls["Share Jelly Beans"] = questSettingsFolder.AddSwitch("Share Jelly Beans", nil, "autoquest", "sharebeans")
+				controls["Craft Items"] = questSettingsFolder.AddSwitch("Craft Items", nil, "autoquest", "craft")
+				controls["Use Toys"] = questSettingsFolder.AddSwitch("Use Toys", nil, "autoquest", "toys")
+				controls["Use Tools"] = questSettingsFolder.AddSwitch("Use Tools", nil, "autoquest", "tools")
 				controls["Auto Quest Planters"] = questSettingsFolder.AddSwitch("Plant Planters", nil, "autoquest", "planters")
+				controls["Plant Planters"] = controls["Auto Quest Planters"]
 
 				questSettingsFolder.AddDropdown("Allowed Planters", {
 					"Paper Planter",
@@ -75556,8 +75680,8 @@ which bees and get all 3 targets if
 				questSettingsFolder.Toggle(true, true)
 
 				if state.beesmas then
-					mainQuestFolder.AddSwitch("Auto Bee Bear", nil, "autoquest", "beebear")
-					mainQuestFolder.AddSwitch("Auto Gummy Bear", nil, "autoquest", "gummybear")
+					controls["Auto Bee Bear"] = mainQuestFolder.AddSwitch("Auto Bee Bear", nil, "autoquest", "beebear")
+					controls["Auto Gummy Bear"] = mainQuestFolder.AddSwitch("Auto Gummy Bear", nil, "autoquest", "gummybear")
 					mainQuestFolder.AddSwitch("Auto Stick Bug", nil, "autoquest", "stickbug", { Tween = true })
 				end
 
@@ -75587,10 +75711,10 @@ which bees and get all 3 targets if
 				end
 
 				repeatQuestFolder.Toggle(true, true)
-				feedFolder.AddSwitch("Feed Bees", nil, "autoquest", "feedbees")
-				feedFolder.AddSwitch("Level Up Bees", nil, "autoquest", "levelbees")
-				feedFolder.AddSwitch("Purchase Treats To Level Up", nil, "autoquest", "treats")
-				feedFolder.AddSwitch("Use Royal Jelly", nil, "autoquest", "rj")
+				controls["Feed Bees"] = feedFolder.AddSwitch("Feed Bees", nil, "autoquest", "feedbees")
+				controls["Level Up Bees"] = feedFolder.AddSwitch("Level Up Bees", nil, "autoquest", "levelbees")
+				controls["Purchase Treats To Level Up"] = feedFolder.AddSwitch("Purchase Treats To Level Up", nil, "autoquest", "treats")
+				controls["Use Royal Jelly"] = feedFolder.AddSwitch("Use Royal Jelly", nil, "autoquest", "rj")
 
 				feedFolder.AddDropdown("Allowed Bees To RJ", {
 					"BasicBee",
