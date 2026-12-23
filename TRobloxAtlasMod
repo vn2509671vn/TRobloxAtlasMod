@@ -1385,6 +1385,46 @@ gameApi.Event = function(api, eventName, ...)
 	return remote:FireServer(...)
 end
 
+-- Until Bee Type guard (2026-12-23): see build_patch notes. Scan once,
+-- log every Roll*/BeeType key the player cache exposes, then clear the
+-- candidate keys before any Royal Jelly use Atlas controls.
+state.clearAutoJellyBeeType = function()
+	if not state._autoJellyScanDone then
+		state._autoJellyScanDone = true
+		local found = {}
+		local okScan, cacheData = pcall(function() return gameApi:Cache() end)
+		if okScan and type(cacheData) == "table" then
+			local seen = {}
+			local function scan(tbl, path, depth)
+				if depth > 4 or seen[tbl] then return end
+				seen[tbl] = true
+				for k, v in pairs(tbl) do
+					if type(k) == "string" and (string.find(k, "Roll") or string.find(k, "BeeType")) then
+						if type(v) == "boolean" or type(v) == "string" or type(v) == "number" then
+							table.insert(found, path .. k .. "=" .. tostring(v))
+						end
+					end
+					if type(v) == "table" then scan(v, path .. tostring(k) .. ".", depth + 1) end
+				end
+			end
+			scan(cacheData, "", 0)
+		end
+		if #found > 0 then
+			logger.log("Auto-Jelly settings in cache:", table.concat(found, ", "))
+		else
+			logger.log("Auto-Jelly settings in cache: no Roll/BeeType keys found")
+		end
+	end
+	gameApi:Event("PlayerSettingsEvent", "RollToBeeType", false)
+	gameApi:Event("PlayerSettingsEvent", "UntilBeeType", false)
+end
+state.clearAutoJellySettings = function(keepMutation)
+	gameApi:Event("PlayerSettingsEvent", "RollToLegendary", false)
+	gameApi:Event("PlayerSettingsEvent", "RollToMythic", false)
+	gameApi:Event("PlayerSettingsEvent", "RollToMutation", keepMutation == true)
+	gameApi:Event("PlayerSettingsEvent", "RollToGifted", false)
+	state.clearAutoJellyBeeType()
+end
 gameApi.CanBuy = function(api, item, costs, v29)
 	if not costs then
 		costs = secureCall(api.ItemPackages.GetCost, v29, item)
@@ -45026,10 +45066,7 @@ do
 					return
 				end
 
-				gameApi:Event("PlayerSettingsEvent", "RollToLegendary", false)
-				gameApi:Event("PlayerSettingsEvent", "RollToMythic", false)
-				gameApi:Event("PlayerSettingsEvent", "RollToMutation", false)
-				gameApi:Event("PlayerSettingsEvent", "RollToGifted", false)
+				state.clearAutoJellySettings(false)
 				if not (cell.CellType.Value ~= "BasicBee" or not cell:FindFirstChild("GiftedCell")) then
 					finished = true
 					return
@@ -45121,7 +45158,7 @@ do
 				end
 
 				if cfg.hive.feedtype == "Royal Jelly" then
-					gameApi:Event("PlayerSettingsEvent", "RollToMutation", true)
+					state.clearAutoJellySettings(true)
 				end
 
 				if cfg.hive.feedtype == "Royal Jelly" then
@@ -45402,6 +45439,7 @@ do
 					finished = true
 					return
 				end
+				state.clearAutoJellySettings(false)
 				inventory.time["Royal Jelly"] = nil
 				if not inventory:Has({ ["Royal Jelly"] = 1 }) then
 					finished = true
@@ -46774,6 +46812,10 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 								end
 								local _ch = localPlayer.Character
 								if _ch then for _, _c in ipairs(_ch:GetChildren()) do table.insert(_ownedList, _c.Name) end end
+								local _eqTool = gameApi:Cache("EquippedCollector")
+								if _eqTool then table.insert(_ownedList, _eqTool) end
+								local _eqSpr = gameApi:Cache("EquippedSprinkler")
+								if _eqSpr then table.insert(_ownedList, _eqSpr) end
 
 								for _, ownedItem in ipairs_2(_ownedList) do
 									local ownedItemIndex = table.find(itemList, ownedItem)
@@ -55946,6 +55988,8 @@ end
 				end
 			end
 
+			if not isOwned and localPlayer.Character and localPlayer.Character:FindFirstChild(label) then isOwned = true end
+
 			if not isOwned then
 				controls["Auto Honey Mask"].Set(false)
 				controls["Auto RBC Mask"].Set(false)
@@ -56006,6 +56050,8 @@ end
 					break
 				end
 			end
+
+			if not isOwned and (gameApi:Cache("EquippedCollector") == label or (localPlayer.Character and localPlayer.Character:FindFirstChild(label))) then isOwned = true end
 
 			if not isOwned then
 				logger.warn(label, "is not owned")
@@ -64411,6 +64457,9 @@ do
 	end
 
 	function roboRepair:CollectorOwned(label)
+		if gameApi:Cache("EquippedCollector") == label then return true end
+		local _ch = localPlayer.Character
+		if _ch and _ch:FindFirstChild(label) then return true end
 		for _, owned in ipairs(gameApi:Cache("Collectors") or {}) do
 			if owned == label then
 				return true
@@ -66460,10 +66509,7 @@ do
 								end
 
 								questData:Status("Auto Quest: Using Royal Jelly on bee at", v139.Col, v139.Row)
-								gameApi:Event("PlayerSettingsEvent", "RollToLegendary", false)
-								gameApi:Event("PlayerSettingsEvent", "RollToMythic", false)
-								gameApi:Event("PlayerSettingsEvent", "RollToMutation", false)
-								gameApi:Event("PlayerSettingsEvent", "RollToGifted", false)
+								state.clearAutoJellySettings(false)
 
 								if distanceTo(localPlayer.SpawnPos.Value.Position, true) > 9 then
 									goTo(localPlayer.SpawnPos.Value.Position, "Hive")
@@ -70080,7 +70126,7 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 						local eggPackage = { Category = "Eggs", Type = "Basic", Amount = 1 }
 
 						local gearReserve = 0 local gearReserveItem = nil
-						do local _r = progression:Route() for _, _ri in ipairs(_r) do if _ri.Type == "Purchase" then for _, _it in ipairs(type(_ri.Data) == "table" and _ri.Data or { _ri.Data }) do local _owned = false for _, _k in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do for _, _o in pairs(playerData[_k] or {}) do if _o == _it then _owned = true break end end if _owned then break end end if not _owned and localPlayer.Character and localPlayer.Character:FindFirstChild(_it) then _owned = true end if not _owned then local _shop = nil for _, _ch in ipairs(workspace.Shops:GetChildren()) do local _items = _ch:FindFirstChild("Items") if _items and _items:FindFirstChild(_it) then _shop = _ch.Name break end end local _acc = _shop == "BasicShop" or (_shop == "ProShop" and state.bees >= 10) or (_shop == "Mountaintop" and state.bees >= 25) or (_shop == "DiamondMaskShop" and state.bees >= 15) or (_shop == "BlueHQ" and state.bluehq) or (_shop == "RedHQ" and state.redhq) or (_shop == "Petal Shop" and state.bees >= 35) or (_shop == "DapperPlanterShop" and state.bees >= 10) or (_shop == "BadgeBearersGuild" and state.bees >= 15) or (_shop == "MasterRoomShop" and state.bees >= 15) or (_shop == "CoconutShop" and state.bees >= 35) or (_shop == "GummyBearShop" and state.bees >= 15) or (_shop == "LavaShop" and cfg.vars.movement == "Tween") if _acc then local _grp = nil for _gk, _gl in pairs(progression.items) do if table.find(_gl, _it) then _grp = _gk break end end local _cat = _grp and progression:ResolveCategory(_grp, _it, playerData) or "Accessory" local _c = secureCall(gameApi.ItemPackages.GetCost, { Type = _it, Category = _cat }, playerData) local _cl = (type(_c) == "table" and not _c[1]) and { _c } or (_c or {}) local _matsOk = true for _, _cp in ipairs(_cl) do if _cp.Category ~= "Honey" and not secureCall(gameApi.ItemPackages.PlayerHas, _cp, playerData) and not ({ Gumdrops = true, Oil = true, Enzymes = true, Glue = true, RedExtract = true, BlueExtract = true, SoftWax = true, HardWax = true, SwirledWax = true, CausticWax = true, Turpentine = true })[_cp.Type] then _matsOk = false break end end if _matsOk then for _, _cp in ipairs(_cl) do if _cp.Category == "Honey" then gearReserve = _cp.Amount gearReserveItem = _it break end end end end end if gearReserve > 0 then break end end end if gearReserve > 0 then break end end end
+						do local _r = progression:Route() for _, _ri in ipairs(_r) do if _ri.Type == "Purchase" then for _, _it in ipairs(type(_ri.Data) == "table" and _ri.Data or { _ri.Data }) do local _owned = false for _, _k in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do for _, _o in pairs(playerData[_k] or {}) do if _o == _it then _owned = true break end end if _owned then break end end if not _owned then local _wornN = {} local _wch = localPlayer.Character if _wch then for _, _wc in ipairs(_wch:GetChildren()) do _wornN[_wc.Name] = true end end local _wet = gameApi:Cache("EquippedCollector") if _wet then _wornN[_wet] = true end local _wes = gameApi:Cache("EquippedSprinkler") if _wes then _wornN[_wes] = true end for _gk2, _gl2 in pairs(progression.items) do local _idx2 = table.find(_gl2, _it) if _idx2 then for _wi2, _wn2 in ipairs(_gl2) do if _wi2 >= _idx2 and (not progression.gearLanes[_it] or not progression.gearLanes[_wn2] or progression.gearLanes[_wn2] == progression.gearLanes[_it]) and (not (progression.endgameTools and progression.endgameTools[_it]) or _wn2 == _it) and (_wornN[_wn2] or (function() for _, _k2 in ipairs({ "Accessories", "Backpacks", "Collectors", "Sprinklers", "Parachutes" }) do for _, _o2 in pairs(playerData[_k2] or {}) do if _o2 == _wn2 then return true end end end return false end)()) then _owned = true break end end break end end end if not _owned then local _shop = nil for _, _ch in ipairs(workspace.Shops:GetChildren()) do local _items = _ch:FindFirstChild("Items") if _items and _items:FindFirstChild(_it) then _shop = _ch.Name break end end local _acc = _shop == "BasicShop" or (_shop == "ProShop" and state.bees >= 10) or (_shop == "Mountaintop" and state.bees >= 25) or (_shop == "DiamondMaskShop" and state.bees >= 15) or (_shop == "BlueHQ" and state.bluehq) or (_shop == "RedHQ" and state.redhq) or (_shop == "Petal Shop" and state.bees >= 35) or (_shop == "DapperPlanterShop" and state.bees >= 10) or (_shop == "BadgeBearersGuild" and state.bees >= 15) or (_shop == "MasterRoomShop" and state.bees >= 15) or (_shop == "CoconutShop" and state.bees >= 35) or (_shop == "GummyBearShop" and state.bees >= 15) or (_shop == "LavaShop" and cfg.vars.movement == "Tween") if _acc then local _grp = nil for _gk, _gl in pairs(progression.items) do if table.find(_gl, _it) then _grp = _gk break end end local _cat = _grp and progression:ResolveCategory(_grp, _it, playerData) or "Accessory" local _c = secureCall(gameApi.ItemPackages.GetCost, { Type = _it, Category = _cat }, playerData) local _cl = (type(_c) == "table" and not _c[1]) and { _c } or (_c or {}) local _matsOk = true for _, _cp in ipairs(_cl) do if _cp.Category ~= "Honey" and not secureCall(gameApi.ItemPackages.PlayerHas, _cp, playerData) and not ({ Gumdrops = true, Oil = true, Enzymes = true, Glue = true, RedExtract = true, BlueExtract = true, SoftWax = true, HardWax = true, SwirledWax = true, CausticWax = true, Turpentine = true })[_cp.Type] then _matsOk = false break end end if _matsOk then for _, _cp in ipairs(_cl) do if _cp.Category == "Honey" then gearReserve = _cp.Amount gearReserveItem = _it break end end end end end if gearReserve > 0 then break end end end if gearReserve > 0 then break end end end
 						local eggPrice = secureCall(gameApi.ItemPackages.GetCost, eggPackage, playerData).Amount or 0
 						if gearReserve > 0 and localPlayer.CoreStats.Honey.Value - eggPrice < gearReserve then logger.log("Progression: saving honey for gear before buying more eggs:", gearReserveItem, gearReserve) elseif gameApi:CanBuy(playerData, nil, eggPackage) then
 							logger.log("Buying basic eggs")
@@ -70118,10 +70164,7 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 
 						if not isGifted and inventory:Has({ ["Royal Jelly"] = 1 }) then
 							logger.log("Applying royal jelly to cell", k .. ",", k2)
-							gameApi:Event("PlayerSettingsEvent", "RollToLegendary", false)
-							gameApi:Event("PlayerSettingsEvent", "RollToMythic", false)
-							gameApi:Event("PlayerSettingsEvent", "RollToMutation", false)
-							gameApi:Event("PlayerSettingsEvent", "RollToGifted", false)
+							state.clearAutoJellySettings(false)
 
 							if distanceTo(localPlayer.SpawnPos.Value.Position, true) > 9 then
 								goTo(localPlayer.SpawnPos.Value.Position, "Hive")
@@ -70199,9 +70242,30 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 				return true
 			end
 									local function equipBestGear(routeData)
+				-- Worn gear is proof of ownership (2026-12-20 audit): the owned
+				-- lists can lag what is actually equipped, and equip-best must
+				-- never downgrade a slot/lane below the worn tier. Lane rule
+				-- matches the Handle gear floor: a different mask/guard lane
+				-- is not blocked, so deliberate cross-lane equips still work.
+				local wornSet = {}
+				do
+					local _wch = localPlayer.Character
+					if _wch then for _, _wc in ipairs(_wch:GetChildren()) do wornSet[_wc.Name] = true end end
+					local _wet = gameApi:Cache("EquippedCollector")
+					if _wet then wornSet[_wet] = true end
+					local _wes = gameApi:Cache("EquippedSprinkler")
+					if _wes then wornSet[_wes] = true end
+				end
+				local function wornHigher(list, idx, name)
+					for _wi, _wn in ipairs(list or {}) do
+						if wornSet[_wn] and _wi > idx and not (progression.gearLanes[_wn] and progression.gearLanes[name] and progression.gearLanes[_wn] ~= progression.gearLanes[name]) then return true end
+					end
+					return false
+				end
 				local function ownedSet(key)
 					local s = {}
 					for _, o in pairs(gameApi:Cache(key) or {}) do s[o] = true end
+					for _wn in pairs(wornSet) do s[_wn] = true end
 					return s
 				end
 				local function bestOwned(list, set)
@@ -70213,7 +70277,8 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 					local ch = localPlayer.Character
 					return ch ~= nil and ch:FindFirstChild(name) ~= nil
 				end
-				local function equipAcc(name, kind)
+				local function equipAcc(name, kind, list)
+					if name and list and wornHigher(list, table.find(list, name) or 0, name) then return end
 					if name and not isWorn(name) then
 						gameApi:Event("ItemPackageEvent", "Equip", { Type = name, Category = "Accessory" })
 						logger.log("Progression: equipping best", kind, name)
@@ -70224,12 +70289,12 @@ local pickUpgrade = (cfg.rbc.cogupgrades or cfg.rbc.goodcogupgrades) and not chi
 				for _, gname in ipairs(progression.items.guards or {}) do
 					if acc[gname] then bestGuards[progression.gearLanes[gname] or gname] = gname end
 				end
-				for _, gname in pairs(bestGuards) do equipAcc(gname, "guard") end
-				equipAcc(bestOwned(progression.items.belts, acc), "belt")
-				equipAcc(bestOwned(progression.items.boots, acc), "boots")
+				for _, gname in pairs(bestGuards) do equipAcc(gname, "guard", progression.items.guards) end
+				equipAcc(bestOwned(progression.items.belts, acc), "belt", progression.items.belts)
+				equipAcc(bestOwned(progression.items.boots, acc), "boots", progression.items.boots)
 local _bagSet = ownedSet("Backpacks") for _bn in pairs(ownedSet("Accessories")) do _bagSet[_bn] = true end
 				local bestBag = bestOwned(progression.items.backpacks, _bagSet)
-				if bestBag and not isWorn(bestBag) then
+				if bestBag and not isWorn(bestBag) and not wornHigher(progression.items.backpacks, table.find(progression.items.backpacks, bestBag) or 0, bestBag) then
 					gameApi:Event("ItemPackageEvent", "Equip", { Type = bestBag, Category = progression:ResolveCategory("backpacks", bestBag, playerData) })
 					logger.log("Progression: equipping best backpack", bestBag)
 				end
@@ -70239,17 +70304,17 @@ local _bagSet = ownedSet("Backpacks") for _bn in pairs(ownedSet("Accessories")) 
 					local mlane = progression.gearLanes[mname]
 					if acc[mname] and (not mlane or mlane == buildLane) and idx > bestMaskIdx then bestMask, bestMaskIdx = mname, idx end
 				end
-				if bestMask and not isWorn(bestMask) then
+				if bestMask and not isWorn(bestMask) and not wornHigher(progression.items.masks, bestMaskIdx, bestMask) then
 					logger.log("Progression: equipping best mask", bestMask)
 					pcall(equipAccessory, bestMask)
 				end
 				local bestSprinkler = bestOwned(progression.items.sprinklers, ownedSet("Sprinklers"))
-				if bestSprinkler and gameApi:Cache("EquippedSprinkler") ~= bestSprinkler then
+				if bestSprinkler and gameApi:Cache("EquippedSprinkler") ~= bestSprinkler and not wornHigher(progression.items.sprinklers, table.find(progression.items.sprinklers, bestSprinkler) or 0, bestSprinkler) then
 					gameApi:Event("ItemPackageEvent", "Equip", { Type = bestSprinkler, Category = "Sprinkler" })
 					logger.log("Progression: equipping best sprinkler", bestSprinkler)
 				end
 				local bestGlider = bestOwned(progression.items.gliders, ownedSet("Parachutes"))
-				if bestGlider and not isWorn(bestGlider) then
+				if bestGlider and not isWorn(bestGlider) and not wornHigher(progression.items.gliders, table.find(progression.items.gliders, bestGlider) or 0, bestGlider) then
 					gameApi:Event("ItemPackageEvent", "Equip", { Type = bestGlider, Category = "Parachute" })
 					logger.log("Progression: equipping best glider", bestGlider)
 				end
@@ -70260,7 +70325,7 @@ local _bagSet = ownedSet("Backpacks") for _bn in pairs(ownedSet("Accessories")) 
 					if routeData then for _, r in ipairs(routeData) do if r == tname then inRoute = true; break end end end
 					if inRoute and collectors[tname] and idx > bestToolIdx then bestTool, bestToolIdx = tname, idx end
 				end
-				if bestTool and gameApi:Cache("EquippedCollector") ~= bestTool then
+				if bestTool and gameApi:Cache("EquippedCollector") ~= bestTool and not wornHigher(progression.items.tools, bestToolIdx, bestTool) then
 					cfg.autoquest.oldtool = bestTool
 					saveConfig()
 					logger.log("Progression: equipping best tool", bestTool)
@@ -70825,6 +70890,21 @@ do
                 if owned and owned >= desired and sameLane and sameTool then return true end
             end
         end
+        -- Worn/equipped gear is owned too (2026-12-20): do not stall the
+        -- route on a Purchase step below the tier already being worn.
+        local _worn = {}
+        local _ch = localPlayer and localPlayer.Character
+        if _ch then for _, _c in ipairs(_ch:GetChildren()) do _worn[_c.Name] = true end end
+        local _et = gameApi:Cache("EquippedCollector")
+        if _et then _worn[_et] = true end
+        local _es = gameApi:Cache("EquippedSprinkler")
+        if _es then _worn[_es] = true end
+        for _name in pairs(_worn) do
+            local owned = table.find(family, _name)
+            local sameLane = not coloredGear[step.Item] or coloredGear[_name] == coloredGear[step.Item]
+            local sameTool = not endgame[step.Item] or _name == step.Item
+            if owned and owned >= desired and sameLane and sameTool then return true end
+        end
         return false
     end
 
@@ -71341,6 +71421,8 @@ do
  function p:HasDiamondMask(data)
   local d=data or gameApi:Cache()
   for _,acc in pairs((d and d.Accessories) or {}) do if acc=="Diamond Mask" then return true end end
+  local _ch=localPlayer.Character
+  if _ch and _ch:FindFirstChild("Diamond Mask") then return true end
   return false
  end
  function p:HasBlueSSA(data)
@@ -71571,6 +71653,7 @@ do
   gameApi:Event("PlayerSettingsEvent","RollToMythic",mythic==true)
   gameApi:Event("PlayerSettingsEvent","RollToMutation",mutation==true)
   gameApi:Event("PlayerSettingsEvent","RollToGifted",gifted==true)
+  state.clearAutoJellyBeeType()
  end
  function p:ResetRollSettings()
   if not self._rollSettingsDirty then return end
@@ -71579,6 +71662,7 @@ do
    for _,setting in ipairs({"RollToLegendary","RollToMythic","RollToMutation","RollToGifted"}) do
     gameApi:Event("PlayerSettingsEvent",setting,false)
    end
+   state.clearAutoJellyBeeType()
   end)
  end
  function p:AbortActive(reason)
@@ -71685,6 +71769,7 @@ do
    if not opts.bypassBudget and (self.spentJelly>=cfg.progression.jellybudget or eggs[item]<=cfg.progression.jellyreserve) then self:Status("Royal Jelly limit reached");return false end
    if not opts.skipSettingsReset then
     for _,setting in ipairs({"RollToLegendary","RollToMythic","RollToMutation","RollToGifted"}) do gameApi:Event("PlayerSettingsEvent",setting,false) end
+    state.clearAutoJellyBeeType()
     self._rollSettingsDirty=nil
    end
   elseif item=="Treat" then self.spentTreats+=amount end
@@ -72834,7 +72919,7 @@ do
  }
  state.bluePlaybook = pb
 
- local promoCodes = { "Wax", "Roof", "Nectar", "Crawlers", "Connoisseur", "Bopmaster", "38217", "BeesBuzz123", "FOURtunate", "15MMembers", "ClubBean" }
+ local promoCodes = { "Wax", "Roof", "Nectar", "Crawlers", "Connoisseur", "Bopmaster", "38217", "BeesBuzz123", "FOURtunate", "15MMembers", "ClubBean", "ThreeBeeVee", "GumdropsForScience" }
  local windySpiritQuests = {
   ["Out-Questing Questions"] = true,
   ["Forcefully Friendly"] = true,
@@ -73087,7 +73172,7 @@ do
 
    local beeCount = #cells
    local hasSSA = hp:HasSSA(playerData)
-   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-20 10:22") end
+   if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-23 16:05") end
    if not self._combatDiagLogged then
     self._combatDiagLogged = true
     local kingControl = controls["Auto Kill King Beetle"]
@@ -73098,7 +73183,7 @@ do
     local lv9PlusEarly = 0
     for _, cell in ipairs(cells) do if (cell.bee.Lvl or 1) >= 9 then lv9PlusEarly += 1 end end
     syncSwitch("Auto Kill King Beetle", beeCount >= 25, cfg.combat, "killkingbeetle")
-    syncSwitch("Auto Kill Tunnel Bear", lv9PlusEarly >= 10 and beeCount >= 15, cfg.combat, "killtunnelbear")
+    syncSwitch("Auto Kill Tunnel Bear", lv9PlusEarly >= 15 and beeCount >= 15, cfg.combat, "killtunnelbear")
     syncSwitch("Auto Kill Vicious Bee", beeCount >= 25, cfg.combat, "killvicious")
     syncSwitch("Gifted Vicious Only", false, cfg.combat, "giftedvicious")
     syncSwitch("Auto Kill Mondo Chick", beeCount >= 25, cfg.combat, "killmondochick")
@@ -73311,7 +73396,7 @@ do
    end
 
    syncSwitch("Auto Kill King Beetle", beeCount >= 25, cfg.combat, "killkingbeetle")
-   syncSwitch("Auto Kill Tunnel Bear", lv9Plus >= 10 and beeCount >= 15, cfg.combat, "killtunnelbear")
+   syncSwitch("Auto Kill Tunnel Bear", lv9Plus >= 15 and beeCount >= 15, cfg.combat, "killtunnelbear")
    syncSwitch("Auto Kill Vicious Bee", beeCount >= 25, cfg.combat, "killvicious")
    syncSwitch("Gifted Vicious Only", false, cfg.combat, "giftedvicious")
 
@@ -73503,6 +73588,10 @@ do
      end
     end
    end
+   -- Worn mask is owned even if Accessories lags (2026-12-20), so the
+   -- Default Mask sync cannot drop below the worn mask in its lane.
+   local _maskCh = localPlayer.Character
+   if _maskCh then for _, _c in ipairs(_maskCh:GetChildren()) do ownedAccessories[_c.Name] = true end end
    local validDefaultMasks = {
     ["Diamond Mask"] = true,
     ["Bubble Mask"] = true,
