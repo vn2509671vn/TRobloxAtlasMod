@@ -851,6 +851,8 @@ local a={cache={}}do do local function b()
 
 
 
+
+
 const function c(d)
 	const e = game:GetService(d)
 	return if cloneref then cloneref(e) else e
@@ -1124,6 +1126,13 @@ return {
 
 	IsPlayerFrozen = B,
 	IsMobReady = C,
+	GetMobRemaining = function(F)		
+const G = e(m.GetSpawnerCooldown, f.ClientScripts.Listeners.MonsterListener, F)
+		if not G then return nil end
+		const H = u().MonsterTimes[F]
+		if type(H) ~= "number" then return 0 end
+		return math.max(0, G - (workspace:GetServerTimeNow() - H))
+	end,
 
 	
 	LocalAnimation = f.LocalAnimation,
@@ -2522,7 +2531,7 @@ const function l(m, n)
 		or m == "Riley Bee" and d.quest_rileybee
 		or m == "Honey Bee" and d.quest_honeybee
 		or m == "Polar Bear" and d.quest_polarbear
-		
+		or m == "Stick Bug" and d.quest_stickbug
 		or string.find(m, "Gummy Bear", 1, true) and d.quest_gummybear
 		or string.find(m, "Bee Bear", 1, true) and d.quest_beebear
 end
@@ -3876,6 +3885,74 @@ return true
 end a.J=function()local c=a.cache.J if not c then c={c=b()}a.cache.J=c end return c.c end end do local function b()
 return true
 end a.K=function()local c=a.cache.K if not c then c={c=b()}a.cache.K=c end return c.c end end do local function b()
+const c = a.h()
+
+
+
+const d = {
+	Blue = {
+		comforting = { true, 1, 24 },
+		refreshing = { true, 2, 16 },
+		satisfying = { true, 3, 8 },
+		motivating = { false, 4, 16 },
+		invigorating = { false, 5, 16 },
+	},
+	Red = {
+		motivating = { true, 1, 24 },
+		invigorating = { true, 2, 16 },
+		refreshing = { true, 3, 8 },
+		comforting = { false, 4, 16 },
+		satisfying = { false, 5, 16 },
+	},
+	White = {
+		satisfying = { true, 1, 24 },
+		refreshing = { true, 2, 16 },
+		invigorating = { true, 3, 8 },
+		comforting = { false, 4, 16 },
+		motivating = { false, 5, 16 },
+	},
+}
+
+const e = {
+	["Plastic Planter"] = true,
+	["Candy Planter"] = true,
+	["Red Clay Planter"] = true,
+	["Blue Clay Planter"] = true,
+	["Tacky Planter"] = true,
+	["Pesticide Planter"] = true,
+	["Petal Planter"] = true,
+	["Heat-Treated Planter"] = true,
+	["Hydroponic Planter"] = true,
+	["The Planter Of Plenty"] = true,
+}
+
+const function f(g)
+	local h = g and d[g]
+	if not h then
+		return 
+	end
+
+	for i, j in h do
+		c.Set(`planters_nectar_{i}`, j[1], true)
+		c.Set(`planters_nectar_{i}_p`, j[2], true)
+		c.Set(`planters_nectar_{i}_min`, j[3], true)
+	end
+	c.Set("planters_nectar_allowed_planters", table.clone(e), true)
+	c.Set("planters_nectar_fields_bl", {}, true)
+	c.SaveConfig()
+	print(`[Planters] Applied {g} nectar preset`)
+end
+
+c.OnChange("planters_nectar_preset", function(g)
+	f(g )
+end)
+
+
+
+task.delay(2, function()
+	f(c.State.planters_nectar_preset)
+end)
+
 return true
 end a.L=function()local c=a.cache.L if not c then c={c=b()}a.cache.L=c end return c.c end end do local function b()
 return true
@@ -4282,6 +4359,16 @@ end)
 d("color", function(f)
 	if type(f) == "string" then
 		c.SetMainColor(Color3.fromHex(f))
+	end
+end)
+
+d("language", function(f)
+	if type(f) == "string" then
+		pcall(function()
+			if not isfolder"atlas"then makefolder"atlas"end
+			writefile("atlas/_language.txt", f)
+		end)
+		print("[T-Roblox Group Ver1.3] Language set to", f, "- re-execute to apply")
 	end
 end)
 
@@ -6537,70 +6624,68 @@ const d= {
 	["Smart Upgrade (Blue/Red Preset)"] = "Nâng cấp thông minh (preset Blue/Red)",
 	Autofarm = "Tự farm", ["Auto RBC"] = "Tự RBC", ["Auto Complete Quests"] = "Tự làm nhiệm vụ",
 }
-const function e(f)	
-return d[f] or f
+local e = "English"
+pcall(function()
+	if isfile"atlas/_language.txt"then
+		e = readfile"atlas/_language.txt"	
+end
+end)
+const function f(g)	
+if e == "Tiếng Việt" then
+		return d[g] or g
+	end
+	return g
 end
 
 
-const function f(
-	g,
+const function g(
 	h,
-	i
+	i,
+	j
 )	
 return {
 		Kind = "tab",
-		Title = e(g),
-		Icon = h,
-		Children = i,
+		Title = f(h),
+		Icon = i,
+		Children = j,
 	}
 end
 
-const function g(h, i)	
+const function h(i, j)	
 return {
 		Kind = "navbar",
-		Title = e(h),
-		Children = i,
+		Title = f(i),
+		Children = j,
 	}
 end
 
 
 
-const function h(
-	i,
+const function i(
 	j,
-	k
+	k,
+	l
 )	
 return {
 		Kind = "folder",
-		Title = e(i),
-		Children = j,
-		Options = k,
+		Title = f(j),
+		Children = k,
+		Options = l,
 	}
 end
 
-const function i(j)	
+const function j(k)	
 return {
 		Kind = "space",
-		Height = j,
+		Height = k,
 	}
 end
-
-
-const function j(k, l, m)	
-return {
-		Kind = "label",
-		Text = k,
-		ID = l,
-		Options = m,
-	}
-end
-
 
 
 const function k(l, m, n)	
 return {
-		Kind = "button",
-		Title = e(l),
+		Kind = "label",
+		Text = l,
 		ID = m,
 		Options = n,
 	}
@@ -6608,36 +6693,28 @@ end
 
 
 
+const function l(m, n, o)	
+return {
+		Kind = "button",
+		Title = f(m),
+		ID = n,
+		Options = o,
+	}
+end
 
-const function l(m, n, o, p)	
+
+
+
+const function m(n, o, p, q)	
 return {
 		Kind = "switch",
-		Title = e(m),
-		ID = n,
-		Default = o,
-		Options = p,
-	}
-end
-
-
-
-
-const function m(
-	n,
-	o,
-	p,
-	q,
-	r
-)	
-return {
-		Kind = "dropdown",
-		Title = e(n),
+		Title = f(n),
 		ID = o,
-		Values = p,
-		Default = q,
-		Options = r,
+		Default = p,
+		Options = q,
 	}
 end
+
 
 
 
@@ -6646,33 +6723,36 @@ const function n(
 	p,
 	q,
 	r,
-	s,
-	t
+	s
 )	
 return {
-		Kind = "slider",
-		Title = e(o),
+		Kind = "dropdown",
+		Title = f(o),
 		ID = p,
-		Min = q,
-		Max = r,
-		Default = s,
-		Options = t,
+		Values = q,
+		Default = r,
+		Options = s,
 	}
 end
+
 
 
 const function o(
 	p,
 	q,
 	r,
-	s
+	s,
+	t,
+	u
 )	
 return {
-		Kind = "textbox",
-		Title = e(p),
+		Kind = "slider",
+		Title = f(p),
 		ID = q,
-		Default = r,
-		Options = s,
+		Min = r,
+		Max = s,
+		Default = t,
+		Options = u,
 	}
 end
 
@@ -6684,26 +6764,42 @@ const function p(
 	t
 )	
 return {
-		Kind = "colorpicker",
-		Title = e(q),
+		Kind = "textbox",
+		Title = f(q),
 		ID = r,
 		Default = s,
 		Options = t,
 	}
 end
 
+
+const function q(
+	r,
+	s,
+	t,
+	u
+)	
 return {
-	Tab = f,
-	NavBar = g,
-	Folder = h,
-	Space = i,
-	Label = j,
-	Button = k,
-	Switch = l,
-	Dropdown = m,
-	Slider = n,
-	TextBox = o,
-	ColorPicker = p,
+		Kind = "colorpicker",
+		Title = f(r),
+		ID = s,
+		Default = t,
+		Options = u,
+	}
+end
+
+return {
+	Tab = g,
+	NavBar = h,
+	Folder = i,
+	Space = j,
+	Label = k,
+	Button = l,
+	Switch = m,
+	Dropdown = n,
+	Slider = o,
+	TextBox = p,
+	ColorPicker = q,
 }
 end a.am=function()local c=a.cache.am if not c then c={c=b()}a.cache.am=c end return c.c end end do local function b()a.b()
 
@@ -8198,12 +8294,6 @@ return ab.Tab("Home", "rbxassetid://10723415903", {
 		ab.Button("Reset stats", "reset_stats"),
 	}, { Enabled = true }),
 
-	ab.Folder("Credits", {
-		ab.Label"Script by chris12089",
-		ab.Label"Dashboard by rosegoldisntgay",
-		ab.Label"Thanks to everyone who donated!",
-		ab.Button("Copy Discord", "discord_copy"),
-	}, { Right = true, Enabled_D = true }),
 })
 end a.aC=function()local ab=a.cache.aC if not ab then ab={c=aa()}a.cache.aC=ab end return ab.c end end do local function aa()const ab = a.am()
 const ac = a.i()const ad = a.d()
@@ -8217,6 +8307,8 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				Values = ac.List,
 			}),
 			ab.Switch("Autofarm", "autofarm", false),
+			ab.Switch("Auto Dig", "auto_dig", false),
+			ab.Switch("Auto Sprinklers", "auto_sprinklers", false),
 		}, { Enabled = true }),
 
 		ab.Folder("Face Settings", {
@@ -8259,7 +8351,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 		}),
 
 		ab.Folder("Badges", {
-			ab.Switch("Farm Badges", "badges", false),
+			ab.Switch("Farm Badges (not done yet)", "badges", false),
 			ab.Dropdown(
 				"Allowed Badges",
 				"badges_bl",
@@ -8267,12 +8359,12 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				nil,
 				{ Field = true, Multiple = true, Blacklist = true }
 			),
-			ab.Dropdown("Priority", "badges_prio", {
+			ab.Dropdown("Priority (not done yet)", "badges_prio", {
 				"Highest Level",
 				"Lowest Level",
 				"Lowest Pollen Needed",
 			}, "Lowest Pollen Needed"),
-			ab.Switch("Auto Claim Badges", "badges_claim", false),
+			ab.Switch("Auto Claim Badges (not done yet)", "badges_claim", false),
 		}),
 	}),
 	ab.NavBar("Tokens", {
@@ -8281,7 +8373,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 			ab.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			ab.Switch("Farm Honey Tokens", "honey_tokens", false),
-			ab.Button("Configure Token Priority", "priority_tokens_open"),
+			ab.Button("Configure Token Priority (not done yet)", "priority_tokens_open"),
 		}, { Enabled = true }),
 
 		ab.Folder("Farm Settings", {
@@ -8318,7 +8410,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
-			ab.Switch("Stand In Mark To Build Scorching Boost Tokens", "precise_mark_stand", false, {
+			ab.Switch("Stand In Mark To Build Scorching Boost Tokens (not done yet)", "precise_mark_stand", false, {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
@@ -8365,11 +8457,11 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				Indent = true,
 				ShowIf = { Id = "convert_coconut_stand" },
 			}),
-			ab.Switch("Use Coconuts", "convert_coconut_use", false, {
+			ab.Switch("Use Coconuts (not done yet)", "convert_coconut_use", false, {
 				Indent = true,
 				ShowIf = { Id = "convert_coconut_stand" },
 			}),
-			ab.Slider("Use Coconut At", "convert_coconut_use_at", 1, 100, 85, {
+			ab.Slider("Use Coconut At (not done yet)", "convert_coconut_use_at", 1, 100, 85, {
 				Indent = true,
 				ShowIf = { Id = "convert_coconut_stand" },
 			}),
@@ -8399,7 +8491,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 			}),
 
 			ab.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
-			ab.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
+			ab.Switch("Auto Honey Mask For Honey Wreath (not done yet)", "convert_honey_mask_wreath", false, {
 				ShowIf = { Id = ad },
 			}),
 
@@ -8457,13 +8549,13 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 
 		ab.Folder("Puffshrooms", {
 			ab.Switch("Farm Puffshrooms", "puffs_enabled", false),
-			ab.Switch("High Level Priority", "puffs_high_lvl_priority", false),
-			ab.Switch("Maintain 100x Blessing", "puffs_maintain", false),
-			ab.Slider("Minimum Level", "puffs_min_lvl", 1, 30, 1),
-			ab.Slider("Maximum Level", "puffs_max_lvl", 1, 30, 15),
-			ab.Slider("Minimum Time (seconds)", "puffs_min_time", 1, 60, 30),
+			ab.Switch("High Level Priority (not done yet)", "puffs_high_lvl_priority", false),
+			ab.Switch("Maintain 100x Blessing (not done yet)", "puffs_maintain", false),
+			ab.Slider("Minimum Level (not done yet)", "puffs_min_lvl", 1, 30, 1),
+			ab.Slider("Maximum Level (not done yet)", "puffs_max_lvl", 1, 30, 15),
+			ab.Slider("Minimum Time (seconds) (not done yet)", "puffs_min_time", 1, 60, 30),
 
-			ab.Dropdown("Minimum Rarity", "puffs_min_rarity", {
+			ab.Dropdown("Minimum Rarity (not done yet)", "puffs_min_rarity", {
 				"Common",
 				"Rare",
 				"Epic",
@@ -8522,57 +8614,57 @@ return ab.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Enabled = true }),
 
 	ab.Folder("Boss Timers", {
-		ab.Label"Commando Chick: 0?",
-		ab.Label"Coconut Crab: 0?",
-		ab.Label"Tunnel Bear: 0?",
-		ab.Label"King Beetle: 0?",
-		ab.Label"Stump Snail: 0?",
+		ab.Label("Commando Chick: 0?", "boss_commando"),
+		ab.Label("Coconut Crab: 0?", "boss_crab"),
+		ab.Label("Tunnel Bear: 0?", "boss_tunnel"),
+		ab.Label("King Beetle: 0?", "boss_king"),
+		ab.Label("Stump Snail: 0?", "boss_snail"),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Bosses", {
-		ab.Switch("Wait For Baby Love", "baby_love", false),
-		ab.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true }),
-		ab.Switch("Auto Kill Tunnel Bear", "tunnel_bear", false),
-		ab.Switch("Auto Kill King Beetle", "king_beetle", false),
-		ab.Switch("Auto King Beetle Amulet", "amulet_kb", false),
-		ab.Switch("Auto Keep Old", "amulet_kb_old", false),
-		ab.Button("Configure Amulet", "amulet_kb_open"),
+		ab.Switch("Wait For Baby Love (not done yet)", "baby_love", false),
+		ab.Switch("Farm Baby Love (not done yet)", "baby_love_farm", false, { Indent = true }),
+		ab.Switch("Auto Kill Tunnel Bear (not done yet)", "tunnel_bear", false),
+		ab.Switch("Auto Kill King Beetle (not done yet)", "king_beetle", false),
+		ab.Switch("Auto King Beetle Amulet (not done yet)", "amulet_kb", false),
+		ab.Switch("Auto Keep Old (not done yet)", "amulet_kb_old", false),
+		ab.Button("Configure Amulet (not done yet)", "amulet_kb_open"),
 	}),
 
 	ab.Folder("Monsters", {
 		ab.Switch("Auto Avoid Mobs", "avoid_mobs", true),
 		ab.Switch("Auto Kill Aphid", "aphid", true),
-		ab.Switch("Auto Kill Ladybug", "ladybug", false),
-		ab.Switch("Auto Kill Rhino Beetle", "beetle", false),
-		ab.Switch("Auto Kill Spider", "spider", false),
-		ab.Switch("Auto Kill Mantis", "mantis", false),
-		ab.Switch("Auto Kill Scorpion", "scorpion", false),
-		ab.Switch("Auto Kill Werewolf", "werewolf", false),
+		ab.Switch("Auto Kill Ladybug (not done yet)", "ladybug", false),
+		ab.Switch("Auto Kill Rhino Beetle (not done yet)", "beetle", false),
+		ab.Switch("Auto Kill Spider (not done yet)", "spider", false),
+		ab.Switch("Auto Kill Mantis (not done yet)", "mantis", false),
+		ab.Switch("Auto Kill Scorpion (not done yet)", "scorpion", false),
+		ab.Switch("Auto Kill Werewolf (not done yet)", "werewolf", false),
 	}),
 
 	ab.Folder("Vicious Bee", {
 		ab.Switch("Auto Kill Vicious Bee", "vicious", false),
-		ab.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true }),
-		ab.Switch("Gifted Vicious Only", "vicious_gifted", false, { Indent = true }),
-		ab.Switch("Ignore Daily If Gifted", "vicious_ignore", false, { Indent = true }),
-		ab.Slider("Min Level", "vicious_min", 1, 12, 1),
-		ab.Slider("Max Level", "vicious_max", 1, 12, 12),
+		ab.Switch("Daily Reward Only (not done yet)", "vicious_daily", false, { Indent = true }),
+		ab.Switch("Gifted Vicious Only (not done yet)", "vicious_gifted", false, { Indent = true }),
+		ab.Switch("Ignore Daily If Gifted (not done yet)", "vicious_ignore", false, { Indent = true }),
+		ab.Slider("Min Level (not done yet)", "vicious_min", 1, 12, 1),
+		ab.Slider("Max Level (not done yet)", "vicious_max", 1, 12, 12),
 	}),
 
 	ab.Folder("Windy Bee", {
 		ab.Label"This is not done yet",
-		ab.Switch("Auto Kill Windy Bee", "windy", false),
-		ab.Slider("Min Level", "windy_min", 1, 25, 1),
-		ab.Slider("Max Level", "windy_max", 1, 25, 25),
-		ab.Switch("Stop Farming Degraded Loot", "windy_degrade", false),
-		ab.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
-		ab.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
-		ab.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
+		ab.Switch("Auto Kill Windy Bee (not done yet)", "windy", false),
+		ab.Slider("Min Level (not done yet)", "windy_min", 1, 25, 1),
+		ab.Slider("Max Level (not done yet)", "windy_max", 1, 25, 25),
+		ab.Switch("Stop Farming Degraded Loot (not done yet)", "windy_degrade", false),
+		ab.Slider("Max Daily Kills (not done yet)", "windy_max_kills", 1, 20, 5),
+		ab.Switch("Auto Donate Cloud Vials (not done yet)", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
+		ab.Slider("Min Amount To Donate (not done yet)", "vials_min", 1, 10, 5),
 	}, { Right = true }),
 
 	ab.Folder("Coconut Crab", {
-		ab.Switch("Auto Kill Coconut Crab", "crab", false),
-		ab.Switch("Auto Oil", "crab_oil", false),
+		ab.Switch("Auto Kill Coconut Crab (not done yet)", "crab", false),
+		ab.Switch("Auto Oil (not done yet)", "crab_oil", false),
 	}),
 
 	
@@ -8583,32 +8675,36 @@ return ab.Tab("Combat", "rbxassetid://10734975692", {
 
 ab.Folder("Mondo Chick", {
 		ab.Switch("Auto Kill Mondo Chick", "mondo", false),
-		ab.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
-		ab.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
-		ab.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
-		ab.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20),
+		ab.Switch("Collect Mondo Chick Loot (not done yet)", "mondo_loot", false),
+		ab.Slider("Time To Kill Mondo Chick At (minutes) (not done yet)", "mondo_time", 1, 15, 15),
+		ab.Switch("Prepare To Kill Mondo Chick (not done yet)", "mondo_prep", false),
+		ab.Slider("Time Before Spawning (seconds) (not done yet)", "mondo_prep_time", 1, 60, 20),
 	}),
 
 	ab.Folder("Stump Snail", {
 		ab.Switch("Train Stump Snail", "snail", false),
-		ab.Switch("Auto Shell Amulet", "amulet_snail", false),
-		ab.Switch("Auto Keep Old", "amulet_snail_old", false),
-		ab.Button("Configure Amulet", "amulet_snail_open"),
+		ab.Switch("Auto Shell Amulet (not done yet)", "amulet_snail", false),
+		ab.Switch("Auto Keep Old (not done yet)", "amulet_snail_old", false),
+		ab.Button("Configure Amulet (not done yet)", "amulet_snail_open"),
+	}, { Right = true }),
+
+	ab.Folder("Stick Bug", {
+		ab.Switch("Auto Stick Bug", "quest_stickbug", false),
 	}, { Right = true }),
 
 	ab.Folder("Ant Challenge", {
 		ab.Switch("Auto Ant Challenge", "ant", false),
-		ab.Switch("Auto Buy Ant Pass", "ant_buy_pass", false),
-		ab.Switch("Auto Ant Amulet", "amulet_ant", false),
-		ab.Switch("Auto Keep Old", "amulet_ant_old", false),
-		ab.Button("Configure Amulet", "amulet_ant_open"),
+		ab.Switch("Auto Buy Ant Pass (not done yet)", "ant_buy_pass", false),
+		ab.Switch("Auto Ant Amulet (not done yet)", "amulet_ant", false),
+		ab.Switch("Auto Keep Old (not done yet)", "amulet_ant_old", false),
+		ab.Button("Configure Amulet (not done yet)", "amulet_ant_open"),
 	}, { Right = true }),
 
 	ab.Folder("Beesmas", {
-		ab.Switch("Auto Snowbear", "snowbear", false),
-		ab.Switch("Auto Robo Party", "roboparty", false),
-		ab.Switch("Auto Spawn Robo Party", "roboparty_spawn", false),
-		ab.Dropdown("Mobs To Kill", "roboparty_mobs_bl", {
+		ab.Switch("Auto Snowbear (not done yet)", "snowbear", false),
+		ab.Switch("Auto Robo Party (not done yet)", "roboparty", false),
+		ab.Switch("Auto Spawn Robo Party (not done yet)", "roboparty_spawn", false),
+		ab.Dropdown("Mobs To Kill (not done yet)", "roboparty_mobs_bl", {
 			"Party Cogmower",
 			"Party Cogturret",
 			"Party Mechsquito",
@@ -8625,7 +8721,7 @@ const ad = a.d()
 return ab.Tab("Quests", "rbxassetid://10709781824", {
 	ab.Folder("Quests", {
 		ab.Switch("Auto Complete Quests", "quest_enabled", false),
-		ab.Dropdown("Auto Claim Quests", "quest_claim", {
+		ab.Dropdown("Auto Claim Quests (not done yet)", "quest_claim", {
 			"Bee Bear",
 			"Black Bear",
 			"Brown Bear",
@@ -8670,13 +8766,13 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 			{ Field = true, Start = "Auto", Width = 250, Values = ac.ListWhite }
 		),
 
-		ab.Dropdown("Goo Method", "quest_goo_method", {
+		ab.Dropdown("Goo Method (not done yet)", "quest_goo_method", {
 			"Passive",
 			"Gumdrops",
 		}, "Gumdrops"),
 
 		ab.Switch("Do Xmas Quests", "quest_xmas", false, { ShowIf = { Id = ad } }),
-		ab.Switch("Prioritise Xmas Quests", "quest_xmas_prio", false, { ShowIf = { Id = ad } }),
+		ab.Switch("Prioritise Xmas Quests (not done yet)", "quest_xmas_prio", false, { ShowIf = { Id = ad } }),
 		ab.Switch("Farm Pollen", "quest_pollen", true),
 		ab.Switch("Farm Goo", "quest_goo", true),
 		ab.Switch("Farm Mobs", "quest_mobs", true),
@@ -8695,7 +8791,7 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 		ab.Switch("Use Tools", "quest_tools", false),
 
 		ab.Switch("Plant Planters", "quest_planters", false),
-		ab.Dropdown("Allowed Planters", "quest_allowed_planters", {
+		ab.Dropdown("Allowed Planters (not done yet)", "quest_allowed_planters", {
 			"Paper Planter",
 			"Plastic Planter",
 			"Candy Planter",
@@ -8709,15 +8805,13 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 			"The Planter Of Plenty",
 		}, nil, { Planter = true, Multiple = true, Width = 250 }),
 
-		ab.Switch("Prioritise Bears", "quest_bear_priority", false),
-		ab.Button("Configure Bear Priority", "quest_bear_priority_open"),
+		ab.Switch("Prioritise Bears (not done yet)", "quest_bear_priority", false),
+		ab.Button("Configure Bear Priority (not done yet)", "quest_bear_priority_open"),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Main Quest Toggles", {
 		ab.Switch("Auto Bee Bear", "quest_beebear", false, { ShowIf = { Id = ad } }),
 		ab.Switch("Auto Gummy Bear", "quest_gummybear", false),
-		
-		
 		ab.Switch("Auto Black Bear", "quest_blackbear", false),
 		ab.Switch("Auto Mother Bear", "quest_motherbear", false),
 		ab.Switch("Auto Panda Bear", "quest_pandabear", false),
@@ -8737,12 +8831,12 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 	}),
 
 	ab.Folder("Feed Settings", {
-		ab.Switch("Feed Bees", "quest_feed_bees", false),
+		ab.Switch("Feed Bees (not done yet)", "quest_feed_bees", false),
 		ab.Switch("Level Up Bees", "quest_level_bees", false),
-		ab.Switch("Purchase Treats To Level Up", "quest_treats", false),
+		ab.Switch("Purchase Treats To Level Up (not done yet)", "quest_treats", false),
 		ab.Switch("Use Royal Jelly", "quest_rj", false),
 
-		ab.Dropdown("Allowed Bees To RJ", "quest_rj_bee_bl", {
+		ab.Dropdown("Allowed Bees To RJ (not done yet)", "quest_rj_bee_bl", {
 			"BasicBee",
 			"BomberBee",
 			"BraveBee",
@@ -8875,14 +8969,14 @@ const ak = {
 
 return ac.Tab("Planters", "rbxassetid://10747362748", {
 	ac.Folder("Planters", {
-		ac.Switch("Auto Planters", "planters_enabled", false),
-		ac.Dropdown("Method", "planters_method", { "Manual", "Nectar", "Cycles" }, "Manual", { Width = 250 }),
+		ac.Switch("Auto Planters (not done yet)", "planters_enabled", false),
+		ac.Dropdown("Method (not done yet)", "planters_method", { "Manual", "Nectar", "Cycles" }, "Manual", { Width = 250 }),
 	}, { Enabled = true }),
 
 	ac.Folder("Planter Timers", {
-		ac.Label"Planter 1: 0?",
-		ac.Label"Planter 2: 0?",
-		ac.Label"Planter 3: 0?",
+		ac.Label("Planter 1: Empty", "planter_timer_1"),
+		ac.Label("Planter 2: Empty", "planter_timer_2"),
+		ac.Label("Planter 3: Empty", "planter_timer_3"),
 	}, { Right = true, Enabled_D = true }),
 
 	ac.Folder(
@@ -8929,18 +9023,18 @@ return ac.Tab("Planters", "rbxassetid://10747362748", {
 
 	ac.Folder("Monthly Rewards", {
 		ac.Label"This is not done yet",
-		ac.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false),
-		ac.Switch("Farm Swirled Wax", "planters_rewards_swirled", false),
-		ac.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", af, nil, {
+		ac.Switch("Auto Monthly Rewards (not done yet)", "planters_rewards_enabled", false),
+		ac.Switch("Farm Swirled Wax (not done yet)", "planters_rewards_swirled", false),
+		ac.Dropdown("Swirled Wax Planters (not done yet)", "planters_rewards_swirled_p", af, nil, {
 			Planter = true,
 			Multiple = true,
 		}),
-		ac.Switch("Farm Caustic Wax", "planters_rewards_caustic", false),
-		ac.Dropdown("Caustic Wax Planters", "planters_rewards_caustic_p", af, nil, {
+		ac.Switch("Farm Caustic Wax (not done yet)", "planters_rewards_caustic", false),
+		ac.Dropdown("Caustic Wax Planters (not done yet)", "planters_rewards_caustic_p", af, nil, {
 			Planter = true,
 			Multiple = true,
 		}),
-		ac.Button("Configure Rewards", "planters_rewards_open"),
+		ac.Button("Configure Rewards (not done yet)", "planters_rewards_open"),
 		ac.Button("Print Timers", "planters_rewards_print_timers"),
 	}, { Right = true, Enabled_D = true }),
 
@@ -8961,14 +9055,14 @@ const ad = a.d()
 
 return ab.Tab("Toys", "rbxassetid://10747361919", {
 	ab.Folder("Toys", {
-		ab.Switch("Auto Toys", "toys_enabled", false),
+		ab.Switch("Auto Toys (not done yet)", "toys_enabled", false),
 		ab.Switch(
 			"Allow Gather Interrupt",
 			"toys_interrupt",
 			true,
 			{ Tooltip = "If to stop farming when planters or other things are ready" }
 		),
-		ab.Dropdown("Gather Interrupt Whitelist", "toys_int_wl", {
+		ab.Dropdown("Gather Interrupt Whitelist (not done yet)", "toys_int_wl", {
 			"Combat",
 			"Planters",
 			"Quests",
@@ -8977,14 +9071,14 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 	}, { Enabled = true }),
 
 	ab.Folder("Miscellaneous", {
-		ab.Switch("Auto Honeystorm", "honeystorm", false),
-		ab.Switch("Auto Wealth Clock", "wealth_clock", false),
-		ab.Switch("Auto Sprout Summoner", "sprout_summoner", false),
+		ab.Switch("Auto Honeystorm (not done yet)", "honeystorm", false),
+		ab.Switch("Auto Wealth Clock (not done yet)", "wealth_clock", false),
+		ab.Switch("Auto Sprout Summoner (not done yet)", "sprout_summoner", false),
 		ab.Switch("Auto Meteor Shower", "meteor", false, { Cannon = true }),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Boosters", {
-		ab.Switch("Auto Boosters", "boosters_enabled", false),
+		ab.Switch("Auto Boosters (not done yet)", "boosters_enabled", false),
 		ab.Switch(
 			"Require Field Booster",
 			"boosters_required",
@@ -8998,7 +9092,7 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 			{},
 			{ Field = true, Multiple = true, Blacklist = true, Values = ac.List }
 		),
-		ab.Dropdown("Allowed Boosters", "boosters_allowed", {
+		ab.Dropdown("Allowed Boosters (not done yet)", "boosters_allowed", {
 			"Field Booster",
 			"Blue Field Booster",
 			"Red Field Booster",
@@ -9008,25 +9102,25 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 			"Glitter",
 		}, nil, { Multiple = true }),
 
-		ab.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 4, 1),
-		ab.Slider("Wanted Field Boost", "boosters_wanted", 1, 4, 1),
-		ab.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90),
+		ab.Slider("Minimum Field Boost To Farm (not done yet)", "boosters_min", 1, 4, 1),
+		ab.Slider("Wanted Field Boost (not done yet)", "boosters_wanted", 1, 4, 1),
+		ab.Slider("Min Time Left To Roll Dice (not done yet)", "boosters_dice_time", 0, 120, 90),
 	}),
 
 	ab.Folder("Beesmas", {
-		ab.Switch("Auto Beesmas Feast", "beesmas_feast", false, { ShowIf = { Id = ad } }),
-		ab.Switch("Auto Candles", "candles", false),
-		ab.Switch("Auto Gingerbread House", "gingerbread_house", false),
-		ab.Switch("Auto Onett's Lid Art", "onett_lid_art", false),
-		ab.Switch("Auto Samovar", "samovar", false),
-		ab.Switch("Auto Stockings", "stockings", false),
-		ab.Switch("Auto Snow Machine", "snow_machine", false),
-		ab.Button("Check Gingerbread House", "check_gingerbread_house"),
+		ab.Switch("Auto Beesmas Feast (not done yet)", "beesmas_feast", false, { ShowIf = { Id = ad } }),
+		ab.Switch("Auto Candles (not done yet)", "candles", false),
+		ab.Switch("Auto Gingerbread House (not done yet)", "gingerbread_house", false),
+		ab.Switch("Auto Onett's Lid Art (not done yet)", "onett_lid_art", false),
+		ab.Switch("Auto Samovar (not done yet)", "samovar", false),
+		ab.Switch("Auto Stockings (not done yet)", "stockings", false),
+		ab.Switch("Auto Snow Machine (not done yet)", "snow_machine", false),
+		ab.Button("Check Gingerbread House (not done yet)", "check_gingerbread_house"),
 	}, { Right = true }),
 
 	ab.Folder("Gummy Beacon", {
-		ab.Switch("Auto Gummy Beacon", "gummy_beacon", false),
-		ab.Switch("Auto Activate", "gummy_beacon_activate", false),
+		ab.Switch("Auto Gummy Beacon (not done yet)", "gummy_beacon", false),
+		ab.Switch("Auto Activate (not done yet)", "gummy_beacon_activate", false),
 		ab.Dropdown(
 			"Allowed Fields",
 			"gummy_beacon_fields_bl",
@@ -9037,29 +9131,29 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 	}, { Right = true }),
 
 	ab.Folder("Dispensers", {
-		ab.Switch("Auto Blueberry Dispenser", "dispenser_blueberry", false, { Group = true }),
-		ab.Switch("Auto Honey Dispenser", "dispenser_honey", false, { Group = true }),
-		ab.Switch("Auto Strawberry Dispenser", "dispenser_strawberry", false, { Group = true }),
-		ab.Switch("Auto Treat Dispenser", "dispenser_treat", false, { Group = true }),
-		ab.Switch("Auto Coconut Dispenser", "dispenser_coconut", false),
-		ab.Switch("Auto Ant Pass Dispenser", "dispenser_antpass", false),
-		ab.Switch("Auto Robo Pass Dispenser", "dispenser_robopass", false),
-		ab.Switch("Auto Royal Jelly Dispenser", "dispenser_royaljelly", false, { Cannon = true }),
-		ab.Switch("Auto Glue Dispenser", "dispenser_glue", false),
+		ab.Switch("Auto Blueberry Dispenser (not done yet)", "dispenser_blueberry", false, { Group = true }),
+		ab.Switch("Auto Honey Dispenser (not done yet)", "dispenser_honey", false, { Group = true }),
+		ab.Switch("Auto Strawberry Dispenser (not done yet)", "dispenser_strawberry", false, { Group = true }),
+		ab.Switch("Auto Treat Dispenser (not done yet)", "dispenser_treat", false, { Group = true }),
+		ab.Switch("Auto Coconut Dispenser (not done yet)", "dispenser_coconut", false),
+		ab.Switch("Auto Ant Pass Dispenser (not done yet)", "dispenser_antpass", false),
+		ab.Switch("Auto Robo Pass Dispenser (not done yet)", "dispenser_robopass", false),
+		ab.Switch("Auto Royal Jelly Dispenser (not done yet)", "dispenser_royaljelly", false, { Cannon = true }),
+		ab.Switch("Auto Glue Dispenser (not done yet)", "dispenser_glue", false),
 	}),
 
 	ab.Folder("Memory Match", {
-		ab.Switch("Auto Memory Match", "memorymatch_basic", false),
-		ab.Switch("Auto Mega Memory Match", "memorymatch_mega", false),
-		ab.Switch("Auto Night Memory Match", "memorymatch_night", false),
-		ab.Switch("Auto Extreme Memory Match", "memorymatch_extreme", false),
-		ab.Switch("Auto Winter Memory Match", "memorymatch_winter", false, { ShowIf = { Id = ad } }),
+		ab.Switch("Auto Memory Match (not done yet)", "memorymatch_basic", false),
+		ab.Switch("Auto Mega Memory Match (not done yet)", "memorymatch_mega", false),
+		ab.Switch("Auto Night Memory Match (not done yet)", "memorymatch_night", false),
+		ab.Switch("Auto Extreme Memory Match (not done yet)", "memorymatch_extreme", false),
+		ab.Switch("Auto Winter Memory Match (not done yet)", "memorymatch_winter", false, { ShowIf = { Id = ad } }),
 		ab.Button("Configure Item Blacklist", "memorymatch_bl_open"),
 	}),
 
 	ab.Folder("Wind Shrine", {
-		ab.Switch("Auto Wind Shrine", "windshrine", false),
-		ab.Switch("Farm Winds", "winds_farm", false),
+		ab.Switch("Auto Wind Shrine (not done yet)", "windshrine", false),
+		ab.Switch("Farm Winds (not done yet)", "winds_farm", false),
 		ab.Dropdown(
 			"Allowed Fields",
 			"winds_fields_bl",
@@ -9067,9 +9161,9 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 			{},
 			{ Field = true, Multiple = true, Blacklist = true, Values = ac.List }
 		),
-		ab.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
-		ab.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
-		ab.Button("Check Favour", "windshrine_check_favour"),
+		ab.TextBox("Item Name (not done yet)", "windshrine_item", "Gumdrops", { Width = 200 }),
+		ab.TextBox("Amount (not done yet)", "windshrine_amount", 1, { Width = 200, Number = true }),
+		ab.Button("Check Favour (not done yet)", "windshrine_check_favour"),
 	}),
 
 	ab.Folder("Materials", {
@@ -9079,16 +9173,16 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 
 	ab.Folder("Stickers", {
 		ab.Switch("Auto Sticker Stacker", "stacker", false),
-		ab.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+		ab.Switch("Use Tickets If No Sticker (not done yet)", "stacker_tickets", true),
 		ab.Button("Configure Stickers", "sticker_stacker_open"),
 
-		ab.Switch("Auto Discard Stickers", "stacker_discard", false, {
+		ab.Switch("Auto Discard Stickers (not done yet)", "stacker_discard", false, {
 			Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",
 		}),
 		ab.Button("Configure Stickers", "sticker_discard_open"),
 
-		ab.Switch("Auto Sticker Printer", "printer", false),
-		ab.Dropdown("Egg Types", "printer_eggs", {
+		ab.Switch("Auto Sticker Printer (not done yet)", "printer", false),
+		ab.Dropdown("Egg Types (not done yet)", "printer_eggs", {
 			"Basic Egg",
 			"Silver Egg",
 			"Gold Egg",
@@ -9106,32 +9200,32 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 		ab.Label"Documentation and hive features are not done yet",
 		ab.Label"Default route is blue.",
 
-		ab.Switch("Auto Progression", "prog", false),
-		ab.TextBox("Import Route", "prog_import", nil, { Clear = true, Width = 200 }),
-		ab.Button("Export Route", "prog_export"),
-		ab.Button("Reset Route", "prog_reset"),
+		ab.Switch("Auto Progression (not done yet)", "prog", false),
+		ab.TextBox("Import Route (not done yet)", "prog_import", nil, { Clear = true, Width = 200 }),
+		ab.Button("Export Route (not done yet)", "prog_export"),
+		ab.Button("Reset Route (not done yet)", "prog_reset"),
 		ab.Space(10),
 
-		ab.Label("Next hive slot: 0?", "prog_next_slot"),
-		ab.Label("Next item: ?", "prog_next_item"),
-		ab.Label("Requirements: ?", "prog_reqs"),
+		ab.Label("Next hive slot: 0? (not done yet)", "prog_next_slot"),
+		ab.Label("Next item: ? (not done yet)", "prog_next_item"),
+		ab.Label("Requirements: ? (not done yet)", "prog_reqs"),
 	}),
 
 	ab.Folder("Dapper Bear Shop", {
-		ab.Switch("Auto Buy Beequips", "dapper", false),
-		ab.Slider("Allowed Slots", "dapper_slots", 1, 5, 5),
-		ab.Button("Beequips To Buy", "bqs_buy_open"),
+		ab.Switch("Auto Buy Beequips (not done yet)", "dapper", false),
+		ab.Slider("Allowed Slots (not done yet)", "dapper_slots", 1, 5, 5),
+		ab.Button("Beequips To Buy (not done yet)", "bqs_buy_open"),
 
-		ab.Switch("Auto Delete Beequips", "bq_del", false),
-		ab.Button("Configure Delete", "bqs_del_open"),
+		ab.Switch("Auto Delete Beequips (not done yet)", "bq_del", false),
+		ab.Button("Configure Delete (not done yet)", "bqs_del_open"),
 
-		ab.Switch("Show Real Potential", "bq_real_pot", false),
-		ab.Switch("Show Wax Predictor", "bq_wax_predictor", false),
+		ab.Switch("Show Real Potential (not done yet)", "bq_real_pot", false),
+		ab.Switch("Show Wax Predictor (not done yet)", "bq_wax_predictor", false),
 	}, { Right = true }),
 
 	ab.Folder("Nectar Condenser", {
-		ab.Switch("Auto Nectar Condenser", "condenser", false),
-		ab.Dropdown("Nectars", "condenser_nectars", {
+		ab.Switch("Auto Nectar Condenser (not done yet)", "condenser", false),
+		ab.Dropdown("Nectars (not done yet)", "condenser_nectars", {
 			"Comforting",
 			"Motivating",
 			"Satisfying",
@@ -9154,31 +9248,31 @@ ab.Folder("Auto Star Amulet", {
 			false,
 			{ Cannon = true, Tooltip = "This will stop after finding an amulet to replace" }
 		),
-		ab.Switch("Roll Double Passive", "star_amulet_double", false),
-		ab.Button("Configure Amulet (Star)", "star_amulet_open"),
+		ab.Switch("Roll Double Passive (not done yet)", "star_amulet_double", false),
+		ab.Button("Configure Amulet (Star) (not done yet)", "star_amulet_open"),
 		ab.Space(5),
 
-		ab.Label("Available Rolls: 0?", "star_amulet_rolls"),
-		ab.Button("Refresh Available Rolls", "star_amulet_refresh"),
+		ab.Label("Available Rolls: 0? (not done yet)", "star_amulet_rolls"),
+		ab.Button("Refresh Available Rolls (not done yet)", "star_amulet_refresh"),
 	}, { Right = true }),
 
 	ab.Folder("Hive", {
-		ab.Button("Select Position (Bee)", "hive_bee_open"),
-		ab.Switch("Auto Gifted Basic Bee", "hive_gifted_basic", false, { Bee = true }),
-		ab.Switch("Purchase Basic Eggs", "hive_buy_eggs", true),
-		ab.Slider("Amount To Purchase (Eggs)", "hive_eggs_amount", 5, 100, 10, { Step = 5 }),
-		ab.Switch("Purchase Royal Jelly", "hive_buy_rj", true),
-		ab.Slider("Amount To Purchase (RJ)", "hive_rj_amount", 10, 100, 100, { Step = 10 }),
-		ab.Switch("Buy All At Once", "hive_buy_all", false),
+		ab.Button("Select Position (Bee) (not done yet)", "hive_bee_open"),
+		ab.Switch("Auto Gifted Basic Bee (not done yet)", "hive_gifted_basic", false, { Bee = true }),
+		ab.Switch("Purchase Basic Eggs (not done yet)", "hive_buy_eggs", true),
+		ab.Slider("Amount To Purchase (Eggs) (not done yet)", "hive_eggs_amount", 5, 100, 10, { Step = 5 }),
+		ab.Switch("Purchase Royal Jelly (not done yet)", "hive_buy_rj", true),
+		ab.Slider("Amount To Purchase (RJ) (not done yet)", "hive_rj_amount", 10, 100, 100, { Step = 10 }),
+		ab.Switch("Buy All At Once (not done yet)", "hive_buy_all", false),
 
 		
 		ab.Label"Warning: Buying all at once using custom amounts that are not possible in the game (basic eggs >1) could be detected, use at your own risk",
 		ab.Space(10),
 
-		ab.Switch("Auto Royal Jelly", "hive_rj", false, { Bee = true }),
-		ab.Switch("Stop On Any Gifted", "hive_rj_stop_gifted", false),
-		ab.Dropdown("Bee Types (RJ)", "hive_rj_bee_types", nil, nil, { Multiple = true }),
-		ab.Dropdown("Stop On Bee Rarity", "hive_rj_rarity", {
+		ab.Switch("Auto Royal Jelly (not done yet)", "hive_rj", false, { Bee = true }),
+		ab.Switch("Stop On Any Gifted (not done yet)", "hive_rj_stop_gifted", false),
+		ab.Dropdown("Bee Types (RJ) (not done yet)", "hive_rj_bee_types", nil, nil, { Multiple = true }),
+		ab.Dropdown("Stop On Bee Rarity (not done yet)", "hive_rj_rarity", {
 			"Any Common",
 			"Any Rare",
 			"Any Epic",
@@ -9187,21 +9281,21 @@ ab.Folder("Auto Star Amulet", {
 		}, nil, { Multiple = true }),
 		ab.Space(10),
 
-		ab.Switch("Auto Mutations", "hive_mutations", false, { Bee = true }),
-		ab.Switch("Use Neonberry", "hive_neonberry", true),
-		ab.Dropdown("Feed Type", "hive_feed_type", { "Bitterberry", "Royal Jelly" }, "Bitterberry"),
-		ab.Slider("Feed Amount", "hive_feed_amount", 1, 200, 50),
-		ab.Dropdown("Bee Types", "hive_mutations_bee_types", nil, nil, { Multiple = true }),
-		ab.Button("Configure Mutations", "hive_mutations_open"),
+		ab.Switch("Auto Mutations (not done yet)", "hive_mutations", false, { Bee = true }),
+		ab.Switch("Use Neonberry (not done yet)", "hive_neonberry", true),
+		ab.Dropdown("Feed Type (not done yet)", "hive_feed_type", { "Bitterberry", "Royal Jelly" }, "Bitterberry"),
+		ab.Slider("Feed Amount (not done yet)", "hive_feed_amount", 1, 200, 50),
+		ab.Dropdown("Bee Types (not done yet)", "hive_mutations_bee_types", nil, nil, { Multiple = true }),
+		ab.Button("Configure Mutations (not done yet)", "hive_mutations_open"),
 		ab.Space(10),
 
-		ab.Switch("Auto Level Up Hive", "hive_lvl_up", false),
-		ab.Switch("Auto Buy Treats", "hive_buy_treats", false),
-		ab.Switch("Buy All At Once (Level)", "hive_lvl_up_buy_all", false),
-		ab.Slider("Target Level", "hive_target_lvl", 2, 25, 10),
+		ab.Switch("Auto Level Up Hive (not done yet)", "hive_lvl_up", false),
+		ab.Switch("Auto Buy Treats (not done yet)", "hive_buy_treats", false),
+		ab.Switch("Buy All At Once (Level) (not done yet)", "hive_lvl_up_buy_all", false),
+		ab.Slider("Target Level (not done yet)", "hive_target_lvl", 2, 25, 10),
 
-		ab.Label("Honey Needed: 0?", "hive_honey_needed"),
-		ab.Button("Refresh Honey", "hive_refresh_honey"),
+		ab.Label("Honey Needed: 0? (not done yet)", "hive_honey_needed"),
+		ab.Button("Refresh Honey (not done yet)", "hive_refresh_honey"),
 	}, { Right = true }),
 })
 end a.aH=function()local ab=a.cache.aH if not ab then ab={c=aa()}a.cache.aH=ab end return ab.c end end do local function aa()
@@ -9210,46 +9304,46 @@ const ac = a.i()
 
 return ab.Tab("RBC", "rbxassetid://113324128574355", {
 	ab.Folder("Robo Bear Challenge", {
-		ab.Switch("Auto RBC", "rbc_enabled", false),
+		ab.Switch("Auto RBC (not done yet)", "rbc_enabled", false),
 		ab.Dropdown("Preset", "rbc_preset", {
 			"Blue",
 			"Red",
 			"White",
 		}, "Red"),
-		ab.Dropdown("Drives To Buy", "rbc_buy_drives", {
+		ab.Dropdown("Drives To Buy (not done yet)", "rbc_buy_drives", {
 			"Blue",
 			"Red",
 			"White",
 			"Glitched",
 		}, nil, { Drives = true, Multiple = true }),
-		ab.Switch("Quit When Reached Round", "rbc_quit_at_round", false),
+		ab.Switch("Quit When Reached Round (not done yet)", "rbc_quit_at_round", false),
 		ab.Switch(
 			"Disable RBC When Reached Round",
 			"rbc_disable_at_round",
 			false,
 			{ Tooltip = "This is useful for when you want to do the next round manually" }
 		),
-		ab.Slider("Minimum Round", "rbc_disable_at_round_min", 4, 25, 15),
-		ab.Switch("Auto Buy Robo Pass", "rbc_buy_pass", false),
-		ab.Slider("Purchase Cooldown (mins)", "rbc_pass_cooldown", 0, 120, 0),
-		ab.Switch("Maintain 10x Precision", "rbc_precise", false, { Remote = true }),
-		ab.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
-		ab.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
-		ab.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
-		ab.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
-		ab.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
-		ab.Switch("Auto Use Materials", "rbc_materials", false),
-		ab.Button("Configure Materials (RBC)", "rbc_materials_open"),
-		ab.Button("Configure Bee Priority", "rbc_beepriority_open"),
+		ab.Slider("Minimum Round (not done yet)", "rbc_disable_at_round_min", 4, 25, 15),
+		ab.Switch("Auto Buy Robo Pass (not done yet)", "rbc_buy_pass", false),
+		ab.Slider("Purchase Cooldown (mins) (not done yet)", "rbc_pass_cooldown", 0, 120, 0),
+		ab.Switch("Maintain 10x Precision (not done yet)", "rbc_precise", false, { Remote = true }),
+		ab.Slider("Minimum Round (Precision) (not done yet)", "rbc_precise_min", 1, 15, 5),
+		ab.Switch("Reroll Bees For Digital (not done yet)", "rbc_reroll_bees", false),
+		ab.Slider("Maximum Rerolls (Bees) (not done yet)", "rbc_reroll_bees_max", 0, 5, 2),
+		ab.Switch("Kill Gold Cogmowers (not done yet)", "rbc_gold_cog", true),
+		ab.Slider("Maximum Round (Gold Cog) (not done yet)", "rbc_gold_cog_max", 1, 22, 6),
+		ab.Switch("Auto Use Materials (not done yet)", "rbc_materials", false),
+		ab.Button("Configure Materials (RBC) (not done yet)", "rbc_materials_open"),
+		ab.Button("Configure Bee Priority (not done yet)", "rbc_beepriority_open"),
 	}, { Enabled = true }),
 
 	ab.Folder("Toys", {
-		ab.Switch("Auto Boosters", "rbc_boosters", false),
-		ab.Switch("Only Use Boosters During RBC", "rbc_booster_srbc", false, { Indent = true }), 
-		ab.Slider("Minimum Round (Boosters)", "rbc_boosters_round", 1, 25, 20),
-		ab.Switch("Auto Sticker Stacker", "rbc_stacker", false),
-		ab.Switch("Only Use Stacker During RBC", "rbc_stacker_rbc", false, { Indent = true }), 
-		ab.Slider("Minimum Round (Stacker)", "rbc_stacker_round", 1, 25, 20),
+		ab.Switch("Auto Boosters (not done yet)", "rbc_boosters", false),
+		ab.Switch("Only Use Boosters During RBC (not done yet)", "rbc_booster_srbc", false, { Indent = true }), 
+		ab.Slider("Minimum Round (Boosters) (not done yet)", "rbc_boosters_round", 1, 25, 20),
+		ab.Switch("Auto Sticker Stacker (not done yet)", "rbc_stacker", false),
+		ab.Switch("Only Use Stacker During RBC (not done yet)", "rbc_stacker_rbc", false, { Indent = true }), 
+		ab.Slider("Minimum Round (Stacker) (not done yet)", "rbc_stacker_round", 1, 25, 20),
 	}, { Enabled_D = true }),
 
 	ab.Folder("Quest Settings", {
@@ -9274,29 +9368,29 @@ return ab.Tab("RBC", "rbxassetid://113324128574355", {
 			"None",
 			{ Field = true, Start = "None", Width = 250, Values = ac.ListWhite }
 		),
-		ab.Dropdown("Goo Method", "rbc_goo_method", { "Passive", "Gumdrops" }, "Gumdrops"),
-		ab.Switch("Auto Homepage", "rbc_homepage", false),
-		ab.Slider("Minimum Level (Homepage)", "rbc_homepage_min", 1, 10, 1),
-		ab.Switch("Choose Highest Cog Quest", "rbc_highest_cog", false),
-		ab.Switch("Allow Convert Quests", "rbc_cog_convert", false, { Indent = true }),
-		ab.Slider("Maximum Round For Cog Quest", "rbc_cog_max_round", 1, 15, 9),
+		ab.Dropdown("Goo Method (not done yet)", "rbc_goo_method", { "Passive", "Gumdrops" }, "Gumdrops"),
+		ab.Switch("Auto Homepage (not done yet)", "rbc_homepage", false),
+		ab.Slider("Minimum Level (Homepage) (not done yet)", "rbc_homepage_min", 1, 10, 1),
+		ab.Switch("Choose Highest Cog Quest (not done yet)", "rbc_highest_cog", false),
+		ab.Switch("Allow Convert Quests (not done yet)", "rbc_cog_convert", false, { Indent = true }),
+		ab.Slider("Maximum Round For Cog Quest (not done yet)", "rbc_cog_max_round", 1, 15, 9),
 
-		ab.Switch("Reroll If Hive Color Not Met", "rbc_reroll_quests", false),
-		ab.Slider("Minimum Round For Reroll", "rbc_reroll_quests_min", 4, 25, 10),
+		ab.Switch("Reroll If Hive Color Not Met (not done yet)", "rbc_reroll_quests", false),
+		ab.Slider("Minimum Round For Reroll (not done yet)", "rbc_reroll_quests_min", 4, 25, 10),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Upgrade Settings", {
-		ab.Switch("Buy Cog Upgrades", "rbc_cog_upgrades", true),
-		ab.Switch("Reroll After Buying", "rbc_reroll_upgrades", false),
-		ab.Slider("Maximum Rerolls (Upgrades)", "rbc_reroll_upgrades_max", 0, 5, 2),
-		ab.Switch("Buy Custom Upgrades", "rbc_upgrades", false),
+		ab.Switch("Buy Cog Upgrades (not done yet)", "rbc_cog_upgrades", true),
+		ab.Switch("Reroll After Buying (not done yet)", "rbc_reroll_upgrades", false),
+		ab.Slider("Maximum Rerolls (Upgrades) (not done yet)", "rbc_reroll_upgrades_max", 0, 5, 2),
+		ab.Switch("Buy Custom Upgrades (not done yet)", "rbc_upgrades", false),
 		ab.Switch("Smart Upgrade (Blue/Red Preset)", "rbc_smart_upgrade", false),
-		ab.Button("Configure Upgrades", "rbc_upgrades_open"),
+		ab.Button("Configure Upgrades (not done yet)", "rbc_upgrades_open"),
 	}, { Right = true }),
 
 	ab.Folder("Equipment Settings", {
-		ab.Switch("Auto Equip Mask", "rbc_mask", false),
-		ab.Slider("Minimum Round (Mask)", "rbc_mask_min_round", 4, 25, 5),
+		ab.Switch("Auto Equip Mask (not done yet)", "rbc_mask", false),
+		ab.Slider("Minimum Round (Mask) (not done yet)", "rbc_mask_min_round", 4, 25, 5),
 		ab.Dropdown(
 			"Best Blue Mask",
 			"rbc_blue_mask",
@@ -9318,8 +9412,8 @@ return ab.Tab("RBC", "rbxassetid://113324128574355", {
 			"Gummy Mask",
 			{ Width = 250 }
 		),
-		ab.Switch("Auto Equip Tool", "rbc_tool", false),
-		ab.Slider("Minimum Round (Tool)", "rbc_tool_min_round", 4, 25, 4),
+		ab.Switch("Auto Equip Tool (not done yet)", "rbc_tool", false),
+		ab.Slider("Minimum Round (Tool) (not done yet)", "rbc_tool_min_round", 4, 25, 4),
 		ab.Dropdown(
 			"Best Blue Tool",
 			"rbc_blue_tool",
@@ -9344,9 +9438,9 @@ return ab.Tab("RBC", "rbxassetid://113324128574355", {
 	}, { Right = true }),
 
 	ab.Folder("Amulet Settings", {
-		ab.Switch("Auto Cog Amulet", "amulet_cog", false),
-		ab.Switch("Auto Keep Old", "amulet_cog_old", false),
-		ab.Button("Configure Amulet (Cog)", "amulet_cog_open"),
+		ab.Switch("Auto Cog Amulet (not done yet)", "amulet_cog", false),
+		ab.Switch("Auto Keep Old (not done yet)", "amulet_cog_old", false),
+		ab.Button("Configure Amulet (Cog) (not done yet)", "amulet_cog_open"),
 	}, { Right = true }),
 })
 end a.aI=function()local ab=a.cache.aI if not ab then ab={c=aa()}a.cache.aI=ab end return ab.c end end do local function aa()
@@ -9355,36 +9449,36 @@ const ab = a.am()
 return ab.Tab("Webhook", "rbxassetid://10723426722", {
 	ab.Folder("Webhook", {
 		ab.Switch("Enable Webhook", "webhook", false),
-		ab.TextBox("Webhook URL", "webhook_url", ""), 
-		ab.Slider("Webhook Interval (minutes)", "webhook_interval", 1, 60, 5),
-		ab.Button("Send Test", "webhook_test"),
+		ab.TextBox("Webhook URL (not done yet)", "webhook_url", ""), 
+		ab.Slider("Webhook Interval (minutes) (not done yet)", "webhook_interval", 1, 60, 5),
+		ab.Button("Send Test (not done yet)", "webhook_test"),
 	}, { Enabled = true }),
 
 	ab.Folder("Webhook Settings", {
-		ab.Switch("Send Balloon Pollen", "webhook_balloon", true),
-		ab.Switch("Send Nectars", "webhook_nectars", true),
-		ab.Switch("Send Planters", "webhook_planters", true),
-		ab.Switch("Send Items", "webhook_items", true),
-		ab.Switch("Send Console", "webhook_console", false),
-		ab.Switch("Send Quest Done", "webhook_quest_done", false),
-		ab.Switch("Send Stickers", "webhook_stickers", false),
-		ab.Switch("Send Beequips", "webhook_beequips", false),
-		ab.Switch("Send Digital Bee Drives", "webhook_drives", true),
-		ab.Switch("Send Dapper Bear Shop", "webhook_dappershop", true),
-		ab.Switch("Send Disconnect", "webhook_disconnect", false),
-		ab.TextBox("Disconnect Ping ID", "webhook_disconnect_id", ""),
+		ab.Switch("Send Balloon Pollen (not done yet)", "webhook_balloon", true),
+		ab.Switch("Send Nectars (not done yet)", "webhook_nectars", true),
+		ab.Switch("Send Planters (not done yet)", "webhook_planters", true),
+		ab.Switch("Send Items (not done yet)", "webhook_items", true),
+		ab.Switch("Send Console (not done yet)", "webhook_console", false),
+		ab.Switch("Send Quest Done (not done yet)", "webhook_quest_done", false),
+		ab.Switch("Send Stickers (not done yet)", "webhook_stickers", false),
+		ab.Switch("Send Beequips (not done yet)", "webhook_beequips", false),
+		ab.Switch("Send Digital Bee Drives (not done yet)", "webhook_drives", true),
+		ab.Switch("Send Dapper Bear Shop (not done yet)", "webhook_dappershop", true),
+		ab.Switch("Send Disconnect (not done yet)", "webhook_disconnect", false),
+		ab.TextBox("Disconnect Ping ID (not done yet)", "webhook_disconnect_id", ""),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Graph Settings", {
-		ab.Switch("Enabled", "webhook_graph", false),
+		ab.Switch("Enabled (not done yet)", "webhook_graph", false),
 		ab.TextBox("Webhook URL", "webhook_graph_url", ""),
-		ab.Button("Send Test (Graph)", "webhook_graph_test"),
+		ab.Button("Send Test (Graph) (not done yet)", "webhook_graph_test"),
 	}),
 
 	ab.Folder("Dashboard", {
 		ab.Switch("Enable Dashboard", "dashboard", false),
-		ab.TextBox("API Key", "dashboard_key", ""),
-		ab.Button("Copy Link", "dashboard_copy"),
+		ab.TextBox("API Key (not done yet)", "dashboard_key", ""),
+		ab.Button("Copy Link (not done yet)", "dashboard_copy"),
 	}),
 })
 end a.aJ=function()local ab=a.cache.aJ if not ab then ab={c=aa()}a.cache.aJ=ab end return ab.c end end do local function aa()
@@ -9397,14 +9491,15 @@ return ab.Tab("Settings", ac.SettingsIcon, {
 		ab.Slider("Tween Speed", "tween_speed", 10, 200, 50),
 		ab.Slider("Move Speed", "move_speed", 16, 100, 16),
 		ab.Switch("Use Red Cannon", "cannon", false),
-		ab.Switch("Use Jump Shortcuts", "jump_shortcuts", false),
+		ab.Switch("Use Jump Shortcuts (not done yet)", "jump_shortcuts", false),
 	}, { Enabled = true }),
 
 	ab.Folder("Settings", {
-		ab.Switch("Anonymous Mode", "anonymous", false, {
+		ab.Dropdown("Language", "language", { "English", "Tiếng Việt" }, "English"),
+		ab.Switch("Anonymous Mode (not done yet)", "anonymous", false, {
 			Tooltip = "This hides names at hives and alerts (client side)",
 		}),
-		ab.Switch("Auto Rejoin", "auto_rejoin", false),
+		ab.Switch("Auto Rejoin (not done yet)", "auto_rejoin", false),
 		ab.Switch("Enable Websocket", "enable_websocket", true, {
 			Confirm = "This will disable graphs and live field updates when following other atlas players.",
 			ConfirmOn = "Disable",
@@ -9414,12 +9509,12 @@ return ab.Tab("Settings", ac.SettingsIcon, {
 
 	ab.Folder("User Interface", {
 		ab.Switch("Slider Text Boxes", "slider_text_boxes", false),
-		ab.Switch("Mobile Toggle Button", "mobile_toggle", false),
-		ab.Switch("Start Minimized", "start_minimized", false, { Indent = true, ShowIf = { Id = "mobile_toggle" } }),
+		ab.Switch("Mobile Toggle Button (not done yet)", "mobile_toggle", false),
+		ab.Switch("Start Minimized (not done yet)", "start_minimized", false, { Indent = true, ShowIf = { Id = "mobile_toggle" } }),
 
 		ab.TextBox("Window Title", "window_title", ""),
-		ab.TextBox("Window Background", "window_background", ""),
-		ab.TextBox("Window Scale", "window_scale", nil, { Number = true }),
+		ab.TextBox("Window Background (not done yet)", "window_background", ""),
+		ab.TextBox("Window Scale (not done yet)", "window_scale", nil, { Number = true }),
 		ab.ColorPicker("Configure Color", "color", `#{ac.OriginalColor:ToHex()}`),
 	}, { Enabled_D = true }),
 
@@ -9441,13 +9536,13 @@ return ab.Tab("Settings", ac.SettingsIcon, {
 		ab.Switch("Hide Blooms", "hide_blooms", false),
 		ab.Switch("Hide Marks", "hide_marks", false),
 		ab.Switch("Hide Bees", "hide_bees", false),
-		ab.Switch("Hide Flowers", "hide_flowers", false),
+		ab.Switch("Hide Flowers (not done yet)", "hide_flowers", false),
 		ab.Switch("Destroy Balloons", "hide_balloons", false),
-		ab.Switch("Destroy Textures", "hide_textures", false),
+		ab.Switch("Destroy Textures (not done yet)", "hide_textures", false),
 		ab.Switch("Destroy Decorations", "hide_decorations", false),
-		ab.Switch("Disable 3D Rendering", "hide_3d_rendering", false),
-		ab.Switch("Hide Other Players", "hide_other_players", false),
-		ab.Switch("Hide BSS UI", "hide_bssui", false),
+		ab.Switch("Disable 3D Rendering (not done yet)", "hide_3d_rendering", false),
+		ab.Switch("Hide Other Players (not done yet)", "hide_other_players", false),
+		ab.Switch("Hide BSS UI (not done yet)", "hide_bssui", false),
 		ab.Switch("Anti Lag", "hide_main", false),
 	}, { Right = true, Enabled_D = true }),
 })
@@ -23039,7 +23134,7 @@ const function c(d)
 		ad.Cancel("sprinklers", d, ag.Task2, "Cancelled2", true)
 	end
 
-	if d and not ac.Get"autodig"then
+	if d and af.auto_dig and not ac.Get"autodig"then
 		ac.Add("autodig", function()
 			while true do
 				if ag.StopDig then
@@ -23052,12 +23147,13 @@ const function c(d)
 				task.wait(e)
 			end
 		end)
-	elseif not d then
+	elseif not d or not af.auto_dig then
 		ac.Cancel"autodig"	
 end
 end
 
 ae.OnChange("autofarm", c)
+ae.OnChange("auto_dig", function() c(af.autofarm) end)
 c(af.autofarm)
 
 return true
@@ -24463,6 +24559,7 @@ const ak= {
 }
 
 ab.Add("sprinklers", function(b)
+	if not ad.auto_sprinklers then return true end
 	const c = ac.FieldName
 	const d = ac.FieldPosition
 
@@ -27388,7 +27485,160 @@ return
 	end
 end
 return { Start = ah, Hop = ag, Enabled = ab }
-end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end end
+end a.cm=function()local ab=a.cache.cm if not ab then ab={c=aa()}a.cache.cm=ab end return ab.c end end do local function aa()
+
+const ab = a.h()
+const ac = a.d()
+const ad = a.bw()
+
+const ae = {
+	{ id = "boss_commando", label = "Commando Chick", mob = "CommandoChick" },
+	{ id = "boss_crab", label = "Coconut Crab", mob = "CoconutCrab" },
+	{ id = "boss_tunnel", label = "Tunnel Bear", mob = "TunnelBear" },
+	{ id = "boss_king", label = "King Beetle", mob = "KingBeetle" },
+	{ id = "boss_snail", label = "Stump Snail", mob = "StumpSnail" },
+}
+
+const function af()
+	task.spawn(function()
+		while true do
+			for ag, ah in ae do
+				const ai = ab.GetUpdateEvent(ah.id)
+				if ai then
+					const aj = ac.GetMobRemaining(ah.mob)
+					if aj == nil then
+						ai(`{ah.label}: ?`)
+					elseif aj <= 0 then
+						ai(`{ah.label}: ✅`)
+					else
+						ai(`{ah.label}: {ad.FormatTime(aj)}`)
+					end
+				end
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+return { Start = af }
+end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local function aa()
+
+const ab = a.h()
+const ac = a.i()
+const ad = a.bw()
+
+
+const ae= {}
+
+const function af()	
+local ag= {}
+	const ah = workspace:FindFirstChild"Planters"	
+if ah then
+		for ai, aj in ah:GetChildren() do
+			if aj.Name == "PlanterBulb" then
+				const ak = aj:FindFirstChild"Gui Attach"				
+const b = aj:FindFirstChild"GrowthPercent"				
+if ak and b then
+					const c = ak:FindFirstChild"Planter Gui"					
+const d = if c then c:FindFirstChild"Bar"else nil
+					const e = if d then d:FindFirstChild"TextLabel"else nil
+					const f = if e then string.match(e.Text, "(.+)%s%(") or e.Text else "Planter"
+					const g = math.clamp((b ).Value, 0, 1)
+					const h = ac.Find((aj ).Position) or "?"
+					local i					
+if g >= 1 then
+						i = "✅ Ready to harvest"
+						ae[f] = nil
+					else
+						
+						const j = os.clock()
+						const k = ae[f]
+						local l = ""
+						if k and g > k.percent and j > k.time then
+							const m = (g - k.percent) / (j - k.time)
+							if m > 0 then
+								l = `, ~{ad.FormatTime((1 - g) / m)} left`
+							end
+						end
+						if not k or g ~= k.percent then
+							ae[f] = { percent = g, time = j }
+						end
+						i = `{math.floor(g * 100)}%{l}`
+					end
+					table.insert(ag, `{f} ({h}): {i}`)
+				end
+			end
+		end
+	end
+	table.sort(ag)
+	return ag
+end
+
+const function ag()
+	ab.OnChange("planters_rewards_print_timers", function()
+		const ah = af()
+		if #ah == 0 then
+			print"[Planter Timers] No planters planted"		
+else
+			for ai, aj in ah do
+				print("[Planter Timers]", aj)
+			end
+		end
+	end)
+	task.spawn(function()
+		while true do
+			const ah = af()
+			for ai = 1, 3 do
+				const aj = ab.GetUpdateEvent(`planter_timer_{ai}`)
+				if aj then
+					aj(ah[ai] or `Planter {ai}: Empty`)
+				end
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+return { Start = ag }
+end a.co=function()local ab=a.cache.co if not ab then ab={c=aa()}a.cache.co=ab end return ab.c end end do local function aa()
+
+
+
+const ab = a.h().State
+const ac = a.bm()
+const ad = a.y()
+
+local ae = 0
+
+const function af()
+	task.spawn(function()
+		while true do
+			task.wait(5)
+			if not ab.quest_stickbug then
+				continue
+			end
+			if os.clock() - ae < 60 then
+				continue
+			end
+			ae = os.clock()
+			const ag = workspace.NPCs and workspace.NPCs:FindFirstChild"Stick Bug"			
+if not ag then
+				print"[Stick Bug] NPC not found"				
+continue
+			end
+			const ah = ag:FindFirstChild"Platform"			
+print"[Stick Bug] going to Stick Bug Challenge"			
+if ah then
+				ac.Move(ah.Position, "Stick Bug")
+			end
+			ad.DoDialog()
+			print"[Stick Bug] dialog done, challenge should be running"		
+end
+	end)
+end
+
+return { Start = af }
+end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end end
 
 
 
@@ -27441,4 +27691,7 @@ a.bA().Start()
 a.ck().Start()
 a.cl().Start()
 a.cm().Start()
+a.cn().Start()
+a.co().Start()
+a.cp().Start()
 print"[T-Roblox Group Ver1.3] loaded"
