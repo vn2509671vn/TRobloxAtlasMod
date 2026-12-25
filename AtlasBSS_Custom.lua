@@ -34698,8 +34698,12 @@ const ad = if ac then ac:FindFirstChild"LoadingMessage"else nil
 end, 10)
 
 
+if _G.TRobloxGroupLastStart and os.clock() - _G.TRobloxGroupLastStart < 15 then
+	print"[T-Roblox Group Ver1.3] duplicate execute within 15s, skipped"	
+return
+end
+_G.TRobloxGroupLastStart = os.clock()
 print"[T-Roblox Group Ver1.3] starting"
-_G.loading = nil
 _G.loading = true
 
 if not a.z()() then
