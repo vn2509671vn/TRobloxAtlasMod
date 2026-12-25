@@ -1639,193 +1639,145 @@ const e = a.a()
 const f= {}
 const g= {}
 const h= {}
-
-const i= {
-	language = true,
-	config_select = true,
-	profile_select = true,
-}
+const i= {}
 const j= {}
-const k= {}
-local l= {}
-const m= {}
 
-const function n(o, p)	
-if o == p then
+const function k(l, m)	
+if l == m then
 		return true
 	end
 
-	if type(o) ~= "table" or type(p) ~= "table" then
+	if type(l) ~= "table" or type(m) ~= "table" then
 		return false
 	end
 
-	for q, r in o do
-		if p[q] ~= r then
+	for n, o in l do
+		if m[n] ~= o then
 			return false
 		end
 	end
 
-	for q in p do
-		if o[q] == nil then
+	for n in m do
+		if l[n] == nil then
 			return false
 		end
 	end
 	return true
 end
 
-const function o(p)	
-return if type(p) == "table" then table.clone(p) else p
+const function l(m, n, o, p)	
+const q = math.clamp(m, n, o)
+	const r = if p then math.floor(q / p + 0.5) * p else math.floor(q)
+	return math.clamp(r, n, o)
 end
 
-const function p(q, r, s, t)	
-const u = math.clamp(q, r, s)
-	const v = if t then math.floor(u / t + 0.5) * t else math.floor(u)
-	return math.clamp(v, r, s)
-end
+const function m(n)
+	for o, p in n do
+		const q= {}
 
-const function q(r)
-	for s, t in r do
-		const u= {}
-
-		for v, w in t.Children do
-			if w.Kind == "navbar" then
-				for x, y in w.Children do
-					table.insert(u, y)
+		for r, s in p.Children do
+			if s.Kind == "navbar" then
+				for t, u in s.Children do
+					table.insert(q, u)
 				end
 			else
-				table.insert(u, w)
+				table.insert(q, s)
 			end
 		end
 
-		for v, w in u do
-			if not w.Children then
+		for r, s in q do
+			if not s.Children then
 				continue
 			end
 
-			for x, y in w.Children do
-				local z				
-local A
+			for t, u in s.Children do
+				local v				
+local w
 				
-if y.Kind == "slider" then
-					z = y.ID
-					j[z] = y
+if u.Kind == "slider" then
+					v = u.ID
+					h[v] = u
 
-					const B = y.Default or y.Min
-					const C = if y.Options then y.Options.Step else nil
-					A = p(B, y.Min, y.Max, C)
-				elseif y.Kind == "dropdown" then
-					z = y.ID
-					A = y.Default
+					const x = u.Default or u.Min
+					const y = if u.Options then u.Options.Step else nil
+					w = l(x, u.Min, u.Max, y)
+				elseif u.Kind == "dropdown" then
+					v = u.ID
+					w = u.Default
 
-					if A == nil and y.Options and (y.Options.Multiple or y.Options.Blacklist) then
-						A = {}
+					if w == nil and u.Options and (u.Options.Multiple or u.Options.Blacklist) then
+						w = {}
 					end
-				elseif y.Kind == "switch" or y.Kind == "textbox" or y.Kind == "colorpicker" then
-					z = y.ID
-					A = y.Default
+				elseif u.Kind == "switch" or u.Kind == "textbox" or u.Kind == "colorpicker" then
+					v = u.ID
+					w = u.Default
 				else
 					continue
 				end
 
-				const B = y.Options
-				const C = i[z] == true or (B ~= nil and B.Clear == true)
-				if not C then
-local _=h[z] == nil					
-h[z] = true
-					
-					
-					
-					g[z] = o(A)
+				if w ~= nil then
+local _=g[v] == nil					
+f[v] = w
+					g[v] = w
 				end
-				f[z] = o(A)
 			end
 		end
 	end
 end
 
-const function r(s)
-	l = {}
-	for t, u in s do
-		if not h[t] then
-			l[t] = u
-		end
-	end
-end
+const function n()
+	const o = {}
 
-const function s()
-	const t = table.clone(l)
+	for p, q in g do
+		const r = f[p]
 
-	for u in h do
-		const v = g[u]
-		const w = f[u]
-
-		if not n(w, v) then
-			t[u] = w
-		else
-			t[u] = nil
+		if not k(r, q) then
+			o[p] = r
 		end
 	end
 
-	return e:JSONEncode(t)
+	return e:JSONEncode(o)
 end
 
-const function t(u, v)	
-const w = `atlas/{u}.json`
-	const x = v or s()
-	const y, z = pcall(function()
-		if type(writefile) ~= "function" or type(readfile) ~= "function" or type(isfile) ~= "function" then
-			error"executor file API unavailable (writefile/readfile/isfile)"		
-end
-		if type(isfolder) == "function" and not isfolder"atlas"then
-			if type(makefolder) ~= "function" then
-				error"executor file API unavailable (makefolder)"			
-end
-			makefolder"atlas"		
-end
-		writefile(w, x)
+const function o(p, q)	
+const r, s = pcall(function()
 		
-		
-		if not isfile(w) or readfile(w) ~= x then
-			error(`write verification failed for {w}`)
-		end
+		if not isfolder"atlas"then makefolder"atlas"end
+		writefile(`atlas/{p}.json`, q or n())
 	end)
 
-	return y, if y then nil else tostring(z)
+	return r, if r then nil else tostring(s)
 end
 
-local u
-local v = false
+local p
+local q = false
 
-const function w(x, y)	
-if u then
-		task.cancel(u)
-		u = nil
+const function r(s, t)	
+if p then
+		task.cancel(p)
+		p = nil
 	end
 
-	if x then
+	if s then
 		
-		v = v or y == true
-		if not v then return true, nil end
+		q = q or t == true
+		if not q then return true, nil end
 
-		const z, A = t(d.ActiveConfig)
-		if not z then
-			warn(`[Config] failed to save profile "{d.ActiveConfig}" (atlas/{d.ActiveConfig}.json): {A}`)
-			return false, A
-		end
-		v = false
-		print(`[Config] saved profile "{d.ActiveConfig}" (atlas/{d.ActiveConfig}.json)`)
+		const u, v = o(d.ActiveConfig)
+		if not u then return false, v end
+		q = false
 	else
-		v = true
-		u = task.delay(0.5, function()
-			u = nil
-			const z, A = w(true)
+		q = true
+		p = task.delay(1, function()
+			p = nil
+			const u, v = r(true)
 
-			if not z and A then
-				const B = d.Notify
-				if B then
-					B("Failed to save config", A, { Type = "error" })
+			if not u and v then
+				const w = d.Notify
+				if w then
+					w("Failed to save config", v, { Type = "error" })
 				else
-					warn(`Failed to save config: {A}`)
+					warn(`Failed to save config: {v}`)
 				end
 			end
 		end)
@@ -1834,92 +1786,92 @@ if u then
 	return true, nil
 end
 
-const function x(y, z, A)
+const function s(t, u, v)
 	
-	const B = k[y]
-	if not B then return end
+	const w = i[t]
+	if not w then return end
 	
 
-	const C, D = pcall(B, z, A)
+	const x, y = pcall(w, u, v)
 
-	if not C then
-		const E = d.Notify
-		if E then
-			E(`Action Failed: {y}`, tostring(D), { Type = "error" })
+	if not x then
+		const z = d.Notify
+		if z then
+			z(`Action Failed: {t}`, tostring(y), { Type = "error" })
 		else
-			warn(`Config action failed for {y}: {D}`)
+			warn(`Config action failed for {t}: {y}`)
 		end
 	end
 end
 
 
-const function y(z, A, B)	
-const C = f[z]
-	if n(C, A) then
+const function t(u, v, w)	
+const x = f[u]
+	if k(x, v) then
 		return false
 	end
 
-	f[z] = o(A)
-	const D = m[z]
+	f[u] = v
+	const y = j[u]
 
-	if D then
+	if y then
 		
-		const E = D.Update
-		if E then E(A) end
+		const z = y.Update
+		if z then z(v) end
 		
 
-		for F, G in D.Listeners do
-			G(A)
+		for A, B in y.Listeners do
+			B(v)
 		end
 	end
 
-	if not B then
-		x(z, A, C)
+	if not w then
+		s(u, v, x)
 
-		if h[z] then
-			w()
+		if g[u] ~= nil then
+			r()
 		end
 	end
 	return true
 end
 
-const function z(A)	
-const B = m[A]
-	return B and B.Update
+const function u(v)	
+const w = j[v]
+	return w and w.Update
 end
 
-const function A(B)	
-local C = m[B]
-	if C then
-		return C
+const function v(w)	
+local x = j[w]
+	if x then
+		return x
 	else
-		const D= { Listeners = {} }
-		m[B] = D
-		return D
+		const y= { Listeners = {} }
+		j[w] = y
+		return y
 	end
 end
 
-const function B(C, D, E)
-	const F = A(D)
-	F.Update = E
+const function w(x, y, z)
+	const A = v(y)
+	A.Update = z
 
-	C.Destroying:Once(function()
-		F.Update = nil
+	x.Destroying:Once(function()
+		A.Update = nil
 	end)
 end
 
-const function C(D, E)
-	k[D] = E
+const function x(y, z)
+	i[y] = z
 end
 
-const function D(E, F)
-	const G = A(E).Listeners
-	table.insert(G, F)
+const function y(z, A)
+	const B = v(z).Listeners
+	table.insert(B, A)
 
 	return function()
-		const H = table.find(G, F)
-		if H then
-			table.remove(G, H)
+		const C = table.find(B, A)
+		if C then
+			table.remove(B, C)
 		end
 	end
 end
@@ -1928,25 +1880,23 @@ return {
 	State = f ,
 	Values = f,
 	Defaults = g,
-	Registered = h,
-	Sliders = j,
-	Events = m,
+	Sliders = h,
+	Events = j,
 
-	GenerateDefaults = q,
-	GetSliderValue = p,
-	SaveConfig = w,
-	WriteConfig = t,
-	Export = s,
-	PreserveUnknown = r,
+	GenerateDefaults = m,
+	GetSliderValue = l,
+	SaveConfig = r,
+	WriteConfig = o,
+	Export = n,
 
-	RunAction = x,
-	Set = y,
+	RunAction = s,
+	Set = t,
 
-	GetUpdateEvent = z,
-	GetEvents = A,
-	BindUpdate = B,
-	OnChange = C,
-	Subscribe = D,
+	GetUpdateEvent = u,
+	GetEvents = v,
+	BindUpdate = w,
+	OnChange = x,
+	Subscribe = y,
 }
 end a.h=function()local c=a.cache.h if not c then c={c=b()}a.cache.h=c end return c.c end end do local function b()
 const c = a.f()
@@ -4565,31 +4515,26 @@ const h = "default"
 const i = "atlas/_autoload.json"
 const j = tostring(f.UserId)
 
-const k = type(isfile) == "function" and type(readfile) == "function" and type(writefile) == "function"
-if not k then
-	warn"[Config] executor file API unavailable (isfile/readfile/writefile); settings cannot persist"
+
+if not isfile(`atlas/{h}.json`) then
+	const k, l = d.WriteConfig(h, "{}")
+	if not k then warn(`Failed to create default config: {l}`) end
 end
 
 
-if k and not isfile(`atlas/{h}.json`) then
-	const l, m = d.WriteConfig(h, "{}")
-	if not l then warn(`Failed to create default config: {m}`) end
-end
+local k= {}
 
+if isfile(i) then
+	const l, m = pcall(readfile, i)
 
-local l= {}
-
-if k and isfile(i) then
-	const m, n = pcall(readfile, i)
-
-	if m then
-		const o, p = pcall(g.JSONDecode, g, n)
-		if o and type(p) == "table" then
-			for q, r in p do
-				if type(q) == "string" and q ~= "" and type(r) == "table" then
-					const s, t = r[1], r[2]
-					if type(s) == "string" and s ~= "" and type(t) == "string" and t ~= "" then
-						l[q] = { s, t }
+	if l then
+		const n, o = pcall(g.JSONDecode, g, m)
+		if n and type(o) == "table" then
+			for p, q in o do
+				if type(p) == "string" and p ~= "" and type(q) == "table" then
+					const r, s = q[1], q[2]
+					if type(r) == "string" and r ~= "" and type(s) == "string" and s ~= "" then
+						k[p] = { r, s }
 					end
 				end
 			end
@@ -4597,232 +4542,221 @@ if k and isfile(i) then
 	end
 end
 
-const m = l[j]
-const n = l[f.Name]
+const l = k[j]
+const m = k[f.Name]
 
-const function o(p)	
-const q = g:JSONEncode(p)
-	const r, s = pcall(function()
-		if not k then error"executor file API unavailable"end
-		if type(isfolder) == "function" and not isfolder"atlas"then makefolder"atlas"end
-		writefile(i, q)
-		if not isfile(i) or readfile(i) ~= q then
-			error("write verification failed for " .. i)
-		end
+const function n(o)	
+const p, q = pcall(function()
+		writefile(i, g:JSONEncode(o))
 	end)
 
-	return r, if r then nil else tostring(s)
+	return p, if p then nil else tostring(q)
 end
 
-if not m or m[2] ~= f.Name or n then
-	const p = m or n
+if not l or l[2] ~= f.Name or m then
+	const o = l or m
 
-	l[j] = {
-		if p then p[1] else h,
+	k[j] = {
+		if o then o[1] else h,
 		f.Name,
 	}
 
-	if n then
-		l[f.Name] = nil
+	if m then
+		k[f.Name] = nil
 	end
 
 	
-	const q, r = o(l)
-	if not q then warn(`Failed to save autoload map: {r}`) end
+	const p, q = n(k)
+	if not p then warn(`Failed to save autoload map: {q}`) end
 end
 
-const function p()	
-const q = {}
-	for r, s in l do
-		table.insert(q, s[2])
+const function o()	
+const p = {}
+	for q, r in k do
+		table.insert(p, r[2])
 	end
-	return q
+	return p
 end
 
-const function q(r)	
-const s, t = o(r)
-	if s then
-		l = r
+const function p(q)	
+const r, s = n(q)
+	if r then
+		k = q
 	end
-	return s, t
+	return r, s
 end
 
-const function r(s, t)	
-const u = table.clone(l)
-	u[s] = t
-	return q(u)
+const function q(r, s)	
+const t = table.clone(k)
+	t[r] = s
+	return p(t)
 end
 
-const function s(t)	
-if t == "" then
+const function r(s)	
+if s == "" then
 		return false, "Username cannot be empty"
-	elseif t == f.Name then
+	elseif s == f.Name then
 		return false, "Cannot add your own username"
-	elseif l[t] then
+	elseif k[s] then
 		return false, "Username already added"
 	else
-		for u, v in l do
-			if v[2] == t then
+		for t, u in k do
+			if u[2] == s then
 				return false, "Username already added"
 			end
 		end
 	end
 
 	
-	const u = c.SelectedConfig
-	const v, w = r(t, { u, t })
-	if not v then return false, w end
+	const t = c.SelectedConfig
+	const u, v = q(s, { t, s })
+	if not u then return false, v end
 	
 
 	c.SelectedProfile = {
 		UserId = nil,
-		Username = t,
-		Autoload = u,
+		Username = s,
+		Autoload = t,
 	}
 
 	return true, nil
 end
 
-const function t()	
-const u = c.SelectedProfile
-	const v = u.UserId or u.Username
+const function s()	
+const t = c.SelectedProfile
+	const u = t.UserId or t.Username
 
-	if v == j then
+	if u == j then
 		return false, "Cannot delete your own autoload profile"
 	end
 
 	
-	const w, x = r(v, nil)
-	if not w then return false, x end
+	const v, w = q(u, nil)
+	if not v then return false, w end
 	
 
-	const y = l[j]
+	const x = k[j]
 	c.SelectedProfile = {
 		UserId = j,
 		Username = f.Name,
-		Autoload = if y then y[1] else c.ActiveConfig,
+		Autoload = if x then x[1] else c.ActiveConfig,
 	}
 
 	return true, nil
 end
 
-const function u(v)	
-for w, x in l do
-		if x[2] == v then
+const function t(u)	
+for v, w in k do
+		if w[2] == u then
 			c.SelectedProfile = {
-				UserId = w,
-				Username = v,
-				Autoload = x[1],
+				UserId = v,
+				Username = u,
+				Autoload = w[1],
 			}
 			return true, nil
 		end
 	end
 
-	return false, `Autoload not found for {v}`
+	return false, `Autoload not found for {u}`
 end
 
-const function v()	
-const w = c.SelectedConfig
-	const x = c.SelectedProfile
-	const y = x.UserId or x.Username
+const function u()	
+const v = c.SelectedConfig
+	const w = c.SelectedProfile
+	const x = w.UserId or w.Username
 
 	
-	const z, A = r(y, { w, x.Username })
-	if not z then return false, A end
+	const y, z = q(x, { v, w.Username })
+	if not y then return false, z end
 	
 
-	x.Autoload = w
+	w.Autoload = v
 	return true, nil
 end
 
-const function w(x)	
-const y = l[j]
-	if y and y[1] == x and y[2] == f.Name then
+
+
+const function v(w)	
+const x = k[j]
+	if x and x[1] == w and x[2] == f.Name then
 		return true, nil
 	end
-	const z, A = r(j, { x, f.Name })
-	if z then
-		c.SelectedProfile = { UserId = j, Username = f.Name, Autoload = x }
-		print(`[Config] autoload profile set to "{x}"`)
-	else
-		warn(`[Config] failed to set autoload profile to "{x}": {A}`)
-	end
-	return z, A
+	return q(j, { w, f.Name })
 end
 
-const function x(y)
+const function w(x)
 	
-	const z = l[j]
-	if not z then return end
+	const y = k[j]
+	if not y then return end
 	
 
-	const A = z[1]
-	const B, C = y(A)
-	if B then
-		c.SelectedProfile.Autoload = A
-		c.SelectedConfig = A
+	const z = y[1]
+	const A, B = x(z)
+	if A then
+		c.SelectedProfile.Autoload = z
+		c.SelectedConfig = z
 		return
 	else
-		warn(`Failed to load autoload config: {C}`)
+		warn(`Failed to load autoload config: {B}`)
 	end
 
 	
-	const D, E = y(h)
-	if not D then warn(`Failed to load default config: {E}`) end
+	const C, D = x(h)
+	if not C then warn(`Failed to load default config: {D}`) end
 end
 
-const function y(z, A)	
-const B = l
-	local C
+const function x(y, z)	
+const A = k
+	local B
 	
-for D, E in B do
-		if E and E[1] == z then
-			const F = C or table.clone(B)
-			F[D] = { A, E[2] }
-			C = F
+for C, D in A do
+		if D and D[1] == y then
+			const E = B or table.clone(A)
+			E[C] = { z, D[2] }
+			B = E
 		end
 	end
 
-	if C then
-		if not k or not isfile(`atlas/{A}.json`) then
+	if B then
+		if not isfile(`atlas/{z}.json`) then
 			return false, "Cannot redirect to a missing config"
 		end
 
 		
-		const D, E = q(C)
-		if not D then return false, E end
+		const C, D = p(B)
+		if not C then return false, D end
 	end
 
-	const D = c.SelectedProfile
-	const E, F = pcall(delfile, `atlas/{z}.json`)
+	const C = c.SelectedProfile
+	const D, E = pcall(delfile, `atlas/{y}.json`)
 
-	if not E and C then
-		const G, H = q(B)
-		if not G then
-			if D.Autoload == z then
-				D.Autoload = A
+	if not D and B then
+		const F, G = p(A)
+		if not F then
+			if C.Autoload == y then
+				C.Autoload = z
 			end
 
-			return false, `{F}\n{H}`
+			return false, `{E}\n{G}`
 		end
-	elseif E and C and D.Autoload == z then
-		D.Autoload = A
+	elseif D and B and C.Autoload == y then
+		C.Autoload = z
 	end
 
-	return E, if E then nil else `Failed to delete config file: {F}`
+	return D, if D then nil else `Failed to delete config file: {E}`
 end
 
 return {
-	GetMap = p,
-	Add = s,
-	Delete = t,
+	GetMap = o,
+	Add = r,
+	Delete = s,
 
-	Select = u,
-	Set = v,
-	SetOwn = w,
+	Select = t,
+	Set = u,
+	SetOwn = v,
 
-	LoadPlayerConfig = x,
-	Redirect = y,
+	LoadPlayerConfig = w,
+	Redirect = x,
 }
 end a.U=function()local c=a.cache.U if not c then c={c=b()}a.cache.U=c end return c.c end end do local function b()
 const c = a.f()
@@ -4835,180 +4769,169 @@ const g = a.a()
 
 const h = d.Values
 const i = d.Defaults
-const j = d.Registered
-const k = d.Sliders
+const j = d.Sliders
 
-const l = d.WriteConfig
-const m = "default"
+const k = d.WriteConfig
+const l = "default"
 
-const function n()	if not isfolder"atlas"then
-		return { m }
+const function m()	if not isfolder"atlas"then
+		return { l }
 	end
 
 	
-	const o, p = pcall(listfiles, "atlas")
-	if not o or type(p) ~= "table" then return { m } end
+	const n, o = pcall(listfiles, "atlas")
+	if not n or type(o) ~= "table" then return { l } end
 	
 
-	const q = {}
-	for r, s in p do
-		const t = s:match"([^/\\]+)%.json$"		
-if t and t:sub(1, 1) ~= "_" then
-			table.insert(q, t)
+	const p = {}
+	for q, r in o do
+		const s = r:match"([^/\\]+)%.json$"		
+if s and s:sub(1, 1) ~= "_" then
+			table.insert(p, s)
 		end
 	end
 
-	if #q == 0 then
-		table.insert(q, m)
+	if #p == 0 then
+		table.insert(p, l)
 	end
 
-	return q
+	return p
 end
 
-const function o(p)	
-if p:sub(1, 1) == "_" then
+const function n(o)	
+if o:sub(1, 1) == "_" then
 		return false, "Config name cannot start with an underscore"
-	elseif p:match"[/\\]"then
+	elseif o:match"[/\\]"then
 		return false, "Config name cannot contain slashes"
-	elseif p:match"%.json$"then
+	elseif o:match"%.json$"then
 		return false, "Config name cannot end with .json"
-	elseif p == "" then
+	elseif o == "" then
 		return false, "Config name cannot be empty"
 	end
 
 	return true, nil
 end
 
-const function p(q)	
-if isfile(`atlas/{q}.json`) then
+const function o(p)	
+if isfile(`atlas/{p}.json`) then
 		return false, "Config already exists"
 	end
 
 	
-	const r, s = o(q)
-	if not r then return false, s end
+	const q, r = n(p)
+	if not q then return false, r end
 
-	const t, u = l(q, "{}")
-	if not t then return false, u end
+	const s, t = k(p, "{}")
+	if not s then return false, t end
 
-	c.SelectedConfig = q
+	c.SelectedConfig = p
 	return true, nil
 end
 
-const function q(r)	
-if r == c.ActiveConfig then
+const function p(q)	
+if q == c.ActiveConfig then
 		return false, "Cannot delete the active config"
 	end
 
 	
-	const s = `atlas/{r}.json`
-	if not isfile(s) then return false, "Config file not found" end
+	const r = `atlas/{q}.json`
+	if not isfile(r) then return false, "Config file not found" end
 
-	const t, u = e.Redirect(r, c.ActiveConfig)
-	if not t then return false, u end
+	const s, t = e.Redirect(q, c.ActiveConfig)
+	if not s then return false, t end
 
 	c.SelectedConfig = c.ActiveConfig
 	return true, nil
 end
 
-const function r(s, t)	
+const function q(r, s)	
 	
-const u = `atlas/{s}.json`
-	if not isfile(u) then return nil, "Config file not found" end
+const t = `atlas/{r}.json`
+	if not isfile(t) then return nil, "Config file not found" end
 	
 
-	if t then
+	if s then
 		
-		const v, w = d.SaveConfig(true)
-		if not v then return nil, w end
+		const u, v = d.SaveConfig(true)
+		if not u then return nil, v end
 	end
 
 	
-	const v, w = pcall(readfile, u)
-	if not v then return nil, `Failed to read config file: {w}` end
+	const u, v = pcall(readfile, t)
+	if not u then return nil, `Failed to read config file: {v}` end
 	
 
-	return w, nil
+	return v, nil
 end
 
-const function s(t, u)	
-const v, w = r(t, t == c.ActiveConfig)
+const function r(s, t)	
+const u, v = q(s, s == c.ActiveConfig)
 
-	if v == nil then
-		return false, w
+	if u == nil then
+		return false, v
 	end
 
-	return l(u, v)
+	return k(t, u)
 end
 
-const function t(u)	
-local v = `{u}_copy`
-	while isfile(`atlas/{v}.json`) do
-		v = `{v}_copy`
+const function s(t)	
+local u = `{t}_copy`
+	while isfile(`atlas/{u}.json`) do
+		u = `{u}_copy`
 	end
 
 	
-	const w, x = s(u, v)
+	const v, w = r(t, u)
+	if not v then return false, w end
+
+	c.SelectedConfig = u
+	return true, nil
+end
+
+const function t(u, v)	
+if isfile(`atlas/{v}.json`) then
+		return false, "Config already exists"
+	end
+
+	
+	const w, x = n(v)
 	if not w then return false, x end
+
+	const y, z = r(u, v)
+	if not y then return false, z end
+
+	const A, B = e.Redirect(u, v)
+	if not A then return false, B end
+
+	if c.ActiveConfig == u then
+		c.ActiveConfig = v
+	end
 
 	c.SelectedConfig = v
 	return true, nil
 end
 
-const function u(v, w)	
-if isfile(`atlas/{w}.json`) then
-		return false, "Config already exists"
-	end
-
-	
-	const x, y = o(w)
-	if not x then return false, y end
-
-	const z, A = s(v, w)
-	if not z then return false, A end
-
-	const B, C = e.Redirect(v, w)
-	if not B then return false, C end
-
-	if c.ActiveConfig == v then
-		c.ActiveConfig = w
-	end
-
-	c.SelectedConfig = w
-	return true, nil
-end
-
-const function v(w)	
-if not isfile(`atlas/{w}.json`) then
+const function u(v)	
+if not isfile(`atlas/{v}.json`) then
 		return false, "Config file not found"
 	end
 
-	const x, y = l(w)
-	if x then
-		
-		
-		c.ActiveConfig = w
-		c.SelectedConfig = w
-		e.SetOwn(w)
-		print(`[Config] saved profile "{w}" (atlas/{w}.json)`)
-	end
-	return x, y
+	return k(v)
 end
 
 
 
-const function w(x, y)	
+const function v(w, x)	
 	
-const z, A = pcall(g.JSONDecode, g, x)
-	if not z or type(A) ~= "table" then return false, `Failed to decode JSON: {A}` end
+const y, z = pcall(g.JSONDecode, g, w)
+	if not y or type(z) ~= "table" then return false, `Failed to decode JSON: {z}` end
 	
 
-	if y then
-		c.ActiveConfig = y
+	if x then
+		c.ActiveConfig = x
 	end
-	d.PreserveUnknown(A)
 
-	const B
+	const A
 
 
 
@@ -5016,106 +4939,87 @@ const z, A = pcall(g.JSONDecode, g, x)
 
 = {}
 
-	for C in j do
-		const D = i[C]
-		const E = h[C]
-		const F= A[C]
-		local G = D
+	for B, C in i do
+		const D = h[B]
+		const E= z[B]
+		local F = C
 
-		if type(F) == "table" and type(D) == "table" then
-			const H= {}
+		if type(E) == "table" and type(C) == "table" then
+			const G= {}
 
-			for I, J in F do
-				if type(I) == "string" and J == true then
-					H[I] = true
+			for H, I in E do
+				if type(H) == "string" and I == true then
+					G[H] = true
 				end
 			end
 
-			G = H
-		elseif type(F) == "number" and type(D) == "number" and F == F then
-			const H = k[C]
-			if H then
-				const I = if H.Options then H.Options.Step else nil
-				G = d.GetSliderValue(F, H.Min, H.Max, I)
+			F = G
+		elseif type(E) == "number" and type(C) == "number" and E == E then
+			const G = j[B]
+			if G then
+				const H = if G.Options then G.Options.Step else nil
+				F = d.GetSliderValue(E, G.Min, G.Max, H)
 			else
-				G = F
+				F = E
 			end
-		elseif type(F) == "string" and type(D) == "string" then
-			if C == "field1" or C == "field2" or C == "field3" then
-				if f[F] then
-					G = F
+		elseif type(E) == "string" and type(C) == "string" then
+			if B == "field1" or B == "field2" or B == "field3" then
+				if f[E] then
+					F = E
 				end
-			elseif C ~= "color" or pcall(Color3.fromHex, F) then
-				G = F
+			elseif B ~= "color" or pcall(Color3.fromHex, E) then
+				F = E
 			end
-		elseif type(F) == "boolean" and type(D) == "boolean" then
-			G = F
-		elseif D == nil and (type(F) == "boolean" or type(F) == "number" or type(F) == "string") then
-			G = F
-		elseif D == nil and type(F) == "table" then
-			const H= {}
-			for I, J in F do
-				if type(I) == "string" and J == true then
-					H[I] = true
-				end
-			end
-			G = H
+		elseif type(E) == "boolean" and type(C) == "boolean" then
+			F = E
 		end
 
-		if G == nil and E ~= nil then
-			d.Values[C] = nil
-			const H = d.GetUpdateEvent(C)
-			if H then H("" ) end
-			table.insert(B, { Id = C, Value = G , Old = E })
-		elseif G ~= nil and d.Set(C, G, true) then
-			table.insert(B, {
-				Id = C,
-				Value = G,
-				Old = E,
+		if d.Set(B, F, true) then
+			table.insert(A, {
+				Id = B,
+				Value = F,
+				Old = D,
 			})
 		end
 	end
 
-	for C, D in B do
-		task.spawn(d.RunAction, D.Id, D.Value, D.Old)
+	for B, C in A do
+		task.spawn(d.RunAction, C.Id, C.Value, C.Old)
 	end
 
-	if not y then
+	if not x then
 		return d.SaveConfig(true, true)
 	end
 
 	return true, nil
 end
 
-const function x(y)	
-const z, A = r(y, true)
+const function w(x)	
+const y, z = q(x, true)
 
-	if z == nil then
-		warn(`[Config] failed to load profile "{y}" (atlas/{y}.json): {A}`)
-		return false, A
+	if y == nil then
+		return false, z
 	end
 
-	const B, C = w(z, y)
-	if B then
-		e.SetOwn(y)
-		print(`[Config] loaded profile "{y}" (atlas/{y}.json)`)
-	else
-		warn(`[Config] failed to load profile "{y}" (atlas/{y}.json): {C}`)
+	const A, B = v(y, x)
+	if A then
+		e.SetOwn(x)
+		print(`[Config] loaded profile "{x}" (atlas/{x}.json)`)
 	end
-	return B, C
+	return A, B
 end
 
 return {
-	ListConfigs = n,
-	CreateConfig = p,
-	DeleteConfig = q,
+	ListConfigs = m,
+	CreateConfig = o,
+	DeleteConfig = p,
 
-	DuplicateConfig = t,
-	RenameConfig = u,
+	DuplicateConfig = s,
+	RenameConfig = t,
 
-	SaveToConfig = v,
-	ImportJSON = w,
-	LoadConfig = x,
+	SaveToConfig = u,
+	ImportJSON = v,
+	LoadConfig = w,
 }
 end a.V=function()local c=a.cache.V if not c then c={c=b()}a.cache.V=c end return c.c end end do local function b()
 const c = a.f()
@@ -27630,7 +27534,7 @@ const function b()
 	task.spawn(function()
 		while true do
 			pcall(ak)
-			task.wait(0.5)
+			task.wait(if ab.rbc_smart_upgrade then 0.5 else 2)
 		end
 	end)
 end
@@ -27774,28 +27678,31 @@ const ae = {
 	{ id = "boss_snail", label = "Stump Snail", mob = "StumpSnail" },
 }
 
-const function af()
+const af= {}
+
+const function ag()
 	task.spawn(function()
 		while true do
-			for ag, ah in ae do
-				const ai = ab.GetUpdateEvent(ah.id)
-				if ai then
-					const aj = ac.GetMobRemaining(ah.mob)
-					if aj == nil then
-						ai(`{ah.label}: ?`)
-					elseif aj <= 0 then
-						ai(`{ah.label}: ✅`)
-					else
-						ai(`{ah.label}: {ad.FormatTime(aj)}`)
+			for ah, ai in ae do
+				const aj = ab.GetUpdateEvent(ai.id)
+				if aj then
+					const ak = ac.GetMobRemaining(ai.mob)
+					const b = if ak == nil
+						then `{ai.label}: ?`
+						elseif ak <= 0 then `{ai.label}: ✅`
+						else `{ai.label}: {ad.FormatTime(ak)}`
+					if af[ai.id] ~= b then
+						af[ai.id] = b
+						aj(b)
 					end
 				end
 			end
-			task.wait(1)
+			task.wait(2)
 		end
 	end)
 end
 
-return { Start = af }
+return { Start = ag }
 end a.cn=function()local ab=a.cache.cn if not ab then ab={c=aa()}a.cache.cn=ab end return ab.c end end do local function aa()
 
 const ab = a.h()
@@ -27860,16 +27767,19 @@ else
 			end
 		end
 	end)
+	const ah= {}
 	task.spawn(function()
 		while true do
-			const ah = af()
-			for ai = 1, 3 do
-				const aj = ab.GetUpdateEvent(`planter_timer_{ai}`)
-				if aj then
-					aj(ah[ai] or `Planter {ai}: Empty`)
+			const ai = af()
+			for aj = 1, 3 do
+				const ak = ab.GetUpdateEvent(`planter_timer_{aj}`)
+				const b = ai[aj] or `Planter {aj}: Empty`
+				if ak and ah[aj] ~= b then
+					ah[aj] = b
+					ak(b)
 				end
 			end
-			task.wait(1)
+			task.wait(2)
 		end
 	end)
 end
@@ -34789,11 +34699,6 @@ end, 10)
 
 
 print"[T-Roblox Group Ver1.3] starting"
-
-
-if type(_G.__troblox_flush_config) == "function" then
-	pcall(_G.__troblox_flush_config)
-end
 _G.loading = nil
 _G.loading = true
 
@@ -34813,9 +34718,6 @@ ae.GenerateDefaults(a.az()
 a.U()
 .LoadPlayerConfig(a.V()
 .LoadConfig)
-_G.__troblox_flush_config = function()
-	return ae.SaveConfig(true)
-end
 
 const af = a.aO()
 const ag = a.a3()(af)
