@@ -853,6 +853,126 @@ local a={cache={}}do do local function b()
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const function c(d)
 	const e = game:GetService(d)
 	return if cloneref then cloneref(e) else e
@@ -8351,7 +8471,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 		}),
 
 		ab.Folder("Badges", {
-			ab.Switch("Farm Badges (not done yet)", "badges", false),
+			ab.Switch("Farm Badges", "badges", false),
 			ab.Dropdown(
 				"Allowed Badges",
 				"badges_bl",
@@ -8359,12 +8479,12 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				nil,
 				{ Field = true, Multiple = true, Blacklist = true }
 			),
-			ab.Dropdown("Priority (not done yet)", "badges_prio", {
+			ab.Dropdown("Priority", "badges_prio", {
 				"Highest Level",
 				"Lowest Level",
 				"Lowest Pollen Needed",
 			}, "Lowest Pollen Needed"),
-			ab.Switch("Auto Claim Badges (not done yet)", "badges_claim", false),
+			ab.Switch("Auto Claim Badges", "badges_claim", false),
 		}),
 	}),
 	ab.NavBar("Tokens", {
@@ -8373,7 +8493,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 			ab.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			ab.Switch("Farm Honey Tokens", "honey_tokens", false),
-			ab.Button("Configure Token Priority (not done yet)", "priority_tokens_open"),
+			ab.Button("Configure Token Priority", "priority_tokens_open"),
 		}, { Enabled = true }),
 
 		ab.Folder("Farm Settings", {
@@ -8410,7 +8530,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
-			ab.Switch("Stand In Mark To Build Scorching Boost Tokens (not done yet)", "precise_mark_stand", false, {
+			ab.Switch("Stand In Mark To Build Scorching Boost Tokens", "precise_mark_stand", false, {
 				Indent = true,
 				ShowIf = { Id = "precise" },
 			}),
@@ -8457,11 +8577,11 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 				Indent = true,
 				ShowIf = { Id = "convert_coconut_stand" },
 			}),
-			ab.Switch("Use Coconuts (not done yet)", "convert_coconut_use", false, {
+			ab.Switch("Use Coconuts", "convert_coconut_use", false, {
 				Indent = true,
 				ShowIf = { Id = "convert_coconut_stand" },
 			}),
-			ab.Slider("Use Coconut At (not done yet)", "convert_coconut_use_at", 1, 100, 85, {
+			ab.Slider("Use Coconut At", "convert_coconut_use_at", 1, 100, 85, {
 				Indent = true,
 				ShowIf = { Id = "convert_coconut_stand" },
 			}),
@@ -8491,7 +8611,7 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 			}),
 
 			ab.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
-			ab.Switch("Auto Honey Mask For Honey Wreath (not done yet)", "convert_honey_mask_wreath", false, {
+			ab.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
 				ShowIf = { Id = ad },
 			}),
 
@@ -8549,13 +8669,13 @@ return ab.Tab("Farming", "rbxassetid://10723407389", {
 
 		ab.Folder("Puffshrooms", {
 			ab.Switch("Farm Puffshrooms", "puffs_enabled", false),
-			ab.Switch("High Level Priority (not done yet)", "puffs_high_lvl_priority", false),
-			ab.Switch("Maintain 100x Blessing (not done yet)", "puffs_maintain", false),
-			ab.Slider("Minimum Level (not done yet)", "puffs_min_lvl", 1, 30, 1),
-			ab.Slider("Maximum Level (not done yet)", "puffs_max_lvl", 1, 30, 15),
-			ab.Slider("Minimum Time (seconds) (not done yet)", "puffs_min_time", 1, 60, 30),
+			ab.Switch("High Level Priority", "puffs_high_lvl_priority", false),
+			ab.Switch("Maintain 100x Blessing", "puffs_maintain", false),
+			ab.Slider("Minimum Level", "puffs_min_lvl", 1, 30, 1),
+			ab.Slider("Maximum Level", "puffs_max_lvl", 1, 30, 15),
+			ab.Slider("Minimum Time (seconds)", "puffs_min_time", 1, 60, 30),
 
-			ab.Dropdown("Minimum Rarity (not done yet)", "puffs_min_rarity", {
+			ab.Dropdown("Minimum Rarity", "puffs_min_rarity", {
 				"Common",
 				"Rare",
 				"Epic",
@@ -8622,49 +8742,48 @@ return ab.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Bosses", {
-		ab.Switch("Wait For Baby Love (not done yet)", "baby_love", false),
-		ab.Switch("Farm Baby Love (not done yet)", "baby_love_farm", false, { Indent = true }),
-		ab.Switch("Auto Kill Tunnel Bear (not done yet)", "tunnel_bear", false),
-		ab.Switch("Auto Kill King Beetle (not done yet)", "king_beetle", false),
-		ab.Switch("Auto King Beetle Amulet (not done yet)", "amulet_kb", false),
-		ab.Switch("Auto Keep Old (not done yet)", "amulet_kb_old", false),
-		ab.Button("Configure Amulet (not done yet)", "amulet_kb_open"),
+		ab.Switch("Wait For Baby Love", "baby_love", false),
+		ab.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true }),
+		ab.Switch("Auto Kill Tunnel Bear", "tunnel_bear", false),
+		ab.Switch("Auto Kill King Beetle", "king_beetle", false),
+		ab.Switch("Auto King Beetle Amulet", "amulet_kb", false),
+		ab.Switch("Auto Keep Old", "amulet_kb_old", false),
+		ab.Button("Configure Amulet", "amulet_kb_open"),
 	}),
 
 	ab.Folder("Monsters", {
 		ab.Switch("Auto Avoid Mobs", "avoid_mobs", true),
 		ab.Switch("Auto Kill Aphid", "aphid", true),
-		ab.Switch("Auto Kill Ladybug (not done yet)", "ladybug", false),
-		ab.Switch("Auto Kill Rhino Beetle (not done yet)", "beetle", false),
-		ab.Switch("Auto Kill Spider (not done yet)", "spider", false),
-		ab.Switch("Auto Kill Mantis (not done yet)", "mantis", false),
-		ab.Switch("Auto Kill Scorpion (not done yet)", "scorpion", false),
-		ab.Switch("Auto Kill Werewolf (not done yet)", "werewolf", false),
+		ab.Switch("Auto Kill Ladybug", "ladybug", false),
+		ab.Switch("Auto Kill Rhino Beetle", "beetle", false),
+		ab.Switch("Auto Kill Spider", "spider", false),
+		ab.Switch("Auto Kill Mantis", "mantis", false),
+		ab.Switch("Auto Kill Scorpion", "scorpion", false),
+		ab.Switch("Auto Kill Werewolf", "werewolf", false),
 	}),
 
 	ab.Folder("Vicious Bee", {
 		ab.Switch("Auto Kill Vicious Bee", "vicious", false),
-		ab.Switch("Daily Reward Only (not done yet)", "vicious_daily", false, { Indent = true }),
-		ab.Switch("Gifted Vicious Only (not done yet)", "vicious_gifted", false, { Indent = true }),
-		ab.Switch("Ignore Daily If Gifted (not done yet)", "vicious_ignore", false, { Indent = true }),
-		ab.Slider("Min Level (not done yet)", "vicious_min", 1, 12, 1),
-		ab.Slider("Max Level (not done yet)", "vicious_max", 1, 12, 12),
+		ab.Switch("Daily Reward Only", "vicious_daily", false, { Indent = true }),
+		ab.Switch("Gifted Vicious Only", "vicious_gifted", false, { Indent = true }),
+		ab.Switch("Ignore Daily If Gifted", "vicious_ignore", false, { Indent = true }),
+		ab.Slider("Min Level", "vicious_min", 1, 12, 1),
+		ab.Slider("Max Level", "vicious_max", 1, 12, 12),
 	}),
 
 	ab.Folder("Windy Bee", {
-		ab.Label"This is not done yet",
-		ab.Switch("Auto Kill Windy Bee (not done yet)", "windy", false),
-		ab.Slider("Min Level (not done yet)", "windy_min", 1, 25, 1),
-		ab.Slider("Max Level (not done yet)", "windy_max", 1, 25, 25),
-		ab.Switch("Stop Farming Degraded Loot (not done yet)", "windy_degrade", false),
-		ab.Slider("Max Daily Kills (not done yet)", "windy_max_kills", 1, 20, 5),
-		ab.Switch("Auto Donate Cloud Vials (not done yet)", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
-		ab.Slider("Min Amount To Donate (not done yet)", "vials_min", 1, 10, 5),
+		ab.Switch("Auto Kill Windy Bee", "windy", false),
+		ab.Slider("Min Level", "windy_min", 1, 25, 1),
+		ab.Slider("Max Level", "windy_max", 1, 25, 25),
+		ab.Switch("Stop Farming Degraded Loot", "windy_degrade", false),
+		ab.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
+		ab.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Donates all Cloud Vials at the Wind Shrine once the minimum is reached" }),
+		ab.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
 	}, { Right = true }),
 
 	ab.Folder("Coconut Crab", {
-		ab.Switch("Auto Kill Coconut Crab (not done yet)", "crab", false),
-		ab.Switch("Auto Oil (not done yet)", "crab_oil", false),
+		ab.Switch("Auto Kill Coconut Crab", "crab", false),
+		ab.Switch("Auto Oil", "crab_oil", false),
 	}),
 
 	
@@ -8675,17 +8794,17 @@ return ab.Tab("Combat", "rbxassetid://10734975692", {
 
 ab.Folder("Mondo Chick", {
 		ab.Switch("Auto Kill Mondo Chick", "mondo", false),
-		ab.Switch("Collect Mondo Chick Loot (not done yet)", "mondo_loot", false),
-		ab.Slider("Time To Kill Mondo Chick At (minutes) (not done yet)", "mondo_time", 1, 15, 15),
-		ab.Switch("Prepare To Kill Mondo Chick (not done yet)", "mondo_prep", false),
-		ab.Slider("Time Before Spawning (seconds) (not done yet)", "mondo_prep_time", 1, 60, 20),
+		ab.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
+		ab.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
+		ab.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
+		ab.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20),
 	}),
 
 	ab.Folder("Stump Snail", {
 		ab.Switch("Train Stump Snail", "snail", false),
-		ab.Switch("Auto Shell Amulet (not done yet)", "amulet_snail", false),
-		ab.Switch("Auto Keep Old (not done yet)", "amulet_snail_old", false),
-		ab.Button("Configure Amulet (not done yet)", "amulet_snail_open"),
+		ab.Switch("Auto Shell Amulet", "amulet_snail", false),
+		ab.Switch("Auto Keep Old", "amulet_snail_old", false),
+		ab.Button("Configure Amulet", "amulet_snail_open"),
 	}, { Right = true }),
 
 	ab.Folder("Stick Bug", {
@@ -8694,17 +8813,17 @@ ab.Folder("Mondo Chick", {
 
 	ab.Folder("Ant Challenge", {
 		ab.Switch("Auto Ant Challenge", "ant", false),
-		ab.Switch("Auto Buy Ant Pass (not done yet)", "ant_buy_pass", false),
-		ab.Switch("Auto Ant Amulet (not done yet)", "amulet_ant", false),
-		ab.Switch("Auto Keep Old (not done yet)", "amulet_ant_old", false),
-		ab.Button("Configure Amulet (not done yet)", "amulet_ant_open"),
+		ab.Switch("Auto Buy Ant Pass", "ant_buy_pass", false),
+		ab.Switch("Auto Ant Amulet", "amulet_ant", false),
+		ab.Switch("Auto Keep Old", "amulet_ant_old", false),
+		ab.Button("Configure Amulet", "amulet_ant_open"),
 	}, { Right = true }),
 
 	ab.Folder("Beesmas", {
-		ab.Switch("Auto Snowbear (not done yet)", "snowbear", false),
-		ab.Switch("Auto Robo Party (not done yet)", "roboparty", false),
-		ab.Switch("Auto Spawn Robo Party (not done yet)", "roboparty_spawn", false),
-		ab.Dropdown("Mobs To Kill (not done yet)", "roboparty_mobs_bl", {
+		ab.Switch("Auto Snowbear", "snowbear", false),
+		ab.Switch("Auto Robo Party", "roboparty", false),
+		ab.Switch("Auto Spawn Robo Party", "roboparty_spawn", false),
+		ab.Dropdown("Mobs To Kill", "roboparty_mobs_bl", {
 			"Party Cogmower",
 			"Party Cogturret",
 			"Party Mechsquito",
@@ -8721,7 +8840,7 @@ const ad = a.d()
 return ab.Tab("Quests", "rbxassetid://10709781824", {
 	ab.Folder("Quests", {
 		ab.Switch("Auto Complete Quests", "quest_enabled", false),
-		ab.Dropdown("Auto Claim Quests (not done yet)", "quest_claim", {
+		ab.Dropdown("Auto Claim Quests", "quest_claim", {
 			"Bee Bear",
 			"Black Bear",
 			"Brown Bear",
@@ -8766,13 +8885,16 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 			{ Field = true, Start = "Auto", Width = 250, Values = ac.ListWhite }
 		),
 
-		ab.Dropdown("Goo Method (not done yet)", "quest_goo_method", {
+		ab.Dropdown("Goo Method", "quest_goo_method", {
 			"Passive",
 			"Gumdrops",
 		}, "Gumdrops"),
 
 		ab.Switch("Do Xmas Quests", "quest_xmas", false, { ShowIf = { Id = ad } }),
-		ab.Switch("Prioritise Xmas Quests (not done yet)", "quest_xmas_prio", false, { ShowIf = { Id = ad } }),
+		ab.Switch("Prioritise Xmas Quests", "quest_xmas_prio", false, {
+			ShowIf = { Id = ad },
+			Tooltip = "Xmas quests and Bee Bear claim go first",
+		}),
 		ab.Switch("Farm Pollen", "quest_pollen", true),
 		ab.Switch("Farm Goo", "quest_goo", true),
 		ab.Switch("Farm Mobs", "quest_mobs", true),
@@ -8791,7 +8913,7 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 		ab.Switch("Use Tools", "quest_tools", false),
 
 		ab.Switch("Plant Planters", "quest_planters", false),
-		ab.Dropdown("Allowed Planters (not done yet)", "quest_allowed_planters", {
+		ab.Dropdown("Allowed Planters", "quest_allowed_planters", {
 			"Paper Planter",
 			"Plastic Planter",
 			"Candy Planter",
@@ -8805,8 +8927,10 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 			"The Planter Of Plenty",
 		}, nil, { Planter = true, Multiple = true, Width = 250 }),
 
-		ab.Switch("Prioritise Bears (not done yet)", "quest_bear_priority", false),
-		ab.Button("Configure Bear Priority (not done yet)", "quest_bear_priority_open"),
+		ab.Switch("Prioritise Bears", "quest_bear_priority", false, {
+			Tooltip = "Order claim/feed/planter work by bear preset",
+		}),
+		ab.Button("Configure Bear Priority", "quest_bear_priority_open"),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Main Quest Toggles", {
@@ -8831,12 +8955,16 @@ return ab.Tab("Quests", "rbxassetid://10709781824", {
 	}),
 
 	ab.Folder("Feed Settings", {
-		ab.Switch("Feed Bees (not done yet)", "quest_feed_bees", false),
+		ab.Switch("Feed Bees", "quest_feed_bees", false, {
+			Tooltip = "Needs Auto Complete Quests + the bear toggle on",
+		}),
 		ab.Switch("Level Up Bees", "quest_level_bees", false),
-		ab.Switch("Purchase Treats To Level Up (not done yet)", "quest_treats", false),
+		ab.Switch("Purchase Treats To Level Up", "quest_treats", false, {
+			Tooltip = "Buy the Treat deficit for Level Up Bees quests",
+		}),
 		ab.Switch("Use Royal Jelly", "quest_rj", false),
 
-		ab.Dropdown("Allowed Bees To RJ (not done yet)", "quest_rj_bee_bl", {
+		ab.Dropdown("Allowed Bees To RJ", "quest_rj_bee_bl", {
 			"BasicBee",
 			"BomberBee",
 			"BraveBee",
@@ -8969,8 +9097,8 @@ const ak = {
 
 return ac.Tab("Planters", "rbxassetid://10747362748", {
 	ac.Folder("Planters", {
-		ac.Switch("Auto Planters (not done yet)", "planters_enabled", false),
-		ac.Dropdown("Method (not done yet)", "planters_method", { "Manual", "Nectar", "Cycles" }, "Manual", { Width = 250 }),
+		ac.Switch("Auto Planters", "planters_enabled", false),
+		ac.Dropdown("Method", "planters_method", { "Manual", "Nectar", "Cycles" }, "Manual", { Width = 250 }),
 	}, { Enabled = true }),
 
 	ac.Folder("Planter Timers", {
@@ -9022,15 +9150,15 @@ return ac.Tab("Planters", "rbxassetid://10747362748", {
 	),
 
 	ac.Folder("Monthly Rewards", {
-		ac.Label"This is not done yet",
-		ac.Switch("Auto Monthly Rewards (not done yet)", "planters_rewards_enabled", false),
-		ac.Switch("Farm Swirled Wax (not done yet)", "planters_rewards_swirled", false),
-		ac.Dropdown("Swirled Wax Planters (not done yet)", "planters_rewards_swirled_p", af, nil, {
+		ac.Label"Warning: deleting atlas/atlasplanters-<player>.json resets monthly timers",
+		ac.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false),
+		ac.Switch("Farm Swirled Wax", "planters_rewards_swirled", false),
+		ac.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", af, nil, {
 			Planter = true,
 			Multiple = true,
 		}),
-		ac.Switch("Farm Caustic Wax (not done yet)", "planters_rewards_caustic", false),
-		ac.Dropdown("Caustic Wax Planters (not done yet)", "planters_rewards_caustic_p", af, nil, {
+		ac.Switch("Farm Caustic Wax", "planters_rewards_caustic", false),
+		ac.Dropdown("Caustic Wax Planters", "planters_rewards_caustic_p", af, nil, {
 			Planter = true,
 			Multiple = true,
 		}),
@@ -9053,16 +9181,31 @@ const ac = a.i()
 const ad = a.d()
 .IsBeesmas
 
+
+
+const function ae()	const af= {}
+	const ag, ah = pcall(function()
+		const ag = game:GetService"ReplicatedStorage":WaitForChild"BeeTypes"		
+return require(ag).GetTypes()
+	end)
+	if ag and type(ah) == "table" then
+		for ai in pairs(ah) do
+			af[ai] = true
+		end
+	end
+	return af
+end
+
 return ab.Tab("Toys", "rbxassetid://10747361919", {
 	ab.Folder("Toys", {
-		ab.Switch("Auto Toys (not done yet)", "toys_enabled", false),
+		ab.Switch("Auto Toys", "toys_enabled", false),
 		ab.Switch(
 			"Allow Gather Interrupt",
 			"toys_interrupt",
 			true,
 			{ Tooltip = "If to stop farming when planters or other things are ready" }
 		),
-		ab.Dropdown("Gather Interrupt Whitelist (not done yet)", "toys_int_wl", {
+		ab.Dropdown("Gather Interrupt Whitelist", "toys_int_wl", {
 			"Combat",
 			"Planters",
 			"Quests",
@@ -9071,14 +9214,14 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 	}, { Enabled = true }),
 
 	ab.Folder("Miscellaneous", {
-		ab.Switch("Auto Honeystorm (not done yet)", "honeystorm", false),
-		ab.Switch("Auto Wealth Clock (not done yet)", "wealth_clock", false),
-		ab.Switch("Auto Sprout Summoner (not done yet)", "sprout_summoner", false),
+		ab.Switch("Auto Honeystorm", "honeystorm", false),
+		ab.Switch("Auto Wealth Clock", "wealth_clock", false),
+		ab.Switch("Auto Sprout Summoner", "sprout_summoner", false),
 		ab.Switch("Auto Meteor Shower", "meteor", false, { Cannon = true }),
 	}, { Right = true, Enabled_D = true }),
 
 	ab.Folder("Boosters", {
-		ab.Switch("Auto Boosters (not done yet)", "boosters_enabled", false),
+		ab.Switch("Auto Boosters", "boosters_enabled", false),
 		ab.Switch(
 			"Require Field Booster",
 			"boosters_required",
@@ -9092,7 +9235,7 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 			{},
 			{ Field = true, Multiple = true, Blacklist = true, Values = ac.List }
 		),
-		ab.Dropdown("Allowed Boosters (not done yet)", "boosters_allowed", {
+		ab.Dropdown("Allowed Boosters", "boosters_allowed", {
 			"Field Booster",
 			"Blue Field Booster",
 			"Red Field Booster",
@@ -9102,25 +9245,25 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 			"Glitter",
 		}, nil, { Multiple = true }),
 
-		ab.Slider("Minimum Field Boost To Farm (not done yet)", "boosters_min", 1, 4, 1),
-		ab.Slider("Wanted Field Boost (not done yet)", "boosters_wanted", 1, 4, 1),
-		ab.Slider("Min Time Left To Roll Dice (not done yet)", "boosters_dice_time", 0, 120, 90),
+		ab.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 4, 1),
+		ab.Slider("Wanted Field Boost", "boosters_wanted", 1, 4, 1),
+		ab.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90),
 	}),
 
 	ab.Folder("Beesmas", {
-		ab.Switch("Auto Beesmas Feast (not done yet)", "beesmas_feast", false, { ShowIf = { Id = ad } }),
-		ab.Switch("Auto Candles (not done yet)", "candles", false),
-		ab.Switch("Auto Gingerbread House (not done yet)", "gingerbread_house", false),
-		ab.Switch("Auto Onett's Lid Art (not done yet)", "onett_lid_art", false),
-		ab.Switch("Auto Samovar (not done yet)", "samovar", false),
-		ab.Switch("Auto Stockings (not done yet)", "stockings", false),
-		ab.Switch("Auto Snow Machine (not done yet)", "snow_machine", false),
-		ab.Button("Check Gingerbread House (not done yet)", "check_gingerbread_house"),
+		ab.Switch("Auto Beesmas Feast", "beesmas_feast", false, { ShowIf = { Id = ad } }),
+		ab.Switch("Auto Candles", "candles", false),
+		ab.Switch("Auto Gingerbread House", "gingerbread_house", false),
+		ab.Switch("Auto Onett's Lid Art", "onett_lid_art", false),
+		ab.Switch("Auto Samovar", "samovar", false),
+		ab.Switch("Auto Stockings", "stockings", false),
+		ab.Switch("Auto Snow Machine", "snow_machine", false),
+		ab.Button("Check Gingerbread House", "check_gingerbread_house"),
 	}, { Right = true }),
 
 	ab.Folder("Gummy Beacon", {
-		ab.Switch("Auto Gummy Beacon (not done yet)", "gummy_beacon", false),
-		ab.Switch("Auto Activate (not done yet)", "gummy_beacon_activate", false),
+		ab.Switch("Auto Gummy Beacon", "gummy_beacon", false),
+		ab.Switch("Auto Activate", "gummy_beacon_activate", false),
 		ab.Dropdown(
 			"Allowed Fields",
 			"gummy_beacon_fields_bl",
@@ -9131,29 +9274,29 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 	}, { Right = true }),
 
 	ab.Folder("Dispensers", {
-		ab.Switch("Auto Blueberry Dispenser (not done yet)", "dispenser_blueberry", false, { Group = true }),
-		ab.Switch("Auto Honey Dispenser (not done yet)", "dispenser_honey", false, { Group = true }),
-		ab.Switch("Auto Strawberry Dispenser (not done yet)", "dispenser_strawberry", false, { Group = true }),
-		ab.Switch("Auto Treat Dispenser (not done yet)", "dispenser_treat", false, { Group = true }),
-		ab.Switch("Auto Coconut Dispenser (not done yet)", "dispenser_coconut", false),
-		ab.Switch("Auto Ant Pass Dispenser (not done yet)", "dispenser_antpass", false),
-		ab.Switch("Auto Robo Pass Dispenser (not done yet)", "dispenser_robopass", false),
-		ab.Switch("Auto Royal Jelly Dispenser (not done yet)", "dispenser_royaljelly", false, { Cannon = true }),
-		ab.Switch("Auto Glue Dispenser (not done yet)", "dispenser_glue", false),
+		ab.Switch("Auto Blueberry Dispenser", "dispenser_blueberry", false, { Group = true }),
+		ab.Switch("Auto Honey Dispenser", "dispenser_honey", false, { Group = true }),
+		ab.Switch("Auto Strawberry Dispenser", "dispenser_strawberry", false, { Group = true }),
+		ab.Switch("Auto Treat Dispenser", "dispenser_treat", false, { Group = true }),
+		ab.Switch("Auto Coconut Dispenser", "dispenser_coconut", false),
+		ab.Switch("Auto Ant Pass Dispenser", "dispenser_antpass", false),
+		ab.Switch("Auto Robo Pass Dispenser", "dispenser_robopass", false),
+		ab.Switch("Auto Royal Jelly Dispenser", "dispenser_royaljelly", false, { Cannon = true }),
+		ab.Switch("Auto Glue Dispenser", "dispenser_glue", false),
 	}),
 
 	ab.Folder("Memory Match", {
-		ab.Switch("Auto Memory Match (not done yet)", "memorymatch_basic", false),
-		ab.Switch("Auto Mega Memory Match (not done yet)", "memorymatch_mega", false),
-		ab.Switch("Auto Night Memory Match (not done yet)", "memorymatch_night", false),
-		ab.Switch("Auto Extreme Memory Match (not done yet)", "memorymatch_extreme", false),
-		ab.Switch("Auto Winter Memory Match (not done yet)", "memorymatch_winter", false, { ShowIf = { Id = ad } }),
+		ab.Switch("Auto Memory Match", "memorymatch_basic", false),
+		ab.Switch("Auto Mega Memory Match", "memorymatch_mega", false),
+		ab.Switch("Auto Night Memory Match", "memorymatch_night", false),
+		ab.Switch("Auto Extreme Memory Match", "memorymatch_extreme", false),
+		ab.Switch("Auto Winter Memory Match", "memorymatch_winter", false, { ShowIf = { Id = ad } }),
 		ab.Button("Configure Item Blacklist", "memorymatch_bl_open"),
 	}),
 
 	ab.Folder("Wind Shrine", {
-		ab.Switch("Auto Wind Shrine (not done yet)", "windshrine", false),
-		ab.Switch("Farm Winds (not done yet)", "winds_farm", false),
+		ab.Switch("Auto Wind Shrine", "windshrine", false),
+		ab.Switch("Farm Winds", "winds_farm", false),
 		ab.Dropdown(
 			"Allowed Fields",
 			"winds_fields_bl",
@@ -9161,9 +9304,9 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 			{},
 			{ Field = true, Multiple = true, Blacklist = true, Values = ac.List }
 		),
-		ab.TextBox("Item Name (not done yet)", "windshrine_item", "Gumdrops", { Width = 200 }),
-		ab.TextBox("Amount (not done yet)", "windshrine_amount", 1, { Width = 200, Number = true }),
-		ab.Button("Check Favour (not done yet)", "windshrine_check_favour"),
+		ab.TextBox("Item Name", "windshrine_item", "Gumdrops", { Width = 200 }),
+		ab.TextBox("Amount", "windshrine_amount", 1, { Width = 200, Number = true }),
+		ab.Button("Check Favour", "windshrine_check_favour"),
 	}),
 
 	ab.Folder("Materials", {
@@ -9173,16 +9316,16 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 
 	ab.Folder("Stickers", {
 		ab.Switch("Auto Sticker Stacker", "stacker", false),
-		ab.Switch("Use Tickets If No Sticker (not done yet)", "stacker_tickets", true),
+		ab.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
 		ab.Button("Configure Stickers", "sticker_stacker_open"),
 
-		ab.Switch("Auto Discard Stickers (not done yet)", "stacker_discard", false, {
+		ab.Switch("Auto Discard Stickers", "stacker_discard", false, {
 			Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",
 		}),
 		ab.Button("Configure Stickers", "sticker_discard_open"),
 
-		ab.Switch("Auto Sticker Printer (not done yet)", "printer", false),
-		ab.Dropdown("Egg Types (not done yet)", "printer_eggs", {
+		ab.Switch("Auto Sticker Printer", "printer", false),
+		ab.Dropdown("Egg Types", "printer_eggs", {
 			"Basic Egg",
 			"Silver Egg",
 			"Gold Egg",
@@ -9219,13 +9362,13 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 		ab.Switch("Auto Delete Beequips (not done yet)", "bq_del", false),
 		ab.Button("Configure Delete (not done yet)", "bqs_del_open"),
 
-		ab.Switch("Show Real Potential (not done yet)", "bq_real_pot", false),
+		ab.Switch("Show Real Potential", "bq_real_pot", false),
 		ab.Switch("Show Wax Predictor (not done yet)", "bq_wax_predictor", false),
 	}, { Right = true }),
 
 	ab.Folder("Nectar Condenser", {
-		ab.Switch("Auto Nectar Condenser (not done yet)", "condenser", false),
-		ab.Dropdown("Nectars (not done yet)", "condenser_nectars", {
+		ab.Switch("Auto Nectar Condenser", "condenser", false),
+		ab.Dropdown("Nectars", "condenser_nectars", {
 			"Comforting",
 			"Motivating",
 			"Satisfying",
@@ -9241,6 +9384,7 @@ return ab.Tab("Toys", "rbxassetid://10747361919", {
 
 
 
+
 ab.Folder("Auto Star Amulet", {
 		ab.Switch(
 			"Auto Star Amulet",
@@ -9248,31 +9392,31 @@ ab.Folder("Auto Star Amulet", {
 			false,
 			{ Cannon = true, Tooltip = "This will stop after finding an amulet to replace" }
 		),
-		ab.Switch("Roll Double Passive (not done yet)", "star_amulet_double", false),
+		ab.Switch("Roll Double Passive", "star_amulet_double", false),
 		ab.Button("Configure Amulet (Star) (not done yet)", "star_amulet_open"),
 		ab.Space(5),
 
-		ab.Label("Available Rolls: 0? (not done yet)", "star_amulet_rolls"),
-		ab.Button("Refresh Available Rolls (not done yet)", "star_amulet_refresh"),
+		ab.Label("Available Rolls: ?", "star_amulet_rolls"),
+		ab.Button("Refresh Available Rolls", "star_amulet_refresh"),
 	}, { Right = true }),
 
 	ab.Folder("Hive", {
-		ab.Button("Select Position (Bee) (not done yet)", "hive_bee_open"),
-		ab.Switch("Auto Gifted Basic Bee (not done yet)", "hive_gifted_basic", false, { Bee = true }),
-		ab.Switch("Purchase Basic Eggs (not done yet)", "hive_buy_eggs", true),
-		ab.Slider("Amount To Purchase (Eggs) (not done yet)", "hive_eggs_amount", 5, 100, 10, { Step = 5 }),
-		ab.Switch("Purchase Royal Jelly (not done yet)", "hive_buy_rj", true),
-		ab.Slider("Amount To Purchase (RJ) (not done yet)", "hive_rj_amount", 10, 100, 100, { Step = 10 }),
-		ab.Switch("Buy All At Once (not done yet)", "hive_buy_all", false),
+		ab.Button("Select Position (Bee)", "hive_bee_open"),
+		ab.Switch("Auto Gifted Basic Bee", "hive_gifted_basic", false, { Bee = true }),
+		ab.Switch("Purchase Basic Eggs", "hive_buy_eggs", true),
+		ab.Slider("Amount To Purchase (Eggs)", "hive_eggs_amount", 5, 100, 10, { Step = 5 }),
+		ab.Switch("Purchase Royal Jelly", "hive_buy_rj", true),
+		ab.Slider("Amount To Purchase (RJ)", "hive_rj_amount", 10, 100, 100, { Step = 10 }),
+		ab.Switch("Buy All At Once", "hive_buy_all", false),
 
 		
 		ab.Label"Warning: Buying all at once using custom amounts that are not possible in the game (basic eggs >1) could be detected, use at your own risk",
 		ab.Space(10),
 
-		ab.Switch("Auto Royal Jelly (not done yet)", "hive_rj", false, { Bee = true }),
-		ab.Switch("Stop On Any Gifted (not done yet)", "hive_rj_stop_gifted", false),
-		ab.Dropdown("Bee Types (RJ) (not done yet)", "hive_rj_bee_types", nil, nil, { Multiple = true }),
-		ab.Dropdown("Stop On Bee Rarity (not done yet)", "hive_rj_rarity", {
+		ab.Switch("Auto Royal Jelly", "hive_rj", false, { Bee = true }),
+		ab.Switch("Stop On Any Gifted", "hive_rj_stop_gifted", false),
+		ab.Dropdown("Bee Types (RJ)", "hive_rj_bee_types", nil, nil, { Multiple = true, Values = ae }),
+		ab.Dropdown("Stop On Bee Rarity", "hive_rj_rarity", {
 			"Any Common",
 			"Any Rare",
 			"Any Epic",
@@ -9289,13 +9433,13 @@ ab.Folder("Auto Star Amulet", {
 		ab.Button("Configure Mutations (not done yet)", "hive_mutations_open"),
 		ab.Space(10),
 
-		ab.Switch("Auto Level Up Hive (not done yet)", "hive_lvl_up", false),
-		ab.Switch("Auto Buy Treats (not done yet)", "hive_buy_treats", false),
-		ab.Switch("Buy All At Once (Level) (not done yet)", "hive_lvl_up_buy_all", false),
-		ab.Slider("Target Level (not done yet)", "hive_target_lvl", 2, 25, 10),
+		ab.Switch("Auto Level Up Hive", "hive_lvl_up", false),
+		ab.Switch("Auto Buy Treats", "hive_buy_treats", false),
+		ab.Switch("Buy All At Once (Level)", "hive_lvl_up_buy_all", false),
+		ab.Slider("Target Level", "hive_target_lvl", 2, 25, 10),
 
-		ab.Label("Honey Needed: 0? (not done yet)", "hive_honey_needed"),
-		ab.Button("Refresh Honey (not done yet)", "hive_refresh_honey"),
+		ab.Label("Honey Needed: ?", "hive_honey_needed"),
+		ab.Button("Refresh Honey", "hive_refresh_honey"),
 	}, { Right = true }),
 })
 end a.aH=function()local ab=a.cache.aH if not ab then ab={c=aa()}a.cache.aH=ab end return ab.c end end do local function aa()
@@ -27638,7 +27782,6864 @@ end
 end
 
 return { Start = af }
-end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end end
+end a.cp=function()local ab=a.cache.cp if not ab then ab={c=aa()}a.cache.cp=ab end return ab.c end end do local function aa()a.b()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const ac = a.h()
+const ad = ac.State
+const ae = a.g()
+
+const af = a.f()
+const ag = af.Context
+
+const ah = a.a()
+const ai = ah.LocalPlayer
+const aj = ah.RunService
+const ak = ah.HttpService
+
+const b = a.d()
+const c = b.SecureCall
+const d = b.GetBuffInfo
+const e = b.GetBuffTile
+
+const f = a.i()
+const g = a.bm()
+const h = g.FarmParticle
+const i = a.bE().Equip
+const j = a.bA().Farm
+const k = a.v().Items
+const l = a.bO()
+const m = a.bT()
+
+const n = a.ab()
+const o = a.ag()
+const p = a.au()
+const q = a.P()
+.AddListLayout
+
+const function r(...)
+	print("[Farming Extra]", ...)
+end
+
+const function s(t, u)
+	const v = af.Notify
+	if v then
+		v(t, u)
+	end
+end
+
+const function t()	const u = ai.CoreStats
+	const v = u.Capacity.Value
+	if v <= 0 then
+		return 0
+	end
+	return u.Pollen.Value / v * 100
+end
+
+const function u()	
+const v = af.FieldName
+	return v ~= nil and f.Find(af.Root.Position) == v
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local v
+local w
+local x
+local y = 0
+
+const function z()	
+if v and x then
+		return v, x
+	end
+
+	const A = ah.ReplicatedStorage:FindFirstChild"Badges"	
+if not A then
+		return nil, nil
+	end
+
+	const B, C = pcall(function()
+		const B = require(A )
+		const C = c(B.GetSets, A )
+		return { api = B, sets = C }
+	end)
+
+	if not B or type(C) ~= "table" or type(C.sets) ~= "table" then
+		if os.clock() - y > 60 then
+			y = os.clock()
+			r("Badges API unavailable:", C)
+		end
+		return nil, nil
+	end
+
+	v = A
+	w = C.api
+	x = C.sets
+	return v, x
+end
+
+const function A(B)	
+const C, D = z()
+	if not C or not D or not D[B] then
+		return nil
+	end
+
+	const E, F = pcall(function()
+		return c(w.GetSetData, C , B, b.Cache())
+	end)
+
+	if not E or type(F) ~= "table" then
+		return nil
+	end
+	return F 
+end
+
+const function B(C)	
+local D = string.gsub(C, " Field$", "")
+	D = string.gsub(D, " Patch$", "")
+	D = string.gsub(D, " Forest$", "")
+	return D
+end
+
+
+
+
+
+
+
+
+local C
+
+const function D(
+	E,
+	F,
+	G,
+	H,
+	I
+)	
+if E == "Highest Level" then
+		return F > H or F == H and G < I
+	elseif E == "Lowest Level" then
+		return F < H or F == H and G < I
+	end
+	
+	return G < I or G == I and F < H
+end
+
+const function E()
+	if not ad.badges then
+		C = nil
+		return
+	end
+	if not ad.autofarm then
+		return
+	end
+
+	const F = ad.badges_prio
+	const G = ad.badges_bl
+
+	const H = C
+	if H and H.prio == F and not G[H.field] then
+		const I = A(H.name)
+		if I and (I.PercentProgress or 1) < 1 and (I.LastTier or 0) == H.tier then
+			if ad.field ~= H.field then
+				ac.Set("field", H.field)
+			end
+			return
+		end
+		C = nil
+	end
+
+	local I	
+local J	
+local K, L = 0, math.huge
+
+	for M in f.FieldNames do
+		if G[M] then
+			continue
+		end
+
+		const N = B(M)
+		const O = A(N)
+		if not O or (O.PercentProgress or 1) >= 1 then
+			continue
+		end
+
+		const P = O.LastTier or 0
+		const Q = (O.GoalAmount or 0) - (O.CurrentAmount or 0)
+
+		if not I or D(F, P, Q, K, L) then
+			I = M
+			J = N
+			K = P
+			L = Q
+		end
+	end
+
+	if not I or not J then
+		r"Farm Badges: no badges found, turning off"		
+s("Farm Badges", "No badges found")
+		ac.Set("badges", false)
+		return
+	end
+
+	C = {
+		field = I,
+		name = J,
+		tier = K,
+		prio = F,
+	}
+	r(`Farm Badges: farming {J} badge (tier {K}) in {I}`)
+	ac.Set("field", I)
+end
+
+const function F()
+	if not ad.badges_claim then
+		return
+	end
+local
+G, H =z()
+	if not H then
+		return
+	end
+
+	for I in H do
+		if not ad.badges_claim then
+			return
+		end
+
+		const J = A(I)
+		if J and (J.Collectible or J.NextTier and (J.PercentProgress or 0) >= 1) then
+			r("Auto Claim Badges: claiming", J.TierName or I)
+			b.Event.BadgeEvent("Collect", I)
+			task.wait(0.5)
+		end
+	end
+end
+
+
+
+
+
+
+const G= {
+	{ name = "Blue Boost", icon = "1442863423" },
+	{ name = "Red Boost", icon = "1442859163" },
+	{ name = "Haste", icon = "65867881" },
+	{ name = "Focus", icon = "1629649299" },
+	{ name = "Baby Love", icon = "1472256444" },
+	{ name = "Melody", icon = "253828517" },
+	{ name = "Inflate Balloon", icon = "8083436978" },
+	{ name = "Surprise Party", icon = "8083943936" },
+	{ name = "Fuzz Bombs", icon = "4889322534" },
+	{ name = "Pollen Haze", icon = "4889470194" },
+	{ name = "Target Practice", icon = "8173559749" },
+	{ name = "Inferno", icon = "4519549299" },
+	{ name = "Flame Fuel", icon = "4528208186" },
+	{ name = "Summon Frog", icon = "4528414666" },
+	{ name = "Triangulate", icon = "4519523935" },
+	{ name = "Pollen Mark", icon = "2499540966" },
+	{ name = "Honey Mark", icon = "2499514197" },
+	{ name = "Mark Surge", icon = "4528379338" },
+	{ name = "Festive Gift", icon = "1874564120" },
+	{ name = "Tornado", icon = "3582519526" },
+	{ name = "Snowflake", icon = "6087969886" },
+	{ name = "Gingerbread Bear", icon = "6077173317" },
+	{ name = "Sunflower Seed", icon = "1952682401" },
+	{ name = "Strawberry", icon = "1952679735" },
+	{ name = "Pineapple", icon = "1952681305" },
+	{ name = "Blueberry", icon = "1952680613" },
+	{ name = "Coconut", icon = "1952681863" },
+	{ name = "Neonberry", icon = "6087992633" },
+	{ name = "Bitterberry", icon = "6087985073" },
+	{ name = "Honey", icon = "1952683491" },
+}
+
+local H= {}
+local I= {}
+
+
+
+
+
+
+
+const J= {}
+
+const function K()
+	table.clear(I)
+	for L, M in G do
+		if H[M.name] then
+			I[M.icon] = true
+		end
+	end
+end
+
+const function L()
+	if ac.Defaults.priority_tokens== nil then
+		ac.Defaults.priority_tokens= {}
+	end
+
+	local M= ac.Values.priority_tokens
+	
+if type(M) ~= "table" then
+		
+		
+		const N, O = pcall(function()
+			const N = `atlas/{af.ActiveConfig}.json`
+			if not isfile(N) then
+				return nil
+			end
+			return ak:JSONDecode(readfile(N))
+		end)
+		if N and type(O) == "table" then
+			M = (O ).priority_tokens		
+end
+	end
+
+	table.clear(H)
+	if type(M) == "table" then
+		for N, O in G do
+			if (M )[O.name] == true then
+				H[O.name] = true
+			end
+		end
+	end
+
+	ac.Values.priority_tokens= table.clone(H)
+	K()
+end
+
+const function M(N, O)
+	if O then
+		H[N] = true
+	else
+		H[N] = nil
+	end
+	K()
+	
+	ac.Set("priority_tokens", (table.clone(H) ))
+end
+
+const function N(O, P)
+	if type(P) ~= "table" then
+		return
+	end
+	const Q = P 
+	
+if O == "Spawn" then
+		const R, S, T, U = Q.ID, Q.Pos, Q.Dur, Q.Icon
+		if type(R) ~= "number" or typeof(S) ~= "Vector3" or type(U) ~= "string" then
+			return
+		end
+		const V = string.match(U, "%d+")
+		if V and I[V] then
+			J[R] = {
+				Pos = S,
+				End = os.clock() + (if type(T) == "number" then T else 30),
+				Field = f.Find(S),
+			}
+		end
+	elseif O == "Collect" then
+		const R = Q.ID
+		if type(R) == "number" then
+			J[R] = nil
+		end
+	end
+end
+
+const function O(P)	
+if not next(I) then
+		return true
+	end
+
+	const Q = af.FieldName
+	const R = af.Root
+	const S = R.Position
+	const T = os.clock()
+
+	local U	
+local V	
+local W
+	
+for X, Y in J do
+		if not Y or Y.End < T then
+			J[X] = nil
+			continue
+		end
+		if not P.IgnoreField and Y.Field ~= Q then
+			continue
+		end
+
+		const Z = Y.Pos
+		if not P.IgnoreHeight and math.abs(Z.Y - S.Y) > 6 then
+			continue
+		end
+
+		const _ = Z.X - S.X
+		const al = Z.Z - S.Z
+		const am = _ * _ + al * al
+
+		if
+			W and am >= W
+			or P.XFlame and not m(Z, P.Origin, P.Range)
+			or P.Avoid and l(P.Avoid, S, Z)
+		then
+			continue
+		end
+
+		U = X
+		V = Z
+		W = am
+	end
+
+	return if V and U then h(V, 4, J , U, true) else true
+end
+
+local al
+
+const function am()
+	if al then
+		al:Destroy()
+		al = nil
+		return
+	end
+
+	const P = _G.atlas
+	if not P then
+		s("Token Priority", "UI not ready")
+		return
+	end
+
+	const Q = n(P , nil, "Token Priority")
+	al = Q.Instance
+	const R = Q.Box
+	R.TextBox:Destroy()
+
+	const S = Instance.new"Frame"	
+S.AutomaticSize = Enum.AutomaticSize.Y
+	S.BackgroundTransparency = 1
+	S.Size = UDim2.new(1, -20, 0, 0)
+	q(S, 4)
+	S.Parent = R
+
+	const T = p(S, "Selected tokens are farmed before normal tokens")
+	T.AutomaticSize = Enum.AutomaticSize.Y
+	T.TextWrapped = true
+
+	for U, V in G do
+		const W = V.name
+		const X = o(
+			S,
+			W,
+			`priority_tokens_{W}`,
+			H[W] == true,
+			function(X, Y)
+				M(W, Y)
+			end
+		)
+		X.Size = UDim2.new(1, 0, 0, 20)
+	end
+
+	Q.Instance.Destroying:Once(function()
+		al = nil
+	end)
+end
+
+
+
+
+
+local P = 0
+
+const function Q(R)	
+if not ad.precise_mark_stand or not ad.precise then
+		return true
+	end
+	if os.clock() < P then
+		return true
+	end
+	if not d"Scorching Star Aura"then
+		return true
+	end
+
+	const S = af.FieldName
+	if not S then
+		return true
+	end
+
+	const T = af.Root.Position
+	local U	
+local V	
+local W
+	
+for X in k.PreciseMark do
+		const Y = k.Mark[X]
+		if not Y or f.Find(Y.Position) ~= S then
+			continue
+		end
+		const Z = Y.Position.X - T.X
+		const _ = Y.Position.Z - T.Z
+		const an = Z * Z + _ * _
+		if not W or an < W then
+			U = X
+			V = Y.Position
+			W = an
+		end
+	end
+
+	if not U or not V then
+		return true
+	end
+
+	if not h(V, 3) then
+		return false
+	end
+
+	
+	const an = os.clock() + 3
+	while os.clock() < an and aj.Heartbeat:Wait() do
+		if
+			R.Cancelled
+			or R.Cancelled2
+			or not ad.precise_mark_stand
+			or not k.PreciseMark[U]
+			or not d"Scorching Star Aura"		
+then
+			break
+		end
+		af.Humanoid:Move(Vector3.zero, false)
+	end
+
+	P = os.clock() + 2
+	return not R.Cancelled and not R.Cancelled2
+end
+
+
+
+
+
+const function an()
+	if not ad.convert_coconut_use or not ad.autofarm then
+		return
+	end
+	if t() < ad.convert_coconut_use_at then
+		return
+	end
+	if not u() or d"Festive Blessing"then
+		return
+	end
+
+	const R = b.Cache()
+	if (R.Eggs.Coconut or 0) <= 0 then
+		return
+	end
+
+	const S = R.PlayerActiveTimes.Coconut
+	const T = workspace:GetServerTimeNow()
+	if S and T - S <= 10 then
+		return
+	end
+
+	r(`Use Coconuts: using Coconut at {math.floor(t())}% bag`)
+	b.Event.PlayerActivesCommand{ Name = "Coconut" }
+end
+
+
+
+
+
+local R = 0
+
+const function S(T)	
+const U = ad.convert_honey_mask_wreath
+	const V = ad.convert_instant
+		and ad.convert_allowed_instants["Honey Wreath"] == true
+
+	if not U and not V then
+		return true
+	end
+	if not ad.convert_honey or t() < ad.convert_honey_at then
+		return true
+	end
+	if os.clock() < R or d"Festive Blessing"then
+		return true
+	end
+
+	const W = workspace.Toys:FindFirstChild"Honey Wreath"	
+const X = if W then W:FindFirstChild"Platform"else nil
+	if not W or not X or not X:IsA"BasePart"then
+		
+		R = os.clock() + 300
+		return true
+	end
+
+	if not g.Move(X.Position, "Honey Wreath") then
+		if ag.Cancelled or ag.Cancelled2 then
+			return false
+		end
+		R = os.clock() + 60
+		return true
+	end
+
+	const Y, Z = b.Button("Toys", true, ai, W)
+	if Z == "Red" or type(Y) == "string" and string.find(string.lower(Y), "uninspired", 1, true) then
+		r("Honey Wreath not ready:", Y)
+		R = os.clock() + 300
+		return true
+	end
+
+	if U and not af.Character:FindFirstChild"Honey Mask"then
+		r"Honey Wreath: equipping Honey Mask first"		
+if not i"Honey Mask"then
+			return false
+		end
+		if not af.Character:FindFirstChild"Honey Mask"then
+			r"Honey Wreath: Honey Mask not owned/equipped, using wreath anyway"		
+end
+		if not g.Move(X.Position, "Honey Wreath") then
+			if ag.Cancelled or ag.Cancelled2 then
+				return false
+			end
+			R = os.clock() + 60
+			return true
+		end
+	end
+
+	r"Honey Wreath: activating"	
+b.Button("Toys", nil, ai, W)
+	task.wait(1)
+	R = os.clock() + 600
+	
+	return true
+end
+
+
+
+
+
+
+
+const T= {
+	Common = 1,
+	Rare = 2,
+	Epic = 3,
+	Legendary = 4,
+	Mythic = 5,
+}
+
+
+
+
+
+
+
+
+
+
+
+
+local U = false
+
+const function V(W)	
+for X, Y in W:GetChildren() do
+		if Y.Name == "BarRow" then
+			const Z = Y:FindFirstChild"Bar"			
+const _ = if Z then Z:FindFirstChild"NumberLabel"else nil
+			if _ and _:IsA"TextLabel"then
+				const ao = _.Text
+				const ap, aq = string.match(ao, "(%d+):(%d+)")
+				if ap and aq then
+					return tonumber(ap) * 60 + tonumber(aq)
+				end
+				const ar = string.match(ao, "(%d+)%s*s")
+				if ar then
+					return tonumber(ar)
+				end
+				if not U then
+					U = true
+					r("Puffshroom time parse failed, label text:", ao)
+				end
+			end
+		end
+	end
+	return 0
+end
+
+const function ao()	
+const ap = e"Puffshroom Blessing"	
+if not ap or (ap.Combo or 0) < 100 then
+		return false
+	end
+	
+	const aq = ap.TimerDur - (os.time() - ap.TimerStart)
+	return ap.TimerDur > 0 and aq / ap.TimerDur > 0.3
+end
+
+const function ap(aq, ar)	
+if aq.rank ~= ar.rank then
+		return aq.rank > ar.rank
+	end
+	if aq.priority_field ~= ar.priority_field then
+		return aq.priority_field
+	end
+	if ad.puffs_high_lvl_priority and aq.level ~= ar.level then
+		return aq.level > ar.level
+	end
+	return aq.distance < ar.distance
+end
+
+const function aq()	
+const ar = workspace:FindFirstChild"Happenings"	
+const W = if ar then ar:FindFirstChild"Puffshrooms"else nil
+	if not W then
+		return nil
+	end
+
+	const X = T[ad.puffs_min_rarity] or 1
+	const Y = af.Root.Position
+	local Z
+	
+for _, as in W:GetChildren() do
+		const at = as:FindFirstChild"Puffball Top"		
+const au = as:FindFirstChild"Puffball Stem"		
+const av = if at then at:FindFirstChild"Attachment"else nil
+		const aw = if av then av:FindFirstChild"Gui"else nil
+		const ax = if aw then aw:FindFirstChild"NameRow"else nil
+		const ay = if ax then ax:FindFirstChild"TextLabel"else nil
+
+		if
+			not au
+			or not au:IsA"BasePart"			
+or not aw
+			or not ay
+			or not ay:IsA"TextLabel"		
+then
+			continue
+		end
+
+		if V(aw) <= ad.puffs_min_time then
+			continue
+		end
+
+		const az = ay.Text
+		local aA = string.match(az, "(%a*)%s+Puffshroom") or "Common"
+		if aA == "" then
+			aA = "Common"
+		end
+		const aB = T[aA] or 1
+		const aC = tonumber(string.match(az, "Lvl (%d+)")) or 1
+
+		if aB < X or aC < ad.puffs_min_lvl or aC > ad.puffs_max_lvl then
+			continue
+		end
+
+		const aD = f.Find(au.Position)
+		if not aD or not f.FieldNames[aD] or ad.puffs_fields_bl[aD] then
+			continue
+		end
+		if
+			aD == "Stump Field" and b.IsMobReady"StumpSnail"			
+or aD == "Coconut Field" and b.IsMobReady"CoconutCrab"			
+or aD == "Mountain Top Field" and k.Mondo
+		then
+			continue
+		end
+
+		const aE = au.Position.X - Y.X
+		const aF = au.Position.Z - Y.Z
+		const aG= {
+			instance = as,
+			field = aD,
+			rarity = aA,
+			rank = aB,
+			level = aC,
+			position = au.Position,
+			priority_field = ad.puffs_priority_fields[aD] == true,
+			distance = aE * aE + aF * aF,
+		}
+
+		if not Z or ap(aG, Z) then
+			Z = aG
+		end
+	end
+
+	return Z
+end
+
+const function ar(as)	
+f.Set(as.field, true)
+
+	const at = af.Console
+	if at then
+		at.Status(nil, "Farming", as.rarity, `Puffshroom (lvl {as.level}) in`, as.field)
+	end
+	r(`Puffshrooms: farming {as.rarity} lvl {as.level} in {as.field}`)
+
+	if f.Find(af.Root.Position) ~= as.field then
+		if not g.Move(as.position, as.field) then
+			return not ag.Cancelled
+		end
+	end
+
+	const au= {
+		Loot = true,
+		Origin = as.position,
+		Range = 25,
+	}
+
+	const av = os.clock()
+	while
+		as.instance.Parent
+		and ad.puffs_enabled
+		and os.clock() - av < 300
+		and aj.Heartbeat:Wait()
+	do
+		if ag.Cancelled then
+			return false
+		end
+		if af.Humanoid.Health == 0 then
+			ag.Cancelled = nil
+			ai.CharacterAdded:Wait()
+			task.wait(1)
+			continue
+		end
+		j(au)
+	end
+
+	if ag.Cancelled or not ad.puffs_enabled then
+		return not ag.Cancelled
+	end
+
+	
+	const aw = os.clock()
+	local ax	
+while not ag.Cancelled and os.clock() - aw < 20 and aj.Heartbeat:Wait() do
+		if af.Humanoid.Health == 0 then
+			ag.Cancelled = nil
+			ai.CharacterAdded:Wait()
+			task.wait(1)
+			continue
+		end
+		if j(au) then
+			ax = os.clock()
+		end
+		if ax and os.clock() - ax > 1.5 then
+			break
+		end
+	end
+
+	return true
+end
+
+const function as(at)	
+if not ad.puffs_enabled then
+		return true
+	end
+	if ad.puffs_maintain and ao() then
+		return true
+	end
+
+	const au = aq()
+	if not au then
+		return true
+	end
+
+	return ar(au)
+end
+
+
+
+
+
+local at = false
+
+const function au(av)	
+const aw = ae.Priorities[av]
+	return if aw then aw + 1 else nil
+end
+
+const function av(aw)	
+const ax = ae.Priorities[aw]
+	return if ax then ax - 1 else nil
+end
+
+const function aw()
+	if at then
+		return
+	end
+	at = true
+
+	L()
+	ac.OnChange("priority_tokens_open", am)
+
+	const ax, ay = pcall(function()
+		b.Events.CollectibleEvent.OnClientEvent:Connect(N)
+	end)
+	if not ax then
+		r("CollectibleEvent connect failed, Token Priority inactive:", ay)
+	end
+
+	
+	ae.Add("puffshrooms", as, false, nil, au"sprouts")
+	ae.EnabledTasks.puffshrooms = true
+
+	
+	
+	ae.Add("honeywreath", S, true, { "Loot", "IgnoreConvert" }, av"convert")
+	ae.EnabledTasks.honeywreath = true
+
+	ae.Add("prioritytokens", O, true, { "IgnorePrio" }, av"prioritytoken")
+	ae.EnabledTasks.prioritytokens = true
+
+	ae.Add("precisemarkstand", Q, true, { "Loot" }, av"tokenlink")
+	ae.EnabledTasks.precisemarkstand = true
+
+	task.spawn(function()
+		local az = 0
+		while af.Active do
+			az += 1
+
+			const aA, aB = pcall(function()
+				an()
+				if az % 6 == 0 then 
+					E()
+				end
+				if az % 20 == 0 then 
+					F()
+				end
+			end)
+			if not aA then
+				r("poll error:", aB)
+			end
+
+			task.wait(0.5)
+		end
+	end)
+
+	r"loaded (all new features default off)"
+end
+
+return { Start = aw }
+end a.cq=function()local ab=a.cache.cq if not ab then ab={c=aa()}a.cache.cq=ab end return ab.c end end do local function aa()
+
+
+
+
+
+
+
+
+
+
+
+
+
+const ab = a.h()
+const ac = ab.State
+const ad = a.f()
+const ae = ad.Context
+const af = a.a()
+const ag = af.LocalPlayer
+const ah = af.RunService
+const ai = a.d()
+const aj = a.bm()
+const ak = a.i()
+const al = a.al()
+const am = a.v().Items
+const an = a.g()
+
+const function ao(...)
+	print("[Combat]", ...)
+end
+
+local ap= {}
+const function aq(ar, as, ...)
+	const at = os.clock()
+	if ap[ar] and at - ap[ar] < as then
+		return
+	end
+	ap[ar] = at
+	ao(...)
+end
+
+const function ar(as)	
+return (ac )[as]
+end
+
+local as = 0
+local at = 0
+const function au()	
+if os.clock() - at > 5 then
+		at = os.clock()
+		const av, aw = pcall(function()
+			return ai.StatTools.CountBees()
+		end)
+		as = if av and type(aw) == "number" and aw > 0 then aw else ad.Bees or 0
+	end
+	return as
+end
+
+const function av()	
+return ad.Humanoid and ad.Humanoid.Health > 0
+end
+
+const function aw(ax, ay)	
+const az, aA = ax.X - ay.X, ax.Z - ay.Z
+	return math.sqrt(az * az + aA * aA)
+end
+
+
+const function ax(ay, az, aA, aB)	
+const aC = os.clock() + aA
+	local aD = ad.Root.Position
+	local aE = os.clock()
+	local aF = false
+	while os.clock() < aC do
+		if not av() or (aB and aB()) then
+			ad.Humanoid:Move(Vector3.zero, false)
+			return false
+		end
+		const aG = ad.Root.Position
+		const b = Vector3.new(ay.X - aG.X, 0, ay.Z - aG.Z)
+		if b.Magnitude <= az then
+			ad.Humanoid:Move(Vector3.zero, false)
+			return true
+		end
+		ad.Humanoid:Move(b.Unit, false)
+		if (aG - aD).Magnitude > 1 then
+			aD = aG
+			aE = os.clock()
+		elseif os.clock() - aE > 1.5 then
+			if not aF then
+				aF = true
+				ad.Humanoid.Jump = true
+				aE = os.clock()
+			else
+				ad.Humanoid:Move(Vector3.zero, false)
+				return false
+			end
+		end
+		ah.Heartbeat:Wait()
+	end
+	ad.Humanoid:Move(Vector3.zero, false)
+	return aw(ad.Root.Position, ay) <= az + 2
+end
+
+
+const function ay(az, aA)	
+const aB, aC = pcall(aj.Move, az, aA)
+	if aB and aC then
+		return true
+	end
+	if aw(ad.Root.Position, az) < 90 then
+		return ax(az, 8, 12)
+	end
+	aq("move_" .. aA, 120, "pathfinding failed to", aA)
+	return false
+end
+
+const function az(aA)	
+const aB = workspace.FlowerZones:FindFirstChild(aA)
+	if not aB or not aB:IsA"BasePart"then
+		return false
+	end
+	ak.Set(aA)
+	local aC = aB.Position
+	if aA == "Coconut Field" then
+		aC += Vector3.new(0, 0, -10)
+	end
+	if ak.Find(ad.Root.Position) == aA then
+		return true
+	end
+	return ay(aC, aA)
+end
+
+
+const function aA(aB, aC)
+	const aD = if ac.stingers then ac.stingers_wl[aB] else nil
+	const aE = if ac.starsaw then ac.starsaw_wl[aB] else nil
+	if aD or aE or aC then
+		pcall(al.Run, nil, { Skip = true, Stingers = aD, StarSaw = aE, Oil = aC })
+	end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+local aB
+
+
+
+
+const function aC(aD)	
+const aE = os.clock() + aD.seconds
+	local aF	
+local aG, b = 20, 20
+	if aD.field then
+		const c = workspace.FlowerZones:FindFirstChild(aD.field)
+		if c and c:IsA"BasePart"then
+			aF = c.Position
+			aG = math.max(c.Size.X / 2 - 6, 4)
+			b = math.max(c.Size.Z / 2 - 6, 4)
+		else
+			aF = aD.origin or ad.Root.Position
+		end
+	else
+		aF = aD.origin or ad.Root.Position
+		aG = aD.range or 25
+		b = aD.range or 25
+	end
+	if aD.origin and aD.range then
+		aF = aD.origin
+		aG = math.min(aG, aD.range)
+		b = math.min(b, aD.range)
+	end
+
+	local c = 0
+	local d = 0
+	while os.clock() < aE do
+		if not av() then
+			return "dead"
+		end
+		if aD.abort and aD.abort() then
+			return "abort"
+		end
+		if os.clock() - c > 2 then
+			c = os.clock()
+			if aD.items then
+				aA(aD.items, aD.oil)
+			end
+		end
+		if os.clock() - d > 2 then
+			d = os.clock()
+			aB()
+		end
+
+		const e = if aD.avoid then aD.avoid() else {}
+		local f		
+for g = 1, 24 do
+			const h = Vector3.new(
+				aF.X + math.random(-aG * 10, aG * 10) / 10,
+				aF.Y,
+				aF.Z + math.random(-b * 10, b * 10) / 10
+			)
+			local i = true
+			for j, k in e do
+				if aw(h, k.pos) < k.radius then
+					i = false
+					break
+				end
+			end
+			if i and aw(h, ad.Root.Position) > 6 then
+				f = h
+				break
+			end
+		end
+		if not f then
+			
+			
+			local g			
+local h = math.huge
+			for i, j in e do
+				const k = aw(ad.Root.Position, j.pos)
+				if k < h then
+					h = k
+					g = j
+				end
+			end
+			if g then
+				const i = ad.Root.Position - g.pos
+				const j = if i.Magnitude > 0.1 then Vector3.new(i.X, 0, i.Z).Unit else Vector3.new(1, 0, 0)
+				f = ad.Root.Position + j * (g.radius + 6)
+			else
+				task.wait(0.25)
+				continue
+			end
+		end
+		const g = aE - os.clock()
+		ax(f, 4, math.min(4, math.max(g, 0.1)), aD.abort)
+	end
+	return "done"
+end
+
+const function aD(aE, aF)	
+const aG = workspace:FindFirstChild"Monsters"	
+if not aG then
+		return nil, nil
+	end
+	local b	
+local c	
+local d = math.huge
+	for e, f in aG:GetChildren() do
+		if not f:IsA"Model"or not string.find(f.Name, aE, 1, true) then
+			continue
+		end
+		const g = f:FindFirstChild"HumanoidRootPart"		
+if not g or not g:IsA"BasePart"then
+			continue
+		end
+		if aF then
+			const h = f:FindFirstChild"Target"			
+const i = if h and h:IsA"ObjectValue"then h.Value else nil
+			if not i or i.Name ~= ag.Name then
+				continue
+			end
+		end
+		const h = aw(ad.Root.Position, g.Position)
+		if h < d then
+			d = h
+			b = f
+			c = g
+		end
+	end
+	return b, c
+end
+
+
+
+
+const function aE(aF)	
+for aG, b in aF do
+		const c, d = pcall(ai.GetMobRemaining, b)
+		if c and type(d) == "number" then
+			return d <= 0
+		end
+	end
+	return true
+end
+
+const function aF(aG)	
+const b, c = pcall(ai.Cache)
+	if not b or type(c) ~= "table" then
+		return 0
+	end
+	return tonumber((c.Eggs or {})[aG]) or 0
+end
+
+const function aG(b)	
+const c, d = pcall(ai.GetBuffInfo, b)
+	return c and d ~= nil
+end
+
+const function b(c)
+	const d = pcall(function()
+		for d, e in getconnections((c ).MouseButton1Click) do
+			if e.Function then
+				e.Function()
+			end
+		end
+	end)
+	if not d then
+		pcall(function()
+			firesignal((c ).MouseButton1Click)
+		end)
+	end
+end
+
+
+
+const function c(d, e)	
+const f = workspace.Toys:FindFirstChild(d)
+	const g = if f then f:FindFirstChild"Platform"else nil
+	if not f or not g or not g:IsA"BasePart"then
+		aq("toy_" .. d, 300, "toy not found:", d)
+		return false
+	end
+	if e and aw(ad.Root.Position, g.Position) > 30 then
+		return true 
+	end
+	if not e and not ay(g.Position, d) then
+		return false
+	end
+local h, i, j =pcall(ai.Button, "Toys", true, ag, f)
+	if not h or j == "Red" then
+		return false
+	end
+	if e then
+		return true
+	end
+	pcall(ai.Button, "Toys", nil, ag, f)
+	task.wait(1)
+	return true
+end
+
+
+
+
+
+
+
+
+
+const d= { Bronze = 1, Silver = 2, Gold = 3, Diamond = 4 }
+const e = { "Any", "Bronze", "Silver", "Gold", "Diamond" }
+const f = {
+	{ key = "amulet_kb", old_key = "amulet_kb_old", open_key = "amulet_kb_open", title = "King Beetle Amulet" },
+	{ key = "amulet_snail", old_key = "amulet_snail_old", open_key = "amulet_snail_open", title = "Shell Amulet" },
+	{ key = "amulet_ant", old_key = "amulet_ant_old", open_key = "amulet_ant_open", title = "Ant Amulet" },
+}
+local g= {}
+
+const function h(i)	
+for j, k in d do
+		if string.find(i, j, 1, true) then
+			return k
+		end
+	end
+	return 0
+end
+
+const function i(j)	
+const k, l = pcall(ai.Cache)
+	if not k or type(l) ~= "table" or type(l.Amulets) ~= "table" then
+		return nil
+	end
+	for m, n in l.Amulets do
+		if type(n) == "table" and type(n.Type) == "string"
+			and string.find(n.Type, j, 1, true)
+		then
+			return h(n.Type)
+		end
+	end
+	return nil
+end
+
+local j = 0
+local k = ""
+local l = 0
+
+aB = function()
+	const m = ag:FindFirstChild"PlayerGui"	
+const n = if m then m:FindFirstChild"ScreenGui"else nil
+	const o = if n then n:FindFirstChild"RewardsPopUp"else nil
+	if not o or not (o ).Visible then
+		k = ""
+		l = 0
+		return
+	end
+	const p = o:FindFirstChild"AmuletFrame"	
+const q = if p then p:FindFirstChild"Title"else nil
+	const r = if q and q:IsA"TextLabel"then q.Text else ""
+	if r == "" then
+		return
+	end
+	local s 	
+for t, u in f do
+		if string.find(r, u.title, 1, true) then
+			s = u
+			break
+		end
+	end
+	if not s or not ar(s.key) then
+		return 
+	end
+	if k ~= r then
+		k = r
+		j = os.clock()
+		l = 0
+	end
+	
+	if os.clock() - j < 0.6 or l >= 3 then
+		return
+	end
+
+	const t = p:FindFirstChild"InfoOld"	
+const u = if t and t:IsA"TextLabel"then t.Text else ""
+	const v = h(r)
+	const w = g[s.key] or 0
+	local x	
+local y	
+if ar(s.old_key) then
+		x, y = false, "Auto Keep Old is on"
+	elseif w > 0 and v < w then
+		x, y = false, `tier below configured minimum {e[w + 1]}`
+	elseif u == "None" or u == "" then
+		x, y = true, "no old amulet equipped"
+	else
+		const z = i(s.title)
+		if z == nil then
+			x, y = false, "could not read old amulet tier, keeping old to be safe"
+		elseif v > z then
+			x, y = true, `tier upgrade {z} -> {v}`
+		elseif v == z and w > 0 and v >= w then
+			x, y = true, "same tier as configured preference (user opted in via Configure)"
+		else
+			x, y = false, `new tier {v} does not beat old tier {z}`
+		end
+	end
+
+	ao(`amulet popup "{r}": {if x then "accept" else "reject"} ({y})`)
+	l += 1
+	j = os.clock()
+	if x then
+		const z = o:FindFirstChild"YesButton"		
+if z then
+			b(z)
+		end
+		
+		task.spawn(function()
+			const A = os.clock() + 4
+			while os.clock() < A do
+				const B = if n then n:FindFirstChild"QuestionBox"else nil
+				if B and (B ).Visible then
+					const C = B:FindFirstChild"Box"					
+const D = if C then C:FindFirstChild"TextBox"else nil
+					const E = if D and D:IsA"TextLabel"then D.Text else ""
+					if string.find(string.lower(E), "amulet", 1, true) then
+						task.wait(0.3)
+						const F = if C then C:FindFirstChild"YesButton"else nil
+						if F then
+							b(F)
+						end
+						return
+					end
+				end
+				task.wait(0.1)
+			end
+		end)
+	else
+		const z = o:FindFirstChild"NoButton"		
+if z then
+			b(z)
+		end
+	end
+end
+
+
+
+
+local m = false
+local n= {}
+
+const function o(p)	
+return not n[p] or os.clock() >= n[p]
+end
+
+const function p(q, r)
+	n[q] = os.clock() + r
+end
+
+const function q(r, s)	
+if m or not av() then
+		return false
+	end
+	m = true
+	const t = ac.autofarm
+	const u = ac.movement_method
+	const v = ad.FieldName
+	if t then
+		ab.Set("autofarm", false, true)
+		ae.Cancelled = true 
+	end
+	if u ~= "Walk" then
+		ab.Set("movement_method", "Walk", true)
+		ao(r, ": forcing Walk movement for combat (no tween)")
+	end
+	task.wait(0.3)
+	ae.Cancelled = nil 
+	const w, x = pcall(s)
+	if not w then
+		ao(r, "error:", x)
+		p(r, 120)
+	end
+	
+	const y = ad.FarmingFieldName
+	if y and ad.FieldName ~= y then
+		ak.Set(y)
+	elseif v and ad.FieldName ~= v then
+		ak.Set(v)
+	end
+	if ac.movement_method ~= u then
+		ab.Set("movement_method", u, true)
+	end
+	if t and not ac.autofarm then
+		ab.Set("autofarm", true, true)
+	end
+	m = false
+	return true
+end
+
+
+
+const function r(s, t, u)	
+if not ac.baby_love or aG"Baby Love"then
+		return true
+	end
+	if not ac.baby_love_farm then
+		aq("babylove_" .. s, 300, s, ": waiting for Baby Love buff (Farm Baby Love is off)")
+		return false
+	end
+	ao(s, ": farming Baby Love buff before the fight")
+	const v = ad.FarmingFieldName or ak.Find(ad.Root.Position) or "Sunflower Field"
+	if not az(v) then
+		return false
+	end
+	const w = os.clock() + 240
+	while os.clock() < w and av() do
+		if aG"Baby Love"then
+			ao(s, ": Baby Love buff active, starting fight")
+			return true
+		end
+		if not ac.baby_love then
+			return true
+		end
+		aC{
+			field = v,
+			seconds = 10,
+			abort = function()
+				return not ar(u) or aG"Baby Love"			
+end,
+		}	
+end
+	ao(s, ": Baby Love did not proc in 240s, skipping this cycle")
+	p(t, 300)
+	return false
+end
+
+
+
+
+const function s()
+	if not r("King Beetle", "king", "king_beetle") then
+		return
+	end
+	ao"Killing King Beetle"	
+if not ay(Vector3.new(182, 9, 150), "King Beetle") then
+		p("king", 300)
+		return
+	end
+	local t	
+const u = os.clock() + 4
+	while os.clock() < u and not t do
+		t = aD("King Beetle", true)
+		if not t then
+			task.wait(0.25)
+		end
+	end
+	if not t then
+		ao"King Beetle did not target us, retry in 600s"		
+p("king", 600)
+		return
+	end
+	const v = {
+		{ Vector3.new(132, 5, 160), Vector3.new(122, 5, 180) },
+		{ Vector3.new(132, 5, 220), Vector3.new(182, 5, 240) },
+		{ Vector3.new(232, 5, 220), Vector3.new(242, 5, 180) },
+		{ Vector3.new(232, 5, 160), Vector3.new(182, 5, 150) },
+	}
+	local w = 1
+	const x = os.clock() + 300
+	while t.Parent and av() and os.clock() < x and ac.king_beetle do
+		aA"King Beetle"		
+aB()
+		for y, z in v[w] do
+			if not t.Parent or not av() then
+				break
+			end
+			ax(z, 8, 12, function()
+				return not t.Parent or not ac.king_beetle
+			end)
+		end
+		w = w % 4 + 1
+		task.wait(1)
+	end
+	if t.Parent then
+		ao"King Beetle fight ended early (timeout/death/switch off), retry in 600s"		
+p("king", 600)
+		return
+	end
+	ao"King Beetle defeated, collecting loot"	
+aC{ origin = Vector3.new(178, 5, 188), range = 45, seconds = 6 }	
+p("king", 600)
+end
+
+
+
+
+
+
+const function t()
+	if au() < 15 then
+		aq("tunnel_bees", 600, "Tunnel Bear needs 15 bees, have", au())
+		p("tunnel", 300)
+		return
+	end
+	if not r("Tunnel Bear", "tunnel", "tunnel_bear") then
+		return
+	end
+	ao"Killing Tunnel Bear"	
+const u = Vector3.new(403, 7, -37)
+	if not ay(u, "Tunnel Bear") then
+		p("tunnel", 300)
+		return
+	end
+	local v	
+local w	
+const x = os.clock() + 4
+	while os.clock() < x and not v do
+		v, w = aD("Tunnel Bear", true)
+		if not v then
+			task.wait(0.25)
+		end
+	end
+	if not v or not w then
+		ao"Tunnel Bear did not target us, leaving and retrying in 600s"		
+p("tunnel", 600)
+		ay(ag.SpawnPos.Value.Position, "Hive")
+		return
+	end
+
+	local y = -56	
+local z = false
+	local A = 1
+	local B = 0
+	local C = 999
+	local D = 0
+	local E = 0
+	local F = 0
+	local G = 0
+	const H = os.clock()
+	ao"Tunnel Bear lead: start kite lead 26"	
+while v.Parent and av() and os.clock() - H < 150 and ac.tunnel_bear do
+		if os.clock() - G > 2 then
+			G = os.clock()
+			aA"Tunnel Bear"		
+end
+		const I = ad.Root.Position
+		const J = w.Position
+		const K = aw(I, J)
+		if K < C then
+			C = K
+		end
+		if os.clock() - F >= 5 then
+			F = os.clock()
+			ao(
+				"Tunnel Bear lead: dist",
+				math.floor(K),
+				"bearX",
+				math.floor(J.X),
+				"playerX",
+				math.floor(I.X),
+				"hp",
+				math.floor(ad.Humanoid.Health)
+			)
+		end
+
+		const L = Vector3.new(I.X - J.X, 0, I.Z - J.Z)
+		local M = false
+		if L.Magnitude > 0 then
+			const N = L.Unit
+			const O = w.AssemblyLinearVelocity
+			const P = Vector3.new(O.X, 0, O.Z)
+			const Q = P.Magnitude > 8 and P.Unit:Dot(N) > 0.5
+			if K < 34 and (Q or K < 22) then
+				const R = Vector3.new(-N.Z, 0, N.X)
+				const S = I + R * 24
+				const T = I - R * 24
+				const function U(V)					
+return V.X >= 406 and V.X <= 550 and V.Z >= -57 and V.Z <= -39				
+end
+				local V = if U(S) then S elseif U(T) then T else S
+				V = Vector3.new(math.clamp(V.X, 406, 550), u.Y, math.clamp(V.Z, -57, -39))
+				if z and B == 1 then
+					V = Vector3.new(if A > 0 then 545 else 411, u.Y, if y == -56 then -39 else -56)
+					B = 2
+					ao("Tunnel Bear turn: loop around (charge) dist", math.floor(K))
+				end
+				D += 1
+				ax(V, 3, 3, function()
+					return not v.Parent
+				end)
+				M = true
+			end
+		end
+		if M then
+			continue
+		end
+
+		const N = w.AssemblyLinearVelocity
+		const O = v:FindFirstChild"Humanoid"		
+local P = 1
+		if O and O:IsA"Humanoid"and O.MaxHealth > 0 then
+			P = O.Health / O.MaxHealth
+		end
+		local Q		
+if math.abs(I.X - J.X) > 10 then
+			Q = if I.X >= J.X then 1 else -1		
+elseif math.abs(N.X) > 2 then
+			Q = if N.X > 0 then 1 else -1		
+else
+			Q = if I.X >= J.X then 1 else -1		
+end
+		const R = if Q > 0 then 548 - I.X else I.X - 408
+		if P > 0.95 and R > 60 then
+			z = false
+		end
+		if not z and R < 34 and P > 0.2 and K < 60 then
+			z = true
+			B = 1
+			A = Q
+			E += 1
+			ao(
+				"Tunnel Bear turn: start hp",
+				math.floor(P * 100),
+				"remaining",
+				math.floor(R),
+				"dist",
+				math.floor(K)
+			)
+		end
+
+		local S		
+if z then
+			const T = if y == -56 then -39 else -56			
+const U = if A > 0 then 545 else 411
+			if B == 3 then
+				S = Vector3.new(math.clamp(J.X - A * 36, 408, 548), u.Y, T)
+				if (I.X - J.X) * A < -24 then
+					z = false
+					B = 0
+					y = T
+					ao"Tunnel Bear turn: done, leading back"				
+end
+			elseif B == 2 then
+				S = Vector3.new(U, u.Y, T)
+				if math.abs(I.Z - T) < 3 then
+					B = 3
+					ao"Tunnel Bear turn: crossed end wall"				
+end
+			else
+				S = Vector3.new(U, u.Y, y)
+				if K < 16 then
+					B = 2
+					ao("Tunnel Bear turn: loop around (close) dist", math.floor(K))
+				end
+			end
+		else
+			const T = J.X + math.clamp(N.X * 0.35, -12, 12)
+			S = Vector3.new(math.clamp(T + Q * 26, 408, 548), u.Y, y)
+		end
+
+		const T = Vector3.new(S.X - I.X, 0, S.Z - I.Z)
+		if T.Magnitude > 2 then
+			const U = I + T.Unit * math.min(9, T.Magnitude)
+			ax(Vector3.new(U.X, u.Y, U.Z), 2, 2, function()
+				return not v.Parent
+			end)
+		else
+			task.wait(0.05)
+		end
+	end
+
+	ao(
+		"Tunnel Bear lead: end",
+		if not v.Parent then "bear_dead" elseif not av() then "player_dead" else "timeout/switch_off",
+		"minDist",
+		math.floor(C),
+		"dodges",
+		D,
+		"turns",
+		E,
+		"seconds",
+		math.floor(os.clock() - H)
+	)
+	p("tunnel", 600)
+	if not v.Parent then
+		aC{ origin = Vector3.new(550, 5, -50), range = 60, seconds = 8 }	
+end
+	
+	
+	ay(ag.SpawnPos.Value.Position, "Hive")
+end
+
+
+
+
+const function u()
+	if au() < 35 then
+		aq("crab_bees", 600, "Coconut Crab needs 35 bees, have", au())
+		p("crab", 300)
+		return
+	end
+	ao"Killing Coconut Crab"	
+if not az"Coconut Field"then
+		p("crab", 300)
+		return
+	end
+	local v	
+local w	
+const x = os.clock() + 6
+	while os.clock() < x and not v do
+		v, w = aD("Coconut Crab", true)
+		if not v then
+			task.wait(0.25)
+		end
+	end
+	if not v or not w then
+		ao"Coconut Crab did not target us, retry in 600s"		
+p("crab", 600)
+		return
+	end
+	const y = aC{
+		field = "Coconut Field",
+		seconds = 900,
+		items = "Coconut Crab",
+		oil = ac.crab_oil,
+		avoid = function()
+			if not w.Parent then
+				return {}
+			end
+			const y= { { pos = w.Position, radius = 50 } }
+			
+			for z = 1, 5 do
+				table.insert(y, { pos = w.Position + Vector3.new(30 * z, 0, 0), radius = 30 })
+				table.insert(y, { pos = w.Position + Vector3.new(-30* z, 0, 0), radius = 30 })
+			end
+			return y
+		end,
+		abort = function()
+			return not v.Parent or not ac.crab
+		end,
+	}	
+if v.Parent then
+		ao("Coconut Crab fight ended early:", y, "retry in 600s")
+		p("crab", 600)
+		return
+	end
+	ao"Coconut Crab defeated, collecting loot"	
+aC{ field = "Coconut Field", seconds = 20 }	
+p("crab", 600)
+end
+
+
+
+
+const function v(w)	
+const x = w:FindFirstChild"Head"	
+const y = if x then x:FindFirstChild"GuiAttachment"else nil
+	const z = if y then y:FindFirstChild"MonsterGui"else nil
+	if not z then
+		return nil
+	end
+	for A, B in z:GetChildren() do
+		if B.Name == "BarRow" then
+			const C = B:FindFirstChild"Bar"			
+const D = if C then C:FindFirstChild"NumberLabel"else nil
+			const E = if C then C:FindFirstChild"FillBar"else nil
+			if D and D:IsA"TextLabel"and string.find(D.Text, "Time", 1, true)
+				and E and E:IsA"GuiObject"			
+then
+				return E.Size.X.Scale * 15
+			end
+		end
+	end
+	return nil
+end
+
+const function w(x)
+	const y = x:FindFirstChild"HumanoidRootPart"	
+if not y or not y:IsA"BasePart"then
+		return
+	end
+	ao"Killing Mondo Chick"	
+if not az"Mountain Top Field"then
+		p("mondo", 300)
+		return
+	end
+	const z = aC{
+		field = "Mountain Top Field",
+		seconds = 300,
+		items = "Mondo Chick",
+		avoid = function()
+			return if y.Parent then { { pos = y.Position, radius = 40 } } else {}
+		end,
+		abort = function()
+			return not x.Parent or not ac.mondo
+		end,
+	}	
+p("mondo", 600)
+	if x.Parent then
+		ao("Mondo Chick fight ended early:", z)
+		return
+	end
+	if ac.mondo_loot then
+		ao"Mondo Chick defeated, collecting loot (Collect Mondo Chick Loot on)"		
+aC{ field = "Mountain Top Field", seconds = 30 }	
+else
+		ao"Mondo Chick defeated"		
+aC{ field = "Mountain Top Field", seconds = 4 }	
+end
+end
+
+const function x()	
+const y = workspace:FindFirstChild"Clock"	
+const z = if y then y:FindFirstChild"SurfaceGui"else nil
+	const A = if z then z:FindFirstChild"TextLabel"else nil
+	const B = if A and A:IsA"TextLabel"then A.Text else ""
+	const C, D = string.match(B, "(%d+):(%d+)")
+	if C and D then
+		return tonumber(C) * 60 + tonumber(D)
+	end
+	return tonumber(string.match(B, "%d+"))
+end
+
+const function y()
+	if au() < 25 then
+		aq("mondo_bees", 600, "Mondo Chick needs 25 bees, have", au())
+		p("mondo", 300)
+		return
+	end
+	local z = am.Mondo
+	if not z then
+		z = aD("Mondo Chick", false)
+	end
+	if not z then
+		
+		if not ac.mondo_prep then
+			return
+		end
+		const A = x()
+		if not A or A > ac.mondo_prep_time then
+			return
+		end
+		ao("Preparing to kill Mondo Chick, spawning in", A, "seconds")
+		if not az"Mountain Top Field"then
+			p("mondo", 120)
+			return
+		end
+		const B = os.clock() + 90
+		while os.clock() < B and av() and ac.mondo do
+			z = am.Mondo or aD("Mondo Chick", false)
+			if z then
+				break
+			end
+			aC{ field = "Mountain Top Field", seconds = 5 }		
+end
+		if not z then
+			ao"Mondo Chick did not spawn while preparing"			
+p("mondo", 300)
+			return
+		end
+	end
+	
+	
+	if ac.mondo_time < 15 then
+		const A = v(z)
+		if A and A > ac.mondo_time then
+			aq(
+				"mondo_time",
+				120,
+				`Mondo Chick has {math.floor(A)} minutes left, waiting until {ac.mondo_time}`
+			)
+			p("mondo", 30)
+			return
+		end
+	end
+	w(z)
+end
+
+
+
+
+
+
+
+local z= {}
+
+const function A(B)	
+const C = if B then "gifted" else "regular"
+	local D = z[C]
+	if not D then
+		const E, F = pcall(ai.Cache)
+		if E and type(F) == "table" and type(F.MonsterTimes) == "table" then
+			for G, H in F.MonsterTimes do
+				if string.find(string.lower(G), "vicious", 1, true) and type(H) == "number" then
+					D = H
+					break
+				end
+			end
+		end
+	end
+	if not D then
+		return true
+	end
+	return workspace:GetServerTimeNow() - D >= 792E2
+end
+
+local B
+
+
+const function C()	
+const D = am.Vicious
+	if not D or not ac.vicious then
+		return "ignore"
+	end
+	const E = math.min(ac.vicious_min, ac.vicious_max)
+	const F = math.max(ac.vicious_min, ac.vicious_max)
+	local G	
+if D.Lvl < E or D.Lvl > F then
+		G = `level {D.Lvl} outside {E}-{F}`
+	elseif ac.vicious_gifted and not D.Gifted then
+		G = "Gifted Vicious Only is on and this one is not gifted"
+	elseif ac.vicious_daily
+		and not A(D.Gifted)
+		and not (ac.vicious_ignore and D.Gifted)
+	then
+		G = "Daily Reward Only is on and the 22h daily bonus is not ready"
+	end
+	if G then
+		if B ~= D.Instance then
+			B = D.Instance
+			ao("Skipping Vicious Bee:", G)
+		end
+		
+		an.EnabledTasks.vicious = nil
+		an.EnabledTasks.avoidvicious = nil
+		return "reject"
+	end
+	B = nil
+	return "fight"
+end
+
+const function D()
+	const E = am.Vicious
+	if not E then
+		return
+	end
+	ao(
+		`{if E.Gifted then "Gifted " else ""}Vicious Bee (lvl {E.Lvl}): found in {E.Field}`
+	)
+	if not az(E.Field) then
+		p("vicious", 120)
+		return
+	end
+	const F = workspace.Particles.WTs:FindFirstChild"WaitingThorn"	
+if F and F:IsA"BasePart"then
+		ax(F.Position + Vector3.new(0, 0, 5), 6, 8)
+	end
+	const G = E.Instance
+	local H = "done"
+	const I = os.clock() + 300
+	while G.Parent and av() and os.clock() < I and ac.vicious do
+		H = aC{
+			field = E.Field,
+			origin = E.Root.Position,
+			range = 30,
+			seconds = 10,
+		avoid = function()
+			const J= {}
+			if E.Root.Parent then
+				table.insert(J, { pos = E.Root.Position, radius = 12 })
+			end
+			const K = workspace.Particles.WTs:FindFirstChild"WaitingThorn"			
+if K and K:IsA"BasePart"then
+				table.insert(J, { pos = K.Position, radius = 8 })
+			end
+			return J
+		end,
+			abort = function()
+				return not G.Parent or not ac.vicious
+			end,
+		}	
+end
+	if G.Parent then
+		ao("Vicious Bee fight ended early:", H)
+		p("vicious", 120)
+		return
+	end
+	z[if E.Gifted then "gifted" else "regular"] = workspace:GetServerTimeNow()
+	ao"Vicious Bee defeated, daily bonus timer recorded"	
+aC{ field = E.Field, seconds = 6 }
+end
+
+
+
+
+
+
+
+local E = ""
+local F = 0
+const G = 5
+
+const function H()	
+local I = ac.windy_max_kills
+	if ac.windy_degrade then
+		I = math.min(I, G)
+	end
+	return I
+end
+
+const function I()	
+const J = os.date"%Y-%m-%d"	
+if J ~= E then
+		E = J
+		F = 0
+	end
+	return F
+end
+
+const function J()	
+for K in am.WindyMob do
+		if K:IsA"Model"and K.Parent then
+			const L = K:FindFirstChild"HumanoidRootPart"			
+if L and L:IsA"BasePart"then
+				const M = K:FindFirstChild"Level"				
+const N = if M and M:IsA"NumberValue"					
+then M.Value
+					else tonumber(string.match(K.Name, "%d+")) or 1
+				return K, L, N
+			end
+		end
+	end
+	const K, L = aD("Windy Bee", false)
+	if K and L then
+		const M = K:FindFirstChild"Level"		
+const N = if M and M:IsA"NumberValue"			
+then M.Value
+			else tonumber(string.match(K.Name, "%d+")) or 1
+		return K, L, N
+	end
+	return nil, nil, 0
+end
+
+const function K()
+	const L, M, N = J()
+	if not L or not M then
+		return
+	end
+	const O = math.min(ac.windy_min, ac.windy_max)
+	const P = math.max(ac.windy_min, ac.windy_max)
+	if N < O or N > P then
+		aq("windy_level", 300, `Windy Bee level {N} outside {O}-{P}, skipping`)
+		p("windy", 120)
+		return
+	end
+	if I() >= H() then
+		aq(
+			"windy_cap",
+			600,
+			`Windy Bee daily kills {F} reached cap {H()}`
+				.. if ac.windy_degrade then " (degraded loot cap)" else ""
+		)
+		p("windy", 600)
+		return
+	end
+	ao(`Windy Bee (lvl {N}) found, kills today {F}/{H()}`)
+	local Q = ak.Find(M.Position)
+	local R = N
+	const S = os.clock() + 360
+	while L.Parent and av() and os.clock() < S and ac.windy do
+		const T = ak.Find(M.Position)
+		const U = L:FindFirstChild"Level"		
+const V = if U and U:IsA"NumberValue"then U.Value else R
+		if (T and Q and T ~= Q) or V > R then
+			
+			F += 1
+			ao(`Windy Bee defeated, kills today {F}/{H()}`)
+			if F >= H() then
+				ao"Windy Bee daily cap reached, stopping"				
+break
+			end
+		end
+		if T then
+			Q = T
+		end
+		R = V
+		if T and ak.Find(ad.Root.Position) ~= T then
+			if not az(T) then
+				task.wait(1)
+				continue
+			end
+		end
+		
+		const W = M.Position
+		const X = aw(ad.Root.Position, W)
+		if X > 28 then
+			ax(W, 22, 4, function()
+				return not L.Parent
+			end)
+		elseif X < 12 then
+			const Y = ad.Root.Position - W
+			const Z = if Y.Magnitude > 0.1 then Vector3.new(Y.X, 0, Y.Z).Unit else Vector3.new(1, 0, 0)
+			ax(ad.Root.Position + Z * 16, 4, 3)
+		else
+			aC{
+				field = T,
+				origin = W,
+				range = 26,
+				seconds = 5,
+				avoid = function()
+					return if M.Parent then { { pos = M.Position, radius = 12 } } else {}
+				end,
+				abort = function()
+					return not L.Parent or not ac.windy
+				end,
+			}		
+end
+	end
+	p("windy", 60)
+end
+
+local L = 0
+const function M()
+	const N = aF"CloudVial"	
+if N < ac.vials_min then
+		return
+	end
+	if os.clock() < L then
+		return
+	end
+	const O, P = pcall(ai.Cache)
+	if O and type(P) == "table" and type(P.SystemTimes) == "table" then
+		const Q = P.SystemTimes.WindShrine
+		if type(Q) == "number" and workspace:GetServerTimeNow() - Q < 3600 then
+			L = os.clock() + (3600 - (workspace:GetServerTimeNow() - Q))
+			aq("shrine_cd", 600, "Wind Shrine donation on cooldown")
+			return
+		end
+	end
+	const Q = workspace.NPCs:FindFirstChild"Wind Shrine"	
+const R = if Q then Q:FindFirstChild"Platform"else nil
+	if not R or not R:IsA"BasePart"then
+		aq("shrine_missing", 600, "Wind Shrine platform not found")
+		p("vials", 600)
+		return
+	end
+	ao(`Donating x{N} Cloud Vial at Wind Shrine (minimum {ac.vials_min})`)
+	if not ay(R.Position, "Wind Shrine") then
+		p("vials", 300)
+		return
+	end
+	L = os.clock() + 3600
+	pcall(ai.Event.WindShrineDonation, "CloudVial", N)
+	task.wait(0.5)
+	pcall(ai.Event.WindShrineTrigger)
+	aC{ origin = R.Position, range = 45, seconds = 10 }	
+p("vials", 600)
+end
+
+
+
+
+const function N()
+	if au() < 20 then
+		aq("ant_bees", 600, "Ant Challenge needs 20 bees, have", au())
+		p("ant", 300)
+		return
+	end
+	const O = workspace.Toys:FindFirstChild"Ant Challenge"	
+if not O then
+		aq("ant_missing", 600, "Ant Challenge toy not found")
+		p("ant", 600)
+		return
+	end
+	const P = O:FindFirstChild"Busy"	
+if not P or not P:IsA"BoolValue"then
+		aq("ant_busy_missing", 600, "Ant Challenge Busy value not found")
+		p("ant", 600)
+		return
+	end
+	if P.Value then
+		p("ant", 60)
+		return
+	end
+	if aF"AntPass"< 1 then
+		if not ac.ant_buy_pass then
+			aq("ant_pass", 600, "No Ant Pass and Auto Buy Ant Pass is off")
+			p("ant", 600)
+			return
+		end
+		if aF"Ticket"< 10 then
+			aq("ant_ticket", 600, "Auto Buy Ant Pass needs 10 Tickets, have", aF"Ticket")
+			p("ant", 600)
+			return
+		end
+		ao"Buying Ant Pass (10 Tickets)"		
+if not c"Ant Pass Dispenser"or aF"AntPass"< 1 then
+			ao"Ant Pass purchase failed, retry in 300s"			
+p("ant", 300)
+			return
+		end
+	end
+	ao"Doing Ant Challenge"	
+if not c"Ant Challenge"then
+		ao"Failed to activate Ant Challenge, retry in 300s"		
+p("ant", 300)
+		return
+	end
+	task.wait(1)
+	if not P.Value then
+		ao"Ant Challenge did not start, retry in 300s"		
+p("ant", 300)
+		return
+	end
+	ak.Set"Ant Field"	
+const Q = os.clock() + 300
+	while P.Value and av() and os.clock() < Q and ac.ant do
+		aC{
+			field = "Ant Field",
+			seconds = 10,
+			items = "Ant Challenge",
+			avoid = function()
+				const R= {}
+				const S = workspace:FindFirstChild"Monsters"				
+if S then
+					for T, U in S:GetChildren() do
+						if U:IsA"Model"and string.find(U.Name, "Ant", 1, true) then
+							const V = U:FindFirstChild"HumanoidRootPart"							
+if V and V:IsA"BasePart"then
+								const W = if string.find(U.Name, "Giant Ant", 1, true) then 25 else 15
+								table.insert(R, { pos = V.Position, radius = W })
+							end
+						end
+					end
+				end
+				
+				
+				for T = 20, 160, 20 do
+					table.insert(R, { pos = Vector3.new(T, 39, 612), radius = 20 })
+				end
+				const T = O:FindFirstChild"Walls"				
+const function U(V, W)					
+const X = if T then T:FindFirstChild(V) else nil
+					const Y = if X then X:FindFirstChild(W) else nil
+					return Y ~= nil and Y:IsA"BasePart"and Y.BrickColor.Name == "Really red"
+				end
+				local V				
+if U("WallLeft", "Door1") or U("WallRight", "Door1") then
+					V = 574
+				elseif U("WallLeft", "Door2") or U("WallRight", "Door2") then
+					V = 593
+				end
+				if V then
+					for W = 20, 160, 20 do
+						table.insert(R, { pos = Vector3.new(W, 39, V), radius = 20 })
+					end
+				end
+				return R
+			end,
+			abort = function()
+				return not P.Value or not ac.ant
+			end,
+		}	
+end
+	ao"Ant Challenge finished"	
+p("ant", 60)
+end
+
+
+
+
+const function O()
+	if au() < 15 then
+		aq("snail_bees", 600, "Stump Snail needs 15 bees, have", au())
+		p("snail", 300)
+		return
+	end
+	ao"Training Stump Snail"	
+if not az"Stump Field"then
+		p("snail", 300)
+		return
+	end
+	local P	
+local Q	
+const R = os.clock() + 6
+	while os.clock() < R and not P do
+		P, Q = aD("Stump Snail", true)
+		if not P then
+			task.wait(0.25)
+		end
+	end
+	if not P or not Q then
+		ao"Stump Snail did not target us, retry in 600s"		
+p("snail", 600)
+		return
+	end
+	const S = aC{
+		field = "Stump Field",
+		seconds = 300,
+		items = "Stump Snail",
+		avoid = function()
+			return if Q.Parent then { { pos = Q.Position, radius = 25 } } else {}
+		end,
+		abort = function()
+			return not P.Parent or not ac.snail
+		end,
+	}	
+if P.Parent then
+		ao("Stump Snail training paused:", S, "(resumes in 60s if still ready)")
+		p("snail", 60)
+		return
+	end
+	ao"Stump Snail defeated, collecting loot"	
+aC{ field = "Stump Field", seconds = 8 }	
+p("snail", 600)
+end
+
+
+
+
+
+
+
+const P= {
+	{
+		key = "werewolf",
+		name = "Werewolf",
+		groups = { { spawners = { "WerewolfCave" }, bees = 15, field = "Cactus Field" } },
+	},
+	{
+		key = "mantis",
+		name = "Mantis",
+		groups = {
+			{ spawners = { "ForestMantis1", "ForestMantis2" }, bees = 15 },
+			{ spawners = { "PineappleMantis1" }, bees = 10 },
+		},
+	},
+	{
+		key = "scorpion",
+		name = "Scorpion",
+		groups = { { spawners = { "RoseBush", "RoseBush2" }, bees = 15 } },
+	},
+	{
+		key = "ladybug",
+		name = "Ladybug",
+		groups = {
+			{ spawners = { "MushroomBush" }, bees = 0 },
+			{ spawners = { "Ladybug Bush" }, bees = 0 },
+			{ spawners = { "Ladybug Bush 2", "Ladybug Bush 3" }, bees = 5 },
+		},
+	},
+	{
+		key = "beetle",
+		name = "Rhino Beetle",
+		groups = {
+			{ spawners = { "Rhino Bush" }, bees = 0 },
+			{ spawners = { "Rhino Cave 1" }, bees = 0 },
+			{ spawners = { "Rhino Cave 2", "Rhino Cave 3" }, bees = 5 },
+			{ spawners = { "PineappleBeetle" }, bees = 10 },
+		},
+	},
+	{
+		key = "spider",
+		name = "Spider",
+		groups = { { spawners = { "Spider Cave" }, bees = 5 } },
+	},
+}
+
+const function Q(R)	
+const S = workspace:FindFirstChild"MonsterSpawners"	
+const T = if S then S:FindFirstChild(R) else nil
+	if T and T:IsA"BasePart"then
+		return T.Position
+	end
+	return nil
+end
+
+
+const function R()	
+for S, T in P do
+		if not ar(T.key) then
+			continue
+		end
+		for U, V in T.groups do
+			const W = `mob_{T.key}_{U}`
+			if au() < V.bees or not o(W) then
+				continue
+			end
+			local X = false
+			for Y, Z in V.spawners do
+				if aE{ Z }then
+					X = true
+					break
+				end
+			end
+			if not X then
+				continue
+			end
+			q(W, function()
+				const Y = Q(V.spawners[1])
+				const Z = V.field or (if Y then ak.Find(Y) else nil)
+				ao("Killing", T.name, "in", Z or "unknown field")
+				if Z then
+					if not az(Z) then
+						p(W, 300)
+						return
+					end
+				elseif Y then
+					if not ay(Y, T.name) then
+						p(W, 300)
+						return
+					end
+				end
+				local _				
+local aH				
+const aI = os.clock() + 5
+				while os.clock() < aI and not _ do
+					_, aH = aD(T.name, true)
+					if not _ then
+						task.wait(0.25)
+					end
+				end
+				if not _ or not aH then
+					ao(T.name, "did not target us, retry in 300s")
+					p(W, 300)
+					return
+				end
+				const aJ = Z or ak.Find(aH.Position)
+				aC{
+					field = aJ,
+					origin = aH.Position,
+					range = 40,
+					seconds = 120,
+					avoid = function()
+						return if aH.Parent then { { pos = aH.Position, radius = 18 } } else {}
+					end,
+					abort = function()
+						return not _.Parent or not ar(T.key)
+					end,
+				}				
+if _.Parent then
+					ao(T.name, "fight ended early, retry in 300s")
+					p(W, 300)
+					return
+				end
+				ao(T.name, "defeated, collecting loot")
+				aC{ field = aJ, origin = aH.Position, range = 25, seconds = 6 }				
+p(W, 60)
+			end)
+			return true
+		end
+	end
+	return false
+end
+
+
+
+
+const function aH()
+	if au() < 5 then
+		p("snowbear", 300)
+		return
+	end
+	local aI, aJ = aD("Snowbear", true)
+	if not aI then
+		if c("Snowbear", true) then
+			ao"Spawning Snowbear"			
+if not c"Snowbear"then
+				p("snowbear", 600)
+				return
+			end
+			const S = os.clock() + 5
+			while os.clock() < S and not aI do
+				aI, aJ = aD("Snowbear", true)
+				if not aI then
+					task.wait(0.25)
+				end
+			end
+		end
+	end
+	if not aI or not aJ then
+		aq("snowbear_none", 600, "Snowbear not available (already done or on cooldown)")
+		p("snowbear", 600)
+		return
+	end
+	ao"Killing Snowbear"	
+if not az"Spider Field"then
+		p("snowbear", 300)
+		return
+	end
+	aC{
+		field = "Spider Field",
+		seconds = 120,
+		items = "Snowbear",
+		avoid = function()
+			return if aJ.Parent
+				then { { pos = aJ.Position, radius = aJ.Size.X + 20 } }
+				else {}
+		end,
+		abort = function()
+			return not aI.Parent or not ac.snowbear
+		end,
+	}	
+if aI.Parent then
+		ao"Snowbear fight ended early, retry in 600s"		
+p("snowbear", 600)
+		return
+	end
+	ao"Snowbear defeated, collecting loot"	
+aC{ field = "Spider Field", seconds = 8 }	
+p("snowbear", 600)
+end
+
+const aI = { "Party Cogmower", "Party Cogturret", "Party Mechsquito", "Party Mega Mechsquito" }
+
+
+
+const function aJ()	
+const S= {}
+	const T = ac.roboparty_mobs_bl or {}
+	const U= { workspace }
+	const V = workspace:FindFirstChild"Monsters"	
+if V then
+		table.insert(U, V)
+	end
+	for W, X in U do
+		for Y, Z in X:GetChildren() do
+			if table.find(aI, Z.Name) and not T[Z.Name] then
+				const _ = Z:FindFirstChild"Body"				
+if _ and _:IsA"BasePart"then
+					table.insert(S, { name = Z.Name, body = _, field = ak.Find(_.Position) })
+				end
+			end
+		end
+	end
+	return S
+end
+
+const function S()
+	local T = aJ()
+	if #T == 0 and ac.roboparty_spawn then
+		if c("Robo Party Cake", true) then
+			ao"Spawning Robo Party"			
+if c"Robo Party Cake"then
+				const U = os.clock() + 8
+				while os.clock() < U and #T == 0 do
+					task.wait(0.5)
+					T = aJ()
+				end
+			end
+		end
+	end
+	if #T == 0 then
+		p("roboparty", 120)
+		return
+	end
+	if not ac.roboparty and not ac.roboparty_spawn then
+		return
+	end
+	const U = T[1]
+	const V = U.field
+	ao("Robo Party: killing", U.name, "in", V or "unknown field")
+	if V and not az(V) then
+		p("roboparty", 300)
+		return
+	end
+	local W	
+const X = os.clock() + 600
+	while av() and os.clock() < X and (ac.roboparty or ac.roboparty_spawn) do
+		const Y = aJ()
+		local Z= {}
+		for _, aK in Y do
+			if not V or aK.field == V then
+				table.insert(Z, aK)
+			end
+		end
+		if #Z == 0 then
+			if not W then
+				W = os.clock()
+			elseif os.clock() - W > 4 then
+				break
+			end
+			task.wait(0.5)
+			continue
+		end
+		W = nil
+		const aK = Z[1]
+		aC{
+			field = V,
+			origin = aK.body.Position,
+			range = 34,
+			seconds = 8,
+			items = "Robo Party",
+			avoid = function()
+				const _= {}
+				for aL, aM in aJ() do
+					table.insert(_, { pos = aM.body.Position, radius = 20 })
+				end
+				return _
+			end,
+			abort = function()
+				return not aK.body.Parent
+			end,
+		}	
+end
+	ao"Robo Party finished, collecting loot"	
+if V then
+		aC{ field = V, seconds = 8 }	
+end
+	p("roboparty", 120)
+end
+
+
+
+
+local aK = false
+
+const function aL()
+	aB()
+	if not av() then
+		return
+	end
+
+	
+	const aM = C()
+	if aM == "fight" and o"vicious"then
+		q("vicious", D)
+		return
+	end
+
+	if ac.windy and o"windy"then
+		const T = J()
+		if T then
+			q("windy", K)
+			return
+		end
+	end
+
+	if ac.mondo and o"mondo"then
+		const T = am.Mondo ~= nil or aD("Mondo Chick", false) ~= nil
+		const U = ac.mondo_prep
+			and (x() or math.huge) <= ac.mondo_prep_time
+		if T or U then
+			q("mondo", y)
+			return
+		end
+	end
+
+	if ac.king_beetle and o"king"and aE{ "King Beetle Cave", "KingBeetle" }then
+		q("king", s)
+		return
+	end
+
+	if ac.tunnel_bear and o"tunnel"and aE{ "TunnelBear" }then
+		q("tunnel", t)
+		return
+	end
+
+	if ac.crab and o"crab"and aE{ "CoconutCrab" }then
+		q("crab", u)
+		return
+	end
+
+	if ai.IsBeesmas then
+		if ac.snowbear and o"snowbear"then
+			q("snowbear", aH)
+			return
+		end
+		if (ac.roboparty or ac.roboparty_spawn) and o"roboparty"then
+			if #aJ() > 0 or ac.roboparty_spawn then
+				q("roboparty", S)
+				return
+			end
+		end
+	end
+
+	if ac.ant and o"ant"and au() >= 20 then
+		const T = workspace.Toys:FindFirstChild"Ant Challenge"		
+const U = if T then T:FindFirstChild"Busy"else nil
+		const V = U ~= nil and U:IsA"BoolValue"and U.Value
+		const W = aF"AntPass">= 1
+			or (ac.ant_buy_pass and aF"Ticket">= 10)
+		if T and not V and W then
+			q("ant", N)
+			return
+		end
+	end
+
+	if ac.snail and o"snail"and aE{ "StumpSnail" }then
+		q("snail", O)
+		return
+	end
+
+	if R() then
+		return
+	end
+
+	if ac.vials_donate and o"vials"and aF"CloudVial">= ac.vials_min then
+		q("vials", M)
+		return
+	end
+end
+
+const function aM()
+	if aK then
+		return
+	end
+	aK = true
+	for T, U in f do
+		ab.OnChange(U.open_key, function()
+			const V = ((g[U.key] or 0) + 1) % 5
+			g[U.key] = V
+			const W = `{U.title}: minimum tier = {e[V + 1]}`
+				.. " (session only, click Configure again to change)"
+			ao(W)
+			if ad.Notify then
+				ad.Notify("Configure Amulet", W)
+			end
+		end)
+	end
+	task.spawn(function()
+		while true do
+			const T, U = pcall(aL)
+			if not T then
+				ao("error:", U)
+				task.wait(5)
+			end
+			task.wait(1)
+		end
+	end)
+	ao"combat_extra started (all Combat switches default off)"
+end
+
+return { Start = aM }
+end a.cr=function()local ab=a.cache.cr if not ab then ab={c=aa()}a.cache.cr=ab end return ab.c end end do local function aa()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const ab = a.h()
+const ac = a.h().State
+const ad = a.d()
+const ae = a.c()
+const af = a.bm()
+const ag = a.i()
+const ah = a.y()
+const ai = a.al()
+const aj = a.w()
+const ak = a.a()
+const al = ak.LocalPlayer
+const am = ak.ReplicatedStorage
+const an = a.f()
+
+const ao = {
+	"Bee Bear",
+	"Black Bear",
+	"Brown Bear",
+	"Bucko Bee",
+	"Dapper Bear",
+	"Honey Bee",
+	"Mother Bear",
+	"Onett",
+	"Panda Bear",
+	"Polar Bear",
+	"Riley Bee",
+	"Science Bear",
+	"Spirit Bear",
+}
+
+
+const ap = {
+	{
+		Name = "Main bears first",
+		Order = {
+			"Bee Bear",
+			"Science Bear",
+			"Dapper Bear",
+			"Spirit Bear",
+			"Onett",
+			"Mother Bear",
+			"Panda Bear",
+			"Black Bear",
+			"Brown Bear",
+			"Bucko Bee",
+			"Riley Bee",
+			"Honey Bee",
+			"Polar Bear",
+		},
+	},
+	{
+		Name = "Repeatable bears first",
+		Order = {
+			"Brown Bear",
+			"Bucko Bee",
+			"Riley Bee",
+			"Honey Bee",
+			"Polar Bear",
+			"Black Bear",
+			"Mother Bear",
+			"Panda Bear",
+			"Science Bear",
+			"Dapper Bear",
+			"Onett",
+			"Spirit Bear",
+			"Bee Bear",
+		},
+	},
+	{ Name = "Schema order", Order = ao },
+}
+
+
+
+const aq= {
+	["Panda Bear"] = 5,
+	["Science Bear"] = 10,
+	["Dapper Bear"] = 10,
+	["Polar Bear"] = 15,
+	["Honey Bee"] = 15,
+	["Riley Bee"] = 15,
+Onett=30,
+	["Spirit Bear"] = 35,
+}
+
+const ar = {
+	"Paper Planter",
+	"Plastic Planter",
+	"Candy Planter",
+	"Red Clay Planter",
+	"Blue Clay Planter",
+	"Tacky Planter",
+	"Pesticide Planter",
+	"Petal Planter",
+	"Heat-Treated Planter",
+	"Hydroponic Planter",
+	"The Planter Of Plenty",
+}
+
+
+const as= {
+	Comforting = { "Pine Tree Forest", "Bamboo Field", "Dandelion Field" },
+	Invigorating = { "Pepper Patch", "Mountain Top Field", "Cactus Field", "Clover Field" },
+	Refreshing = { "Coconut Field", "Strawberry Field", "Blue Flower Field" },
+	Satisfying = { "Pumpkin Patch", "Pineapple Patch", "Sunflower Field" },
+	Motivating = { "Rose Field", "Spider Field", "Stump Field", "Mushroom Field" },
+}
+
+
+const at= {
+	Blueberry = { "Blue Flower Field", "Bamboo Field", "Stump Field", "Pine Tree Forest" },
+	Strawberry = { "Mushroom Field", "Strawberry Field", "Rose Field", "Pepper Patch" },
+	Pineapple = { "Pineapple Patch" },
+	Gumdrops = { "Blue Flower Field", "Strawberry Field", "Pineapple Patch", "Stump Field" },
+	SunflowerSeed = { "Sunflower Field" },
+	Honeysuckle = { "Sunflower Field", "Blue Flower Field", "Rose Field" },
+	Stinger = { "Cactus Field", "Rose Field" },
+	Whirligig = { "Pine Tree Forest" },
+	Neonberry = { "Pineapple Patch", "Cactus Field" },
+}
+
+const au= {
+	Treat = true,
+	SunflowerSeed = true,
+	Pineapple = true,
+	Strawberry = true,
+	Blueberry = true,
+	MoonCharm = true,
+	GingerbreadBear = true,
+	AgedGingerbreadBear = true,
+	Neonberry = true,
+}
+
+
+const av = {
+	10, 50, 250, 1000, 5000, 20000, 80000, 350000, 800000, 2000000,
+	4000000, 8000000, 15000000, 30000000, 150000000, 600000000, 2.5e9,
+	1e10, 2.5e10, 5e11, 5e12, 1e14, 1e15, 1e16,
+}
+
+const aw= {
+	Basic = true,
+	Bomber = true,
+	Brave = true,
+	Bumble = true,
+	Cool = true,
+	Hasty = true,
+	Looker = true,
+	Rad = true,
+	Rascal = true,
+	Stubborn = true,
+}
+
+local ax = 1
+local ay = false
+local az = 0
+local aA = 0
+local aB = 0
+local aC = 0
+local aD = 0
+local aE= {}
+local aF = 0
+const aG= {}
+const aH= {}
+const aI= {}
+local aJ
+
+const function aK(aL)
+	print("[Quests Extra]", aL)
+end
+
+const function aL(aM, b, c)
+	const d = os.clock()
+	if aI[aM] and d - aI[aM] < (c or 60) then
+		return
+	end
+	aI[aM] = d
+	aK(b)
+end
+
+const function aM(b, c)	
+return type(b) == "table" and b[c] == true
+end
+
+const function b(c)	
+if type(c) ~= "table" then
+		return false
+	end
+	for d, e in pairs(c) do
+		if e == true then
+			return true
+		end
+	end
+	return false
+end
+
+
+const function c(d, e)	
+return d == "Black Bear" and not e and ac.quest_blackbear
+		or d == "Mother Bear" and ac.quest_motherbear
+		or d == "Panda Bear" and ac.quest_pandabear
+		or d == "Science Bear" and ac.quest_sciencebear
+		or d == "Dapper Bear" and ac.quest_dapperbear
+		or d == "Onett" and ac.quest_onett
+		or d == "Spirit Bear" and ac.quest_spiritbear
+		or d == "Black Bear" and e and ac.quest_blackbear2
+		or d == "Brown Bear" and ac.quest_brownbear
+		or d == "Bucko Bee" and ac.quest_buckobee
+		or d == "Riley Bee" and ac.quest_rileybee
+		or d == "Honey Bee" and ac.quest_honeybee
+		or d == "Polar Bear" and ac.quest_polarbear
+		or string.find(d, "Gummy Bear", 1, true) ~= nil and ac.quest_gummybear
+		or string.find(d, "Bee Bear", 1, true) ~= nil and ac.quest_beebear
+		or false
+end
+
+const function d(e)	
+if not e then
+		return 99
+	end
+	const f = if ac.quest_bear_priority then ap[ax].Order else ao
+	const g = table.find(f, e)
+	return g or 99
+end
+
+
+const function e(f, g)	
+local h = d(g)
+	if ac.quest_xmas_prio and f == "Xmas" then
+		h -= 1000
+	end
+	return h
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const function f(g)	
+const h= {}
+	const i = g.Quests and g.Quests.Active or {}
+	for j, k in ipairs(i) do
+		const l = if type(k) == "table" then k.Name else k
+		const m = if type(l) == "string" then ad.QuestData[l] else nil
+		if not m or not m.NPC or m.Hidden then
+			continue
+		end
+		if m.Theme == "Xmas" and not ac.quest_xmas then
+			continue
+		end
+		if not c(m.NPC, m.Repeatable == true) then
+			continue
+		end
+		local n = m.Tasks
+		if type(n) == "function" then
+			const o, p = pcall(ae, n, am.Quests, g)
+			n = if o then p else nil
+		end
+		if type(n) ~= "table" then
+			continue
+		end
+		const o, p = pcall(
+			ad.QuestProgress,
+			n,
+			g,
+			if type(k) == "table" then k.StartValues else nil,
+			l
+		)
+		if not o or type(p) ~= "table" then
+			continue
+		end
+		const q= { Name = l, NPC = m.NPC, Theme = m.Theme, Tasks = {} }
+		for r, s in pairs(p) do
+			const t = n[r]
+			if type(t) ~= "table" or type(s) ~= "table" then
+				continue
+			end
+			local u = t.Description
+			if type(u) == "function" then
+				const v, w = pcall(
+					ae,
+					u,
+					am.Gui.QuestMenu.QuestMenuData,
+					g
+				)
+				u = if v then w else nil
+			end
+			table.insert(q.Tasks, {
+				Info = t,
+				Frac = tonumber(s[1]) or 0,
+				Cur = tonumber(s[2]) or 0,
+				Goal = tonumber(s[3]) or 0,
+				Desc = if type(u) == "string" then u else "",
+			})
+		end
+		table.insert(h, q)
+	end
+	table.sort(h, function(j, k)
+		return e(j.Theme, j.NPC) < e(k.Theme, k.NPC)
+	end)
+	return h
+end
+
+
+
+const function g()
+	if not ac.quest_enabled then
+		return
+	end
+	if not ac.quest_xmas_prio and not ac.quest_bear_priority then
+		return
+	end
+	const h = os.clock()
+	if h - aC < 5 then
+		return
+	end
+	aC = h
+	const i, j = pcall(aj.Refresh)
+	if not i then
+		aL("refresh", "Quest Refresh lỗi: " .. tostring(j))
+		return
+	end
+	for k, l in ipairs{
+		aj.State.List,
+		aj.State.Priority,
+		aj.State.Planters,
+		aj.State.Puffshrooms,
+	}do
+		table.sort(l, function(m, n)
+			return e(m.Theme, m.NPC) < e(n.Theme, n.NPC)
+		end)
+	end
+end
+
+
+const function h(i, j)
+	if not ac.quest_enabled or not ac.quest_goo then
+		return
+	end
+	local k	
+for l, m in ipairs(j) do
+		for n, o in ipairs(m.Tasks) do
+			if o.Info.Type == "Collect Goo" and o.Frac < 1 then
+				k = m
+				break
+			end
+		end
+		if k then
+			break
+		end
+	end
+	if not k then
+		return
+	end
+	if ac.quest_goo_method ~= "Gumdrops" then
+		aL(
+			"goo_passive",
+			`Goo Method = Passive: farm goo quest "{k.Name}" không dùng Gumdrops`
+		)
+		return
+	end
+	
+	if not ag.Find(an.Root.Position) then
+		return
+	end
+	ai.Run(nil, { Skip = true, Gumdrops = true }, i)
+end
+
+
+const function i(j)	
+const k = workspace:FindFirstChild"NPCs"	
+if not k then
+		return nil
+	end
+	if j == "Bee Bear" then
+		for l, m in ipairs(k:GetChildren()) do
+			if string.find(m.Name, "Bee Bear", 1, true) then
+				return m
+			end
+		end
+		return nil
+	end
+	if j == "Onett" then
+		return k:FindFirstChild"Onett With Stickers"or k:FindFirstChild"Onett"	
+end
+	return k:FindFirstChild(j)
+end
+
+const function j(k, l, m)	
+const n = k:FindFirstChild"Platform"	
+const o = if n then n:FindFirstChild"AlertPos"else nil
+	const p = if o then o:FindFirstChild"AlertGui"else nil
+	const q = if p then p:FindFirstChild"ImageLabel"else nil
+	if q and (q ).ImageTransparency == 0 then
+		return true
+	end
+	
+	if l == "Polar Bear" and type(m.NPCs) == "table" and m.NPCs[l] then
+		return true
+	end
+	return false
+end
+
+const function k(l, m)	
+const n = i(l)
+	if not n then
+		aL("claim_missing_" .. l, `Auto Claim: không tìm thấy NPC {l}`)
+		return false
+	end
+	if not j(n, l, m) then
+		return false
+	end
+	const o = n:FindFirstChild"Platform"	
+if not o then
+		return false
+	end
+	aK(`Auto Claim Quests: tới {l} nhận/trả nhiệm vụ`)
+	aG[l] = os.clock() + 20
+	for p = 1, 3 do
+		if not af.Move((o ).Position, l) then
+			aK(`Auto Claim: không tới được {l} (lần {p})`)
+			return true
+		end
+		ad.Button("NPCs", nil, al, n)
+		const q = os.clock() + 2
+		while not ah.Dialog.Visible and os.clock() < q do
+			task.wait(0.1)
+		end
+		if not ah.Dialog.Visible then
+			aK(`Auto Claim: dialog {l} không mở`)
+			return true
+		end
+		ah.DoDialog()
+		task.wait(0.5)
+		if not j(n, l, m) then
+			aK(`Auto Claim: xong {l}`)
+			return true
+		end
+	end
+	aK(`Auto Claim: {l} vẫn còn dấu chấm than sau 3 lần, chờ vòng sau`)
+	return true
+end
+
+const function l(m)
+	if not b(ac.quest_claim) then
+		return
+	end
+	const n = os.clock()
+	if n - az < 8 then
+		return
+	end
+	az = n
+	const o, p = pcall(ad.StatTools.CountBees)
+	const q = (if o then tonumber(p) else nil) or an.Bees or 0
+	const r = table.clone(
+		if ac.quest_bear_priority then ap[ax].Order else ao
+	)
+	if ac.quest_xmas_prio and ad.IsBeesmas then
+		const s = table.find(r, "Bee Bear")
+		if s then
+			table.remove(r, s)
+			table.insert(r, 1, "Bee Bear")
+		end
+	end
+	for s, t in ipairs(r) do
+		if not aM(ac.quest_claim, t) then
+			continue
+		end
+		if aG[t] and n < aG[t] then
+			continue
+		end
+		const u = aq[t]
+		if u and q < u then
+			continue
+		end
+		if k(t, m) then
+			return 
+		end
+	end
+end
+
+
+
+
+const function m(n)	
+const o= {}
+	const p = n.Honeycomb
+	if type(p) ~= "table" then
+		return o
+	end
+	for q, r in pairs(p) do
+		if type(r) ~= "table" then
+			continue
+		end
+		for s, t in pairs(r) do
+			if type(t) == "table" and t.Type then
+				const u = tonumber(string.sub(tostring(q), 2))
+				const v = tonumber(string.sub(tostring(s), 2))
+				if u and v then
+					table.insert(o, { Col = u, Row = v, Bee = t })
+				end
+			end
+		end
+	end
+	return o
+end
+
+const function n()
+	const o = al.SpawnPos and al.SpawnPos.Value
+	if o and (an.Root.Position - o.Position).Magnitude > 9 then
+		af.Move(o.Position, "Hive")
+		task.wait(0.5)
+	end
+end
+
+const function o(p, q, r)	
+n()
+	const s, t, u = pcall(
+		ad.Event.ConstructHiveCellFromEgg,
+		p.Col,
+		p.Row,
+		q,
+		r,
+		false
+	)
+	if not s then
+		aK(`ConstructHiveCellFromEgg lỗi ({q} x{r}): {tostring(t)}`)
+		return false
+	end
+	return u == true
+end
+
+const function p(q, r)	
+return tonumber(q.Eggs and q.Eggs[r]) or 0
+end
+
+const function q(r, s, t)	
+const u = t.Info.Item
+	const v = math.max(0, math.floor(t.Goal - t.Cur))
+	if v < 1 then
+		return false
+	end
+	const w = p(r, u)
+	if w < 1 then
+		aL(
+			"feed_stock_" .. u,
+			`Feed Bees: hết {u} cho quest "{s.Name}", chờ có thêm`
+		)
+		return false
+	end
+	local x	
+for y, z in ipairs(m(r)) do
+		if not x or (z.Bee.Bond or 0) < (x.Bee.Bond or 0) then
+			x = z
+		end
+	end
+	if not x then
+		return false
+	end
+	const y = math.min(v, w)
+	aK(`Feed Bees: cho ăn {u} x{y} (quest "{s.Name}", ô {x.Col},{x.Row})`)
+	if o(x, u, y) then
+		t.wait(0.25)
+		return true
+	end
+	aL("feed_fail", `Feed Bees: cho ăn {u} thất bại, thử lại vòng sau`, 30)
+	return true 
+end
+
+const function r(s, t)	
+const u = os.clock()
+	if u - aF < 10 then
+		return false
+	end
+	const v = al.CoreStats.Honey.Value
+	local w	
+const x, y = pcall(
+		ae,
+		require(am.ItemPackages).GetCost,
+		am.ItemPackages,
+		{ Category = "Eggs", Type = "Treat", Amount = t },
+		s
+	)
+	if x and type(y) == "table" then
+		w = 0
+		for z, A in ipairs(if y[1] then y else { y }) do
+			if A.Category ~= "Honey" or type(A.Amount) ~= "number" then
+				w = nil
+				break
+			end
+			w += A.Amount
+		end
+	end
+	if not w then
+		aL("treat_cost", "Purchase Treats: không đọc được giá Treat, không mua")
+		return false
+	end
+	if w > v then
+		aL(
+			"treat_honey",
+			`Purchase Treats: cần {w} Honey mua {t} Treat, đang có {v}, chờ farm thêm`
+		)
+		return false
+	end
+	aF = u
+	aK(`Purchase Treats To Level Up: mua {t} Treat giá {w} Honey`)
+	const z, A = pcall(
+		ad.Event.ItemPackageEvent,
+		"Purchase",
+		{ Category = "Eggs", Type = "Treat", Amount = t }
+	)
+	if not z or A == false then
+		aK"Purchase Treats: game từ chối mua Treat"		
+return false
+	end
+	task.wait(0.5)
+	return true
+end
+
+const function s(t, u, v)	
+local w = tonumber(v.Info.Level)
+		or tonumber(string.match(v.Desc, "Level (%d+)"))
+	if not w then
+		return false
+	end
+	const x = m(t)
+	local y	
+local z = 0
+	while w > 1 and not y do
+		for A, B in ipairs(x) do
+			if (B.Bee.Lvl or 1) == w - 1 then
+				const C = (av[B.Bee.Lvl] or 0) - (B.Bee.Bond or 0)
+				if C > 0 and (not y or C < z) then
+					y = B
+					z = C
+				end
+			end
+		end
+		if not y then
+			w -= 1
+		end
+	end
+	if not y then
+		aL("level_none", `Level Up Bees: không có bee dưới Level {w} cho quest "{u.Name}"`)
+		return false
+	end
+	const A = math.max(1, math.ceil(z / 10))
+	local B = p(t, "Treat")
+	if B < A and ac.quest_treats then
+		if r(t, A - B) then
+			B = p(ad.Cache(), "Treat")
+		end
+	end
+	const C = math.min(B, A)
+	if C < 1 then
+		aL(
+			"level_stock",
+			`Level Up Bees: cần {A} Treat, đang có {B}`
+				.. if ac.quest_treats
+					then " (chưa mua được)"
+					else " (bật Purchase Treats To Level Up để tự mua)"
+		)
+		return false
+	end
+	aK(
+		`Level Up Bees: cho ăn Treat x{C}/{A} lên Level {w} `
+			.. `(quest "{u.Name}", ô {y.Col},{y.Row})`
+	)
+	if o(y, "Treat", C) then
+		v.wait(0.25)
+	end
+	return true
+end
+
+const function t()
+	
+	
+	for u, v in ipairs{
+		"RollToLegendary",
+		"RollToMythic",
+		"RollToMutation",
+		"RollToGifted",
+		"RollToBeeType",
+		"UntilBeeType",
+	}do
+		pcall(ad.Event.PlayerSettingsEvent, v, false)
+	end
+end
+
+const function u(v, w)	
+if p(v, "RoyalJelly") < 1 then
+		aL("rj_stock", `Use Royal Jelly: hết Royal Jelly cho quest "{w.Name}"`)
+		return false
+	end
+	const x = ac.quest_rj_bee_bl
+	for y, z in ipairs(m(v)) do
+		const A = z.Bee.Type
+		if not aw[A] then
+			continue
+		end
+		
+		
+		if aM(x, A) or aM(x, A .. "Bee") then
+			continue
+		end
+		local B = false
+		for C, D in ipairs(z.Bee.Traits or {}) do
+			if D == "Gifted" then
+				B = true
+				break
+			end
+		end
+		if B then
+			continue
+		end
+		aK(
+			`Use Royal Jelly: dùng 1 RJ lên {A} Bee ô {z.Col},{z.Row} (quest "{w.Name}")`
+		)
+		t()
+		if o(z, "RoyalJelly", 1) then
+			task.wait(0.25)
+		end
+		return true
+	end
+	aL(
+		"rj_none",
+		`Allowed Bees To RJ: không còn bee Common/Rare chưa gifted được phép RJ cho quest "{w.Name}"`
+	)
+	return false
+end
+
+const function v(w, x)
+	if not ac.quest_enabled then
+		return
+	end
+	if not ac.quest_feed_bees and not ac.quest_level_bees and not ac.quest_rj then
+		return
+	end
+	const y = os.clock()
+	if y - aA < 4 then
+		return
+	end
+	aA = y
+	
+	for z, A in ipairs(x) do
+		for B, C in ipairs(A.Tasks) do
+			if C.Frac >= 1 then
+				continue
+			end
+			const D = C.Info
+			if
+				ac.quest_feed_bees
+				and D.Type == "Use Items"
+				and D.Item ~= "RoyalJelly"
+				and au[D.Item]
+				and string.find(C.Desc, "Feed", 1, true)
+			then
+				if q(w, A, C) then
+					return
+				end
+			elseif ac.quest_level_bees and D.Type == "Have Bees" and D.Level then
+				if s(w, A, C) then
+					return
+				end
+			elseif ac.quest_rj and D.Type == "Use Items" and D.Item == "RoyalJelly" then
+				if u(w, A) then
+					return
+				end
+			end
+		end
+	end
+end
+
+
+
+
+const function w()	
+const x= {}
+	const y = workspace:FindFirstChild"Planters"	
+if not y then
+		return x
+	end
+	for z, A in ipairs(y:GetChildren()) do
+		if A.Name ~= "PlanterBulb" then
+			continue
+		end
+		
+		const B = A:FindFirstChild"Gui Attach"		
+const C = A:FindFirstChild"GrowthPercent"		
+if not B or not C then
+			continue
+		end
+		const D = B:FindFirstChild"Planter Gui"		
+const E = if D then D:FindFirstChild"Bar"else nil
+		const F = if E then E:FindFirstChild"TextLabel"else nil
+		const G = if F then (F ).Text else ""
+		const H = string.match(G, "(.+)%s%(") or G
+		if H == "" then
+			continue
+		end
+		table.insert(x, {
+			Name = H,
+			Field = ag.Find((A ).Position),
+			Percent = math.clamp((C ).Value, 0, 1),
+			Pos = (A ).Position,
+		})
+	end
+	return x
+end
+
+const function x(y, z)	
+if not aJ then
+		aJ = {}
+		const A, B = pcall(
+			ae,
+			require(am.EggTypes).GetTypes,
+			am.EggTypes
+		)
+		if A and type(B) == "table" then
+			for C, D in pairs(B) do
+				if type(D) == "table" and D.DisplayName then
+					aJ[D.DisplayName] = C
+				end
+			end
+		end
+	end
+	const A = aJ[z]
+	if A and p(y, A) > 0 then
+		return true
+	end
+	
+	return p(y, (string.gsub(z, " ", ""))) > 0
+		or p(y, z) > 0
+end
+
+const function y(z, A, B)	
+const C= {}
+	for D, E in ipairs(A) do
+		C[E.Name] = true
+	end
+	if B then
+		if
+			aM(ac.quest_allowed_planters, B)
+			and not C[B]
+			and x(z, B)
+		then
+			return B
+		end
+		aL(
+			"planter_specific_" .. B,
+			`Allowed Planters: quest cần {B} nhưng chưa được phép/chưa sở hữu/đang trồng`
+		)
+		return nil
+	end
+	for D, E in ipairs(ar) do
+		if
+			aM(ac.quest_allowed_planters, E)
+			and not C[E]
+			and x(z, E)
+		then
+			return E
+		end
+	end
+	return nil
+end
+
+const function z(A, B, C, D)	
+const E = B .. "|" .. C
+	const F = os.clock()
+	if aH[E] and F < aH[E] then
+		return false
+	end
+	const G = workspace.FlowerZones:FindFirstChild(C)
+	if not G then
+		return false
+	end
+	aK(`Plant Planters: trồng {B} ở {C} ({D})`)
+	if not af.Move((G ).Position, C) then
+		aK(`Plant Planters: không tới được {C}`)
+		aH[E] = F + 60
+		return true
+	end
+	ad.Event.PlayerActivesCommand({ Name = B } )
+	const H = os.clock() + 3
+	while os.clock() < H do
+		for I, J in ipairs(w()) do
+			if J.Name == B and J.Field == C then
+				aK(`Plant Planters: đã trồng {B} ở {C}`)
+				return true
+			end
+		end
+		task.wait(0.25)
+	end
+	aK(`Plant Planters: trồng {B} ở {C} chưa thấy planter, chờ 60 giây mới thử lại`)
+	aH[E] = os.clock() + 60
+	return true
+end
+
+const function A(B)	
+	
+local C	
+for D = 1, 6 do
+		const E, F = pcall(debug.getupvalue, ad.LocalPlanters, D)
+		if E and type(F) == "table" then
+			for G, H in pairs(F) do
+				if type(H) == "table" and H.IsMine and H.ActorID then
+					const I, J = pcall(function()
+						return require(am.PlanterTypes).Get(H.Type)
+					end)
+					if I and J and J.DisplayName == B.Name then
+						C = H.ActorID
+						break
+					end
+				end
+			end
+		end
+		if C then
+			break
+		end
+	end
+	if not C then
+		aL(
+			"harvest_id_" .. B.Name,
+			`Plant Planters: {B.Name} đã 100% nhưng không tìm thấy ActorID để thu hoạch`
+		)
+		return false
+	end
+	aK(`Plant Planters: thu hoạch {B.Name} ở {B.Field or "?"}`)
+	if not af.Move(B.Pos, B.Name) then
+		return true
+	end
+	ad.Event.PlanterModelCollect(C)
+	task.wait(1)
+	return true
+end
+
+const function B(C, D)
+	if not ac.quest_enabled or not ac.quest_planters then
+		return
+	end
+	const E = os.clock()
+	if E - aB < 6 then
+		return
+	end
+	aB = E
+	
+
+const F= {}
+	for G, H in ipairs(D) do
+		for I, J in ipairs(H.Tasks) do
+			if J.Frac >= 1 then
+				continue
+			end
+			const K = J.Info
+			if K.Type == "Collect Tokens" and string.find(K.Tag or "", "Planter", 1, true) then
+				table.insert(F, { Quest = H, Task = J, Kind = "Tokens" })
+			elseif K.Type == "Collect Items" and K.Source == "Planter" then
+				table.insert(F, { Quest = H, Task = J, Kind = "Items" })
+			elseif K.Type == "Collect Nectar" and K.NectarType then
+				table.insert(F, { Quest = H, Task = J, Kind = "Nectar" })
+			end
+		end
+	end
+	if #F == 0 then
+		return
+	end
+	if not b(ac.quest_allowed_planters) then
+		aL(
+			"planter_none_allowed",
+			"Allowed Planters: chưa chọn planter nào, không trồng cho quest planter"
+		)
+		return
+	end
+
+	const G = w()
+	for H, I in ipairs(G) do
+		if I.Percent >= 1 then
+			if A(I) then
+				return
+			end
+		end
+	end
+	if #G >= 3 then
+		aL("planter_full", "Plant Planters: đã trồng đủ 3 planter, chờ thu hoạch")
+		return
+	end
+	const H= {}
+	for I, J in ipairs(G) do
+		if J.Field then
+			H[J.Field] = true
+		end
+	end
+
+	for I, J in ipairs(F) do
+		const K = J.Task.Info
+		local L= {}
+		local M		
+if J.Kind == "Tokens" then
+			const N = string.gsub(K.Tag or "", "Planter In ", "")
+			if ag.FieldNames[N] then
+				L = { N }
+			else
+				
+				M = if table.find(ar, K.Tag) then K.Tag else nil
+				L = ag.AllFields
+			end
+		elseif J.Kind == "Items" then
+			L = at[K.Item] or ag.AllFields
+		else
+			L = as[K.NectarType] or ag.AllFields
+		end
+		for N, O in ipairs(L) do
+			if not ag.FieldNames[O] or H[O] then
+				continue
+			end
+			const P = y(C, G, M)
+			if not P then
+				aL(
+					"planter_pick",
+					`Allowed Planters: không có planter được phép + đang sở hữu cho quest "{J.Quest.Name}"`
+				)
+				return
+			end
+			if z(C, P, O, J.Quest.Name) then
+				return
+			end
+		end
+	end
+end
+
+
+const function C()
+	if ac.robo_repair then
+		return 
+	end
+	if an.Humanoid.Health <= 0 or ah.Dialog.Visible then
+		return
+	end
+	const D = ad.Cache()
+	if ac.quest_enabled and os.clock() - aD >= 2 then
+		aD = os.clock()
+		aE = f(D)
+	end
+	const E = if ac.quest_enabled then aE else {}
+	g()
+	h(D, E)
+	l(D)
+	v(D, E)
+	B(D, E)
+end
+
+const function D()
+	if ay then
+		return
+	end
+	ay = true
+	ab.OnChange("quest_bear_priority_open", function()
+		ax = ax % #ap + 1
+		const E = ap[ax]
+		aK(
+			`Configure Bear Priority: preset "{E.Name}" — thứ tự: {table.concat(E.Order, " > ")}`
+				.. if ac.quest_bear_priority
+					then ""
+					else " (bật Prioritise Bears để áp dụng)"
+		)
+	end)
+	ab.OnChange("quest_bear_priority", function(E)
+		if E == true then
+			aK(
+				`Prioritise Bears: bật, preset "{ap[ax].Name}" `
+					.. "(bấm Configure Bear Priority để đổi preset)"
+			)
+		else
+			aK"Prioritise Bears: tắt, claim theo thứ tự dropdown"		
+end
+	end)
+	ab.OnChange("quest_xmas_prio", function(E)
+		aK(
+			if E == true
+				then "Prioritise Xmas Quests: bật, quest Xmas/Bee Bear làm trước"
+				else "Prioritise Xmas Quests: tắt"
+		)
+	end)
+	ab.OnChange("quest_goo_method", function(E)
+		aK(`Goo Method: {tostring(E)}`)
+	end)
+	aK(
+		`đã sẵn sàng (bear preset "{ap[ax].Name}", `
+			.. "claim độc lập Auto Complete, còn lại cần Auto Complete + toggle NPC)"
+	)
+	task.spawn(function()
+		while true do
+			const E, F = pcall(C)
+			if not E then
+				aL("step_error", "lỗi vòng quest: " .. tostring(F), 30)
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+return { Start = D, BearPresets = ap }
+end a.cs=function()local ab=a.cache.cs if not ab then ab={c=aa()}a.cache.cs=ab end return ab.c end end do local function aa()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const ab = a.h()
+const ac = ab.State
+const ad = a.f()
+const ae = a.g()
+const af = a.bm()
+const ag = a.i()
+const ah = a.d()
+const ai = a.bA()
+const aj = a.a()
+const ak = aj.LocalPlayer
+const al = aj.HttpService
+const am = aj.RunService
+
+
+
+
+
+
+
+
+
+
+
+
+const an= {
+	["Paper Planter"] = 1,
+	["Ticket Planter"] = 2,
+	["Sticker Planter"] = 3,
+	["Festive Planter"] = 4,
+	["Plastic Planter"] = 2,
+	["Candy Planter"] = 4,
+	["Red Clay Planter"] = 6,
+	["Blue Clay Planter"] = 6,
+	["Tacky Planter"] = 8,
+	["Pesticide Planter"] = 10,
+	["Hydroponic Planter"] = 12,
+	["Heat-Treated Planter"] = 12,
+	["Petal Planter"] = 14,
+	["The Planter Of Plenty"] = 16,
+}
+
+
+const ao= {
+	["Ticket Planter"] = true,
+	["Sticker Planter"] = true,
+	["Festive Planter"] = true,
+}
+
+const ap= {
+	comforting = { "Pine Tree Forest", "Bamboo Field", "Dandelion Field" },
+	invigorating = { "Pepper Patch", "Mountain Top Field", "Cactus Field", "Clover Field" },
+	refreshing = { "Coconut Field", "Strawberry Field", "Blue Flower Field" },
+	satisfying = { "Pumpkin Patch", "Pineapple Patch", "Sunflower Field" },
+	motivating = { "Rose Field", "Spider Field", "Stump Field", "Mushroom Field" },
+}
+const aq = { "comforting", "motivating", "satisfying", "refreshing", "invigorating" }
+
+
+const ar= {
+	["Plastic Planter"] = { growth = {}, nectar = { satisfying = 1, comforting = 1, invigorating = 1, refreshing = 1, motivating = 1 } },
+	["Ticket Planter"] = { growth = {}, nectar = { satisfying = 2, comforting = 2, invigorating = 2, refreshing = 2, motivating = 2 } },
+	["Sticker Planter"] = { growth = {}, nectar = { satisfying = 2, comforting = 2, invigorating = 2, refreshing = 2, motivating = 2 } },
+	["Festive Planter"] = { growth = {}, nectar = { satisfying = 3, comforting = 3, invigorating = 3, refreshing = 3, motivating = 3 } },
+	["Candy Planter"] = {
+		growth = { ["Coconut Field"] = 1.25, ["Strawberry Field"] = 1.25, ["Pineapple Patch"] = 1.25 },
+		nectar = { motivating = 1.2 },
+	},
+	["Red Clay Planter"] = {
+		growth = { ["Pepper Patch"] = 1.25, ["Rose Field"] = 1.25, ["Strawberry Field"] = 1.25, ["Mushroom Field"] = 1.25 },
+		nectar = { invigorating = 1.2, satisfying = 1.2 },
+	},
+	["Blue Clay Planter"] = {
+		growth = { ["Blue Flower Field"] = 1.25, ["Pine Tree Forest"] = 1.25, ["Stump Field"] = 1.25, ["Bamboo Field"] = 1.25 },
+		nectar = { refreshing = 1.2, comforting = 1.2 },
+	},
+	["Tacky Planter"] = {
+		growth = {
+			["Sunflower Field"] = 1.25,
+			["Mushroom Field"] = 1.25,
+			["Dandelion Field"] = 1.25,
+			["Clover Field"] = 1.25,
+			["Blue Flower Field"] = 1.25,
+		},
+		nectar = { satisfying = 1.25, comforting = 1.25 },
+	},
+	["Pesticide Planter"] = {
+		growth = { ["Strawberry Field"] = 1.3, ["Spider Field"] = 1.3, ["Bamboo Field"] = 1.3 },
+		nectar = { motivating = 1.3, satisfying = 1.3 },
+	},
+	["Hydroponic Planter"] = {
+		growth = { ["Blue Flower Field"] = 1.5, ["Pine Tree Forest"] = 1.5, ["Stump Field"] = 1.5, ["Bamboo Field"] = 1.5 },
+		nectar = { refreshing = 1.4, comforting = 1.4 },
+	},
+	["Heat-Treated Planter"] = {
+		growth = { ["Pepper Patch"] = 1.5, ["Rose Field"] = 1.5, ["Strawberry Field"] = 1.5, ["Mushroom Field"] = 1.5 },
+		nectar = { invigorating = 1.4, motivating = 1.4 },
+	},
+	["Petal Planter"] = {
+		growth = {
+			["Sunflower Field"] = 1.5,
+			["Dandelion Field"] = 1.5,
+			["Spider Field"] = 1.5,
+			["Pineapple Patch"] = 1.5,
+			["Coconut Field"] = 1.5,
+		},
+		nectar = { satisfying = 1.5, comforting = 1.5 },
+	},
+	["The Planter Of Plenty"] = {
+		growth = { ["Mountain Top Field"] = 1.5, ["Coconut Field"] = 1.5, ["Pepper Patch"] = 1.5, ["Stump Field"] = 1.5 },
+		nectar = { satisfying = 1.5, comforting = 1.5, invigorating = 1.5, refreshing = 1.5, motivating = 1.5 },
+	},
+}
+
+
+const as= {
+	["Plastic Planter"] = { field = "Coconut Field", cooldown = 2628000 },
+	["Candy Planter"] = { field = "Cactus Field", cooldown = 3110400 },
+	["Red Clay Planter"] = { field = "Sunflower Field", cooldown = 2628000 },
+	["Blue Clay Planter"] = { field = "Spider Field", cooldown = 2628000 },
+	["Tacky Planter"] = { field = "Pumpkin Patch", cooldown = 2628000 },
+	["Pesticide Planter"] = { field = "Strawberry Field", cooldown = 3110400 },
+	["Heat-Treated Planter"] = { field = "Blue Flower Field", cooldown = 3110400 },
+	["Hydroponic Planter"] = { field = "Mushroom Field", cooldown = 3110400 },
+	["Petal Planter"] = { field = "Strawberry Field", cooldown = 2628000 },
+}
+const at= {
+	["Plastic Planter"] = { field = "Rose Field", cooldown = 2628000 },
+	["Candy Planter"] = { field = "Mountain Top Field", cooldown = 3110400 },
+	["Red Clay Planter"] = { field = "Clover Field", cooldown = 2628000 },
+	["Blue Clay Planter"] = { field = "Clover Field", cooldown = 2628000 },
+	["Tacky Planter"] = { field = "Bamboo Field", cooldown = 2628000 },
+	["Heat-Treated Planter"] = { field = "Coconut Field", cooldown = 3110400 },
+	["Hydroponic Planter"] = { field = "Coconut Field", cooldown = 3110400 },
+	["Petal Planter"] = { field = "Dandelion Field", cooldown = 2628000 },
+}
+
+
+const au= {
+	["Paper Planter"] = "PaperPlanter",
+	["Ticket Planter"] = "TicketPlanter",
+	["Sticker Planter"] = "StickerPlanter",
+	["Festive Planter"] = "FestivePlanter",
+	["Plastic Planter"] = "PlasticPlanter",
+	["Candy Planter"] = "CandyPlanter",
+	["Red Clay Planter"] = "Red ClayPlanter",
+	["Blue Clay Planter"] = "Blue ClayPlanter",
+	["Tacky Planter"] = "TackyPlanter",
+	["Pesticide Planter"] = "PesticidePlanter",
+	["Heat-Treated Planter"] = "Heat-TreatedPlanter",
+	["Hydroponic Planter"] = "HydroponicPlanter",
+	["Petal Planter"] = "PetalPlanter",
+	["The Planter Of Plenty"] = "PlentyPlanter",
+}
+
+const function av(aw)	
+return (ac )[aw]
+end
+
+const function aw(...)
+	print("[Planters]", ...)
+end
+
+const ax= {}
+const function ay(az, ...)
+	const aA = os.clock()
+	if ax[az] and aA - ax[az] < 60 then
+		return
+	end
+	ax[az] = aA
+	aw(...)
+end
+
+
+
+
+
+
+
+
+
+
+
+const az= {
+	swirled = {},
+	caustic = {},
+	manual_last = {},
+	nectar_last = {},
+}
+const aA = `atlas/atlasplanters-{ak.Name}.json`
+const aB = `atlasplanters-{ak.Name}.json`
+
+const function aC()
+	pcall(function()
+		if not isfolder"atlas"then
+			makefolder"atlas"		
+end
+		writefile(aA, al:JSONEncode(az))
+	end)
+end
+
+const function aD()
+	local aE	
+pcall(function()
+		if isfile(aA) then
+			aE = readfile(aA)
+		elseif isfile(aB) then
+			aE = readfile(aB)
+			aw("loaded legacy monthly timers from", aB)
+		end
+	end)
+	if not aE then
+		return
+	end
+	const aF, aG = pcall(function()
+		return al:JSONDecode(aE )
+	end)
+	if not aF or type(aG) ~= "table" then
+		aw("monthly timer file unreadable, starting fresh:", aA)
+		return
+	end
+	
+	for aH, aI in { "swirled", "caustic" } do
+		if type(aG[aI]) == "table" then
+			for aJ, aK in aG[aI] do
+				if type(aK) == "number" then
+					(az )[aI][aJ] = aK
+				end
+			end
+		end
+	end
+	az.cycle_current = if type(aG.cycle_current) == "number" then aG.cycle_current else nil
+	az.cycle_started = if type(aG.cycle_started) == "number" then aG.cycle_started else nil
+	az.cycle_planted = aG.cycle_planted == true
+	if type(aG.manual_last) == "table" then
+		az.manual_last = aG.manual_last
+	end
+	if type(aG.nectar_last) == "table" then
+		az.nectar_last = aG.nectar_last
+	end
+end
+
+const function aE(aF)	
+if type(aF) ~= "string" then
+		return nil
+	end
+	if aF == "Plenty" then
+		return "The Planter Of Plenty"
+	end
+	const aG = aF .. " Planter"
+	return if an[aG] then aG else aF
+end
+
+
+
+
+const function aF()	
+const aG= {}
+	const aH, aI = pcall(function()
+		return debug.getupvalue(ah.LocalPlanters, 1)
+	end)
+	if aH and type(aI) == "table" then
+		for aJ, aK in aI do
+			if type(aK) == "table" and aK.Active and not aK.Collected then
+				const aL = aE(aK.Type)
+				const aM = aK.Pos
+				if aL and typeof(aM) == "Vector3" then
+					local b = aK.Puffshroom == true
+					const c = aK.BulbPart
+					if not b and typeof(c) == "Instance" then
+						const d = c:FindFirstChild"PuffshroomSpores"						
+b = d ~= nil and (d ).Enabled == true
+					end
+					table.insert(aG, {
+						name = aL,
+						field = ag.Find(aM),
+						pos = aM,
+						growth = math.clamp(tonumber(aK.GrowthPercent) or 0, 0, 1),
+						actor_id = aK.ActorID,
+						smoking = b,
+						field_deg = tonumber(aK.FieldDeg) or 0,
+					})
+				end
+			end
+		end
+	end
+	if #aG > 0 then
+		return aG
+	end
+	const aJ = workspace:FindFirstChild"Planters"	
+if aJ then
+		for aK, aL in aJ:GetChildren() do
+			if aL.Name == "PlanterBulb" and aL:IsA"BasePart"then
+				const aM = aL:FindFirstChild"Gui Attach"				
+const b = aL:FindFirstChild"GrowthPercent"				
+if aM and b then
+					const c = aM:FindFirstChild"Planter Gui"					
+const d = if c then c:FindFirstChild"Bar"else nil
+					const e = if d then d:FindFirstChild"TextLabel"else nil
+					const f = if e then string.match((e ).Text, "(.+)%s%(") else nil
+					if f then
+						const g = aL:FindFirstChild"PuffshroomSpores"						
+table.insert(aG, {
+							name = f,
+							field = ag.Find(aL.Position),
+							pos = aL.Position,
+							growth = math.clamp((b ).Value, 0, 1),
+							actor_id = nil,
+							smoking = g ~= nil and (g ).Enabled == true,
+							field_deg = 0,
+						})
+					end
+				end
+			end
+		end
+	end
+	return aG
+end
+
+const function aG(aH, aI)	
+for aJ, aK in aH do
+		if aK.name == aI then
+			return aK
+		end
+	end
+	return nil
+end
+
+const function aH(aI, aJ)	
+for aK, aL in aI do
+		if aL.field == aJ then
+			return true
+		end
+	end
+	return false
+end
+
+const function aI(aJ)	
+if ag.FieldNames[aJ] then
+		return true
+	end
+	
+	
+	
+	if next(ag.FieldNames) == nil then
+		return table.find(ag.AllFields, aJ) ~= nil
+			or workspace:FindFirstChild"FlowerZones"~= nil
+				and (workspace ).FlowerZones:FindFirstChild(aJ) ~= nil
+	end
+	return false
+end
+
+const function aJ(aK, aL)	
+if aG(aL, aK) then
+		return true 
+	end
+	const aM = au[aK]
+	if not aM then
+		return false
+	end
+	const b, c = pcall(function()
+		return ah.Cache().Eggs
+	end)
+	return b and type(c) == "table" and (tonumber(c[aM]) or 0) > 0
+end
+
+const function aK(aL)	
+const aM = string.upper(string.sub(aL, 1, 1)) .. string.sub(aL, 2) .. " Nectar"
+	const b = ah.GetBuffTile(aM)
+	if b then
+		const c = tonumber(b.TimerStart)
+		const d = tonumber(b.TimerDur)
+		if c and d and d > 0 then
+			return math.clamp((c + d - os.time()) / 3600, 0, 24)
+		end
+		
+		const e, f = pcall(function()
+			return b.Obj.BG.Bar.Size.Y.Scale
+		end)
+		if e and type(f) == "number" then
+			return math.clamp(f * 24, 0, 24)
+		end
+	end
+	return 0
+end
+
+const function aL(aM)	
+if not aM then
+		return nil
+	end
+	for b, c in aq do
+		if table.find(ap[c], aM) then
+			return c
+		end
+	end
+	return nil
+end
+
+
+const function aM(b)	
+const c = av"movement_method"	
+if c == "Tween" then
+		(ac ).movement_method = "Walk"
+	end
+	const d, e = pcall(b)
+	if c == "Tween" then
+		(ac ).movement_method = c
+	end
+	if not d then
+		error(e, 0)
+	end
+	return e
+end
+
+const function b(c, d)
+	const e = os.clock() + 5
+	while os.clock() < e and ad.Humanoid.Health > 0 do
+		const f = ad.Root.Position
+		const g, h = c.X - f.X, c.Z - f.Z
+		if g * g + h * h <= d * d then
+			return
+		end
+		ad.Humanoid:Move(Vector3.new(g, 0, h).Unit, false)
+		am.Heartbeat:Wait()
+	end
+end
+
+const function c(d, e)	
+return aM(function()
+		if not af.Move(d, e) then
+			
+			if (ad.Root.Position - d).Magnitude > 25 then
+				return false
+			end
+		end
+		b(d, 5)
+		return (ad.Root.Position - d).Magnitude <= 14
+	end)
+end
+
+
+
+const function d(e)
+	task.spawn(function()
+		const f = os.clock() + e
+		while os.clock() < f do
+			const g = ak:FindFirstChild"PlayerGui"			
+const h = if g then g:FindFirstChild"ScreenGui"else nil
+			const i = if h and h:FindFirstChild"QuestionBox"				
+then h:FindFirstChild"QuestionBox"				
+elseif g then g:FindFirstChild("QuestionBox", true)
+				else nil
+			if i and (i ).Visible then
+				const j = i:FindFirstChild"Box"				
+const k = if j then j:FindFirstChild"TextBox"else nil
+				const l = if k then (k ).Text else ""
+				if string.find(string.lower(l), "harvest", 1, true)
+					and string.find(string.lower(l), "planter", 1, true)
+				then
+					const m = if j then j:FindFirstChild"YesButton"else nil
+					if m then
+						aw("confirming early-harvest QuestionBox:", l)
+						
+						task.wait(0.3)
+						const n = pcall(function()
+							for n, o in getconnections((m ).MouseButton1Click) do
+								if o.Function then
+									o.Function()
+								end
+							end
+						end)
+						if not n then
+							pcall(function()
+								firesignal((m ).MouseButton1Click)
+							end)
+						end
+						return
+					end
+				end
+			end
+			task.wait(0.1)
+		end
+	end)
+end
+
+const function e(f)	
+if not av"planters_rewards_enabled"or not f.field then
+		return nil
+	end
+	for g, h in { "swirled", "caustic" } do
+		if not av(`planters_rewards_{h}`) then
+			continue
+		end
+		const i = (if h == "swirled" then as else at)[f.name]
+		if i and i.field == f.field then
+			const j = (az )[h][f.name]
+			if not j or os.time() - j >= i.cooldown then
+				return h
+			end
+		end
+	end
+	return nil
+end
+
+const function f(g, h)	
+aw(`harvesting {g.name} in {g.field or "?"} ({math.floor(g.growth * 100)}%, {h})`)
+	if g.field then
+		ag.Set(g.field, true)
+	end
+	if not c(g.pos, g.field or g.name) then
+		ay("harvest-move-" .. g.name, "could not reach", g.name, "in", g.field)
+		return false
+	end
+	local i = g.actor_id
+	if i == nil then
+		const j, k = pcall(function()
+			return ah.LocalPlanters(ad.Root.Position)
+		end)
+		if j and type(k) == "table" then
+			i = k.ActorID
+		end
+	end
+	if i == nil then
+		ay("harvest-id-" .. g.name, "no ActorID for", g.name, "- cannot harvest")
+		return false
+	end
+	const j = e(g)
+	for k = 1, 2 do
+		if not aG(aF(), g.name) then
+			break
+		end
+		d(3)
+		const l, m = pcall(function()
+			(ah.Event ).PlanterModelCollect(i)
+		end)
+		if not l then
+			aw("PlanterModelCollect failed for", g.name, m)
+			return false
+		end
+		const n = os.clock() + 2.5
+		while os.clock() < n and aG(aF(), g.name) do
+			task.wait(0.2)
+		end
+	end
+	if aG(aF(), g.name) then
+		ay("harvest-fail-" .. g.name, "failed to harvest", g.name, "(still planted)")
+		return false
+	end
+	if j then
+		(az )[j][g.name] = os.time()
+		aC()
+		aw(`monthly {j} reward harvested: {g.name} in {g.field}`)
+	end
+	
+	if av"autofarm"then
+		const k = ai.Farm
+		const l = os.clock() + 6
+		while os.clock() < l and av"autofarm"and ad.Humanoid.Health > 0 do
+			if not k{ Loot = true }then
+				break
+			end
+			am.Heartbeat:Wait()
+		end
+	else
+		task.wait(1.5)
+	end
+	return true
+end
+
+const g= {}
+const function h(i, j, k)	
+const l = aF()
+	if #l >= 3 then
+		return false
+	end
+	if aG(l, i) then
+		return false
+	end
+	if aH(l, j) then
+		ay("plant-occupied-" .. j, j, "already has a planter, skipping", i)
+		return false
+	end
+	if not aI(j) then
+		ay("plant-field-" .. j, j, "not available yet (bee gate), skipping", i)
+		return false
+	end
+	if not aJ(i, l) then
+		ay("plant-owned-" .. i, "do not own", i, "- buy/craft it first")
+		return false
+	end
+	if g[i] and os.clock() - g[i] < 30 then
+		return false
+	end
+	aw(`planting {i} in {j} ({k})`)
+	ag.Set(j, true)
+	const m = workspace:FindFirstChild"FlowerZones"	
+const n = if m then m:FindFirstChild(j) else nil
+	const o = if n and n:IsA"BasePart"then n.Position else nil
+	if not o or not c(o, j) then
+		ay("plant-move-" .. j, "could not reach", j, "to plant", i)
+		g[i] = os.clock()
+		return false
+	end
+	const p, q = pcall(function()
+		(ah.Event ).PlayerActivesCommand{ Name = i }	
+end)
+	if not p then
+		aw("plant command failed for", i, q)
+		g[i] = os.clock()
+		return false
+	end
+	const r = os.clock() + 3
+	while os.clock() < r do
+		if aG(aF(), i) then
+			aw(`planted {i} in {j}`)
+			return true
+		end
+		task.wait(0.2)
+	end
+	ay("plant-fail-" .. i, "failed to plant", i, "in", j, "(no planter appeared)")
+	g[i] = os.clock()
+	return false
+end
+
+const function i(
+	j,
+	k,
+	l,
+	m,
+	n,
+	o
+)	
+if j.smoking and o and j.growth < 1 then
+		return false
+	end
+	
+	if e(j) and j.growth < 1 then
+		return false
+	end
+	if j.growth >= 1 then
+		return true
+	end
+	if ao[j.name] then
+		return false
+	end
+	if not k and not m then
+		return false
+	end
+	
+	const p = k and j.growth * 100 >= l
+	const q = an[j.name]
+	const r = m and q ~= nil and j.growth * q >= n
+	return p or r
+end
+
+
+const function j()	
+if not av"planters_rewards_enabled"then
+		return false
+	end
+	for k, l in aF() do
+		const m = e(l)
+		if m and l.growth >= 1 then
+			if f(l, `monthly {m}`) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+const function k()	
+if not av"planters_rewards_enabled"then
+		return false
+	end
+	for l, m in { "swirled", "caustic" } do
+		if av(`planters_rewards_{m}`) then
+			const n = av(`planters_rewards_{m}_p`)
+			if type(n) == "table" then
+				
+				const o= {}
+				for p, q in n do
+					if q then
+						table.insert(o, p)
+					end
+				end
+				table.sort(o)
+				for p, q in o do
+					const r = (if m == "swirled" then as else at)[q]
+					if r then
+						const s = (az )[m][q]
+						if s and os.time() - s < r.cooldown then
+							ay(
+								`reward-wait-{m}-{q}`,
+								`monthly {m} {q}: cooldown, ~{math.ceil((r.cooldown - (os.time() - s)) / 86400)}d left`
+							)
+						elseif h(q, r.field, `monthly {m}`) then
+							return true
+						end
+					end
+				end
+			else
+				ay(`reward-none-{m}`, `Farm {m} Wax is on but no planters selected`)
+			end
+		end
+	end
+	return false
+end
+
+const function l()	
+	
+for m = 1, 3 do
+		const n = `planters_manual_planter{m}_`
+		if av(n .. "harvest") then
+			const o = aG(aF(), av(n .. "planter"))
+			if o then
+				if not av(n .. "harvest_at_percentage") and not av(n .. "harvest_after_time") then
+					ay(`manual-cond-{m}`, `Manual planter {m}: select a harvest condition (full only for now)`)
+				end
+				if i(
+					o,
+					av(n .. "harvest_at_percentage") == true,
+					tonumber(av(n .. "harvest_at")) or 100,
+					av(n .. "harvest_after_time") == true,
+					tonumber(av(n .. "time_to_harvest")) or 4,
+					av(n .. "ignore_smoking") == true
+				) then
+					if o.field then
+						az.manual_last[tostring(m)] = o.field
+						aC()
+					end
+					if f(o, `manual slot {m}`) then
+						return true
+					end
+				end
+			end
+		end
+	end
+	
+	for m = 1, 3 do
+		const n = `planters_manual_planter{m}_`
+		if av(n .. "plant") then
+			const o = av(n .. "planter")
+			if not aG(aF(), o) then
+				const p= {}
+				for q = 1, 4 do
+					const r = av(n .. "field" .. q)
+					if type(r) == "string" and r ~= "None" and not table.find(p, r) then
+						table.insert(p, r)
+					end
+				end
+				if #p == 0 then
+					ay(`manual-field-{m}`, `Manual planter {m}: no field selected`)
+				else
+					const q = az.manual_last[tostring(m)]
+					const r = if q then (table.find(p, q) or 0) else 0
+					for s = 1, #p do
+						const t = p[(r + s - 1) % #p + 1]
+						if not aH(aF(), t) then
+							if h(o, t, `manual slot {m}`) then
+								return true
+							end
+							break 
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+const function m()	
+const n = av"planters_nectar_allowed_planters"	
+local o = false
+	if type(n) == "table" then
+		for p, q in n do
+			if q then
+				o = true
+				break
+			end
+		end
+	end
+	if not o then
+		ay("nectar-allowed", "Nectar method: select at least one Allowed Planter")
+		return false
+	end
+	const p = av"planters_nectar_comforting"or av"planters_nectar_motivating"		
+or av"planters_nectar_satisfying"or av"planters_nectar_refreshing"		
+or av"planters_nectar_invigorating"	
+if not p then
+		ay("nectar-none", "Nectar method: enable at least one nectar type")
+		return false
+	end
+	if not av"planters_nectar_harvest_atpercentage"and not av"planters_nectar_harvest_after_time"then
+		ay("nectar-cond", "Nectar method: select a harvest condition (full only for now)")
+	end
+	
+	for q, r in aF() do
+		if i(
+			r,
+			av"planters_nectar_harvest_atpercentage"== true,
+			tonumber(av"planters_nectar_harvest_at") or 100,
+			av"planters_nectar_harvest_after_time"== true,
+			tonumber(av"planters_nectar_time_to_harvest") or 2,
+			av"planters_nectar_ignore_smoking"== true
+		) then
+			const s = aL(r.field)
+			if s and r.field then
+				az.nectar_last[s] = r.field
+				aC()
+			end
+			if f(r, "nectar") then
+				return true
+			end
+		end
+	end
+	
+	if #aF() >= 3 then
+		return false
+	end
+	
+const q= {}
+	const r = aF()
+	for s, t in aq do
+		if av(`planters_nectar_{t}`) then
+			local u = 0
+			for v, w in r do
+				if w.field and table.find(ap[t], w.field) then
+					u += 1
+				end
+			end
+			const v = aK(t)
+			const w = tonumber(av(`planters_nectar_{t}_min`)) or 16
+			if v < 23.9 and (u == 0 or v < w) then
+				table.insert(q, {
+					key = t,
+					hours = v,
+					priority = tonumber(av(`planters_nectar_{t}_p`)) or 3,
+					minimum = w,
+				})
+			end
+		end
+	end
+	table.sort(q, function(s, t)
+		const u, v = s.hours < s.minimum, t.hours < t.minimum
+		if u ~= v then
+			return u
+		end
+		if s.priority ~= t.priority then
+			return s.priority < t.priority
+		end
+		if s.hours ~= t.hours then
+			return s.hours < t.hours
+		end
+		return s.key < t.key
+	end)
+	const s = av"planters_nectar_fields_bl"	
+for t, u in q do
+		local v		
+local w		
+local x = -1		
+for y, z in ap[u.key] do
+			if aH(r, z) or not aI(z) then
+				continue
+			end
+			if type(s) == "table" and s[z] then
+				continue
+			end
+			if not av"planters_nectar_ignore_field_degradation"				
+and az.nectar_last[u.key] == z
+			then
+				continue
+			end
+			for A in ar do
+				if n[A] and not aG(r, A) and aJ(A, r) then
+					const B = ar[A]
+					const C = (B.nectar[u.key] or 0) + (B.growth[z] or 0)
+					const D = A .. ":" .. z
+					const E = if v and w then v .. ":" .. w else nil
+					if C > x or (C == x and E and D < E) then
+						x, v, w = C, A, z
+					end
+				end
+			end
+		end
+		if v and w then
+			aw(
+				`nectar {u.key}: {string.format("%.1f", u.hours)}h left, minimum {u.minimum}h, priority {u.priority} -> {v} in {w}`
+			)
+			if h(v, w, `nectar {u.key}`) then
+				return true
+			end
+		else
+			ay(
+				"nectar-noplant-" .. u.key,
+				`nectar {u.key}: no allowed/owned planter or free field (check Allowed Planters/Fields, bee gates)`
+			)
+		end
+	end
+	return false
+end
+
+const function n(o)	
+const p = {}
+	for q = 1, 3 do
+		const r = av(`planters_cycles_cycle{o}_planter{q}`)
+		const s = av(`planters_cycles_cycle{o}_field{q}`)
+		if type(r) == "string" and r ~= "None" and type(s) == "string" and s ~= "None" then
+			table.insert(p, { name = r, field = s })
+		end
+	end
+	return p
+end
+
+const function o(p)
+	local q = p
+	for r = 1, 5 do
+		q = q % 5 + 1
+		if #n(q) > 0 then
+			break
+		end
+	end
+	az.cycle_current = q
+	az.cycle_started = os.time()
+	az.cycle_planted = false
+	aC()
+	aw(`cycles: advancing to cycle {q}`)
+end
+
+const function p()	
+local q = az.cycle_current
+	if not q or q < 1 or q > 5 then
+		q = 1
+		az.cycle_current = 1
+		az.cycle_started = os.time()
+		az.cycle_planted = false
+		aC()
+		aw"cycles: starting at cycle 1"	
+end
+	const r = n(q)
+	if #r == 0 then
+		if q == 1 then
+			ay("cycles-empty", "Cycles method: select at least one planter for cycle 1")
+			return false
+		end
+		o(q)
+		return true
+	end
+	const s = `planters_cycles_cycle{q}_`
+	if not av(s .. "harvest_at_percentage") and not av(s .. "harvest_after_time") then
+		ay(`cycles-cond-{q}`, `Cycle {q}: select a harvest condition (full only for now)`)
+	end
+	const t = az.cycle_started or os.time()
+	const u = (os.time() - t) / 3600
+	
+	local v = 0
+	for w, x in r do
+		const y = aG(aF(), x.name)
+		if y then
+			v += 1
+			az.cycle_planted = true
+			const z = av(s .. "harvest_at_percentage") == true
+			const A = av(s .. "harvest_after_time") == true
+			const B = not z or y.growth * 100 >= (tonumber(av(s .. "harvest_at")) or 100)
+			const C = not A or u >= (tonumber(av(s .. "time_to_harvest")) or 2)
+			const D = y.smoking and av(s .. "ignore_smoking") and y.growth < 1
+			const E = e(y) ~= nil and y.growth < 1
+			if not D and not E
+				and (y.growth >= 1
+					or (not ao[y.name] and (z or A) and B and C))
+			then
+				if f(y, `cycle {q}`) then
+					aC()
+					return true
+				end
+			end
+		end
+	end
+	
+	for w, x in r do
+		if not aG(aF(), x.name) and not aH(aF(), x.field) then
+			if h(x.name, x.field, `cycle {q}`) then
+				if not az.cycle_planted then
+					az.cycle_started = os.time()
+				end
+				az.cycle_planted = true
+				aC()
+				return true
+			end
+		end
+	end
+	
+	
+	
+	if v == 0 then
+		if az.cycle_planted then
+			o(q)
+			return true
+		elseif os.time() - t > 300 then
+			ay(`cycles-stuck-{q}`, `Cycle {q}: nothing plantable for 5m, advancing`)
+			o(q)
+			return true
+		end
+	end
+	return false
+end
+
+const function q()
+	if not av"autofarm"or not av"planters_enabled"then
+		return
+	end
+	const r = av"planters_method"	
+local s	
+if r == "Manual" and av"planters_manual_farm_field"then
+		const t = aG(aF(), av"planters_manual_planter1_planter")
+		s = if t then t.field else nil
+	elseif r == "Nectar" and av"planters_nectar_farm_field"then
+		local t = 99
+		for u, v in aF() do
+			const w = aL(v.field)
+			if w and av(`planters_nectar_{w}`) then
+				const x = tonumber(av(`planters_nectar_{w}_p`)) or 3
+				if x < t then
+					t, s = x, v.field
+				end
+			end
+		end
+	end
+	if s and av"field"~= s then
+		aw("farm in planter field:", s)
+		ab.Set("field", s, true)
+		ag.Set(s, true)
+	end
+end
+
+local r = false
+local s = 0
+
+const function t()	
+if r or not ad.Active or ad.Humanoid.Health <= 0 then
+		return false
+	end
+	if not av"planters_enabled"and not av"planters_rewards_enabled"then
+		return false
+	end
+	const u = os.clock()
+	if u - s < 5 then
+		return false
+	end
+	s = u
+	r = true
+	const v, w = pcall(function()		
+		
+		
+if j() then
+			return true
+		end
+		
+		
+		if k() then
+			return true
+		end
+		if av"planters_enabled"then
+			const v = av"planters_method"			
+const w = if v == "Manual"
+				then l()
+				elseif v == "Nectar" then m()
+				elseif v == "Cycles" then p()
+				else false
+			if w then
+				return true
+			end
+		end
+		q()
+		return false
+	end)
+	r = false
+	if not v then
+		aw("error:", w)
+		return false
+	end
+	return w == true
+end
+
+const function u()
+	aw("Monthly Rewards:", if av"planters_rewards_enabled"then "on" else "off")
+	for v, w in { "swirled", "caustic" } do
+		const x = if w == "swirled" then as else at
+		const y = av(`planters_rewards_{w}_p`)
+		aw(` {w} wax:`, if av(`planters_rewards_{w}`) then "on" else "off")
+		const z= {}
+		for A in x do
+			table.insert(z, A)
+		end
+		table.sort(z)
+		for A, B in z do
+			const C = x[B]
+			const D = (az )[w][B]
+			const E = if not D
+				then "ready (no timer)"
+				elseif os.time() - D >= C.cooldown then "ready"
+				else `~{math.ceil((C.cooldown - (os.time() - D)) / 86400)}d left`
+			const F = if type(y) == "table" and y[B] then "*" else " "
+			aw(`  {F} {B} in {C.field}: {E}`)
+		end
+	end
+	aw("timers file:", aA, "(deleting it resets monthly timers)")
+end
+
+local v = false
+const function w()
+	if v then
+		return
+	end
+	v = true
+	aD()
+	
+	
+	ab.OnChange("planters_rewards_open", function()
+		u()
+	end)
+	
+	
+	const x = (ae.Priorities.sprouts or 20) - 1
+	ae.Add("planters", function()
+		return not t()
+	end, false, nil, x)
+	ae.EnabledTasks.planters = true
+	
+	task.spawn(function()
+		while true do
+			task.wait(5)
+			if not av"autofarm"then
+				pcall(t)
+			end
+		end
+	end)
+	aw"loaded (Auto Planters / Monthly Rewards default off)"
+end
+
+return { Start = w }
+end a.ct=function()local ab=a.cache.ct if not ab then ab={c=aa()}a.cache.ct=ab end return ab.c end end do local function aa()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const ab = a.h()
+const ac = ab.Values
+const ad = a.f()
+const ae = a.a()
+const af = ae.LocalPlayer
+const ag = ae.Lighting
+const ah = a.d()
+const ai = a.bm()
+const aj = a.g()
+const ak = a.x()
+const al = a.bw()
+
+const am = ae.ReplicatedStorage
+
+local an = false
+local ao = false
+const ap= {}
+const aq= {}
+
+const function ar(...)
+	print("[Toys]", ...)
+end
+
+const function as(at, au)
+	ar(at, au)
+	if ad.Notify then
+		ad.Notify(at, au)
+	end
+end
+
+const function at(au, ...)
+	if aq[au] then
+		return
+	end
+	aq[au] = true
+	ar(...)
+end
+
+const function au(av)	
+return ac[av]
+end
+
+const function av(aw)	
+return ac[aw] == true
+end
+
+const function aw()	
+const ax, ay = pcall(function()
+		return ah.StatTools.CountBees()
+	end)
+	if ax and type(ay) == "number" and ay > 0 then
+		ad.Bees = ay
+		return ay
+	end
+	return ad.Bees or 0
+end
+
+const function ax()	
+return af.CoreStats.Honey.Value
+end
+
+const function ay()	
+return ah.Cache()
+end
+
+const function az(aA)	
+const aB = ay().Eggs or {}
+	return tonumber(aB[aA]) or 0
+end
+
+
+local aA
+const function aB(aC)	
+if not aA then
+		aA = {}
+		const aD, aE = pcall(function()
+			return ah.SecureCall((am ).EggTypes.GetTypes, (am ).EggTypes)
+		end)
+		if aD and type(aE) == "table" then
+			for aF, aG in pairs(aE) do
+				if type(aG) == "table" and type(aG.DisplayName) == "string" then
+					aA[aG.DisplayName] = aF
+				end
+			end
+		end
+	end
+	const aD = aA[aC]
+	if aD then
+		return aD
+	end
+	return (string.gsub(aC, " ", ""))
+end
+
+const function aC(aD)	
+const aE = ap[aD]
+	return not aE or os.time() >= aE
+end
+
+const function aD(aE, aF)
+	ap[aE] = os.time() + aF
+end
+
+
+const function aE(aF, aG)	
+const aH = ac.movement_method
+	ac.movement_method = "Walk"
+	ad.Context.Cancelled = nil
+	const aI, aJ = pcall(ai.Move, aF, aG)
+	ac.movement_method = aH
+	if not aI then
+		ar("Move failed:", aG, aJ)
+		return false
+	end
+	return aJ == true
+end
+
+const function aF(aG)	
+const aH = workspace:FindFirstChild"Toys"	
+const aI = if aH then aH:FindFirstChild(aG) else nil
+	if not aI then
+		return nil, nil
+	end
+	const aJ = aI:FindFirstChild"Platform"	
+if aJ and aJ:IsA"BasePart"then
+		return aI, aJ
+	end
+	return aI, nil
+end
+
+
+const aG= {
+	{ "discover 3 mythic bee types", "meteor" },
+	{ "discover 4 legendary bee types", "honeystorm" },
+	{ "discover 5 bee types", "wealth_clock" },
+	{ "discover 8 legendary bee types", "sprout_summoner" },
+	{ "an empty plate", "beesmas_feast" },
+	{ "the red bees are having trouble lighting the candles", "candles" },
+	{ "this gingerbread house is far from complete", "gingerbread_house" },
+	{ "this art is missing something", "onett_lid_art" },
+	{ "this strange thing is looking a little rusty", "samovar" },
+	{ "this mantle looks so barren without stockings on the hooks", "stockings" },
+	{ "the snow machine is missing some integral parts", "snow_machine" },
+	{ "this satellite dish isn't working", "gummy_beacon_activate" },
+	{ "have 1 gifted bee", "dispenser_royaljelly" },
+	{ "looks like you need a membership of some sort to play winter memory match", "memorymatch_winter" },
+	{ "you need 100 snowflakes", "memorymatch_winter" },
+	{ "earn 2 goo badges to use the glue dispenser", "dispenser_glue" },
+}
+
+const function aH(aI)	
+const aJ = string.match(string.lower(aI), "%(([^)]+)%)")
+	if not aJ then
+		return nil
+	end
+	const aK, aL, aM = string.match(aJ, "(%d+):(%d+):(%d+)")
+	if aK then
+		return tonumber(aK) * 3600 + tonumber(aL) * 60 + tonumber(aM)
+	end
+	const b, c = string.match(aJ, "(%d+):(%d+)")
+	if b then
+		return tonumber(b) * 60 + tonumber(c)
+	end
+	const d = string.match(aJ, "(%d+)s")
+	if d then
+		return tonumber(d)
+	end
+	return nil
+end
+
+
+
+const function aI(aJ, aK)	
+if not aC(aJ) then
+		return "cooldown"
+	end
+	const aL, aM = aF(aJ)
+	if not aL or not aM then
+		aD(aJ, 600)
+		return "missing"
+	end
+
+	const function b()		
+const c, d, e = pcall(ah.Button, "Toys", true, af, aL)
+		if not c or type(d) ~= "string" then
+			return nil
+		end
+		if e ~= "Red" then
+			return nil
+		end
+		const f = string.lower(d)
+		if string.find(f, "a gummy siege is in progress", 1, true) then
+			aD(aJ, 300)
+			return "cooldown"
+		end
+		if string.find(f, "a meteor shower is in progress", 1, true) then
+			aD(aJ, 180)
+			return "cooldown"
+		end
+		if string.find(f, "you need pollen", 1, true) then
+			aD(aJ, 30)
+			return "cooldown"
+		end
+		for g, h in aG do
+			if string.find(f, h[1], 1, true) then
+				if av(h[2]) then
+					ab.Set(h[2], false)
+					as("Auto Toys", `{aJ} chưa mở khóa, đã tắt switch tương ứng`)
+				end
+				aD(aJ, 3600)
+				return "locked"
+			end
+		end
+		const g = aH(d)
+		aD(aJ, g or 300)
+		return "cooldown"
+	end
+
+	const c = b()
+	if c then
+		return c
+	end
+
+	ar("Doing", aJ)
+	if not aE(aM.Position, aJ) then
+		aD(aJ, 120)
+		return "failed"
+	end
+
+	const d = b()
+	if d then
+		return d
+	end
+
+	ah.Button("Toys", nil, af, aL)
+	task.wait(1)
+	
+	
+	aD(aJ, 60)
+	return "done"
+end
+
+const function aJ(aK, aL)
+	if not av"autofarm"then
+		return
+	end
+	if ac.field ~= aK then
+		ar("Switching farm field to", aK, "(", aL, ")")
+		ab.Set("field", aK)
+	end
+end
+
+
+local aK
+local aL = 0
+
+const function aM()
+	const b = af.PlayerGui:FindFirstChild"ScreenGui"	
+const c = if b then b:FindFirstChild"Alerts"else nil
+	if not c then
+		return
+	end
+	c.ChildAdded:Connect(function(d)
+		if not d:IsA"TextLabel"then
+			return
+		end
+		task.defer(function()
+			if not d.Parent then
+				return
+			end
+			const e = d.Text
+			if not string.find(e, "Sights set on", 1, true) then
+				return
+			end
+			const f = workspace:FindFirstChild"FlowerZones"			
+if not f then
+				return
+			end
+			for g, h in f:GetChildren() do
+				if string.find(e, h.Name, 1, true) then
+					aK = h.Name
+					aL = os.clock() + 62
+					ar("Gummy Beacon sights set on", h.Name)
+					break
+				end
+			end
+		end)
+	end)
+end
+
+
+
+
+
+
+
+
+
+const function b(c)	
+for d, e in c do
+		if not av(e.switch) then
+			continue
+		end
+		if e.min_bees and aw() < e.min_bees then
+			continue
+		end
+		if e.extra and not e.extra() then
+			continue
+		end
+		if not aC(e.toy) then
+			continue
+		end
+		const f = aI(e.toy, e.switch)
+		if f == "done" then
+			if e.after then
+				e.after()
+			end
+			return true
+		end
+	end
+	return false
+end
+
+const function c()	
+const d= {
+		{ switch = "dispenser_honey", toy = "Honey Dispenser" },
+		{
+			switch = "dispenser_antpass",
+			toy = "Free Ant Pass Dispenser",
+			min_bees = 20,
+			extra = function()
+				return az"AntPass"< 10
+			end,
+		},
+		{
+			switch = "dispenser_glue",
+			toy = "Glue Dispenser",
+			min_bees = 20,
+			extra = function()
+				return az"Gumdrops">= 1
+			end,
+		},
+		{ switch = "dispenser_royaljelly", toy = "Free Royal Jelly Dispenser" },
+		{ switch = "wealth_clock", toy = "Wealth Clock" },
+		{ switch = "gingerbread_house", toy = "Gingerbread House" },
+		{ switch = "stockings", toy = "Stockings" },
+		{
+			switch = "honeystorm",
+			toy = "Honeystorm",
+			after = function()
+				aJ("Clover Field", "Honeystorm")
+			end,
+		},
+		{
+			switch = "snow_machine",
+			toy = "Snow Machine",
+			min_bees = 15,
+			after = function()
+				aJ("Blue Flower Field", "Snow Machine")
+			end,
+		},
+		{ switch = "dispenser_blueberry", toy = "Blueberry Dispenser" },
+		{ switch = "beesmas_feast", toy = "Beesmas Feast", min_bees = 15 },
+		{ switch = "onett_lid_art", toy = "Onett's Lid Art", min_bees = 30 },
+		{
+			switch = "dispenser_robopass",
+			toy = "Free Robo Pass Dispenser",
+			min_bees = 30,
+			extra = function()
+				return az"RoboPass"< 10
+			end,
+		},
+		{ switch = "dispenser_treat", toy = "Treat Dispenser", min_bees = 10 },
+		{ switch = "samovar", toy = "Samovar", min_bees = 15 },
+		{ switch = "candles", toy = "Honeyday Candles", min_bees = 15 },
+		{ switch = "dispenser_strawberry", toy = "Strawberry Dispenser", min_bees = 15 },
+		{ switch = "sprout_summoner", toy = "Sprout Summoner", min_bees = 15 },
+		{
+			switch = "dispenser_coconut",
+			toy = "Coconut Dispenser",
+			min_bees = 35,
+			extra = function()
+				
+				return not ah.IsMobReady"CoconutCrab"			
+end,
+		},
+		{ switch = "meteor", toy = "Mythic Meteor Shower", min_bees = 15 },
+	}
+	if b(d) then
+		return true
+	end
+
+	
+	
+	if av"gummy_beacon"and aK and os.clock() < aL then
+		const e = au"gummy_beacon_fields_bl"		
+if not (type(e) == "table" and e[aK]) then
+			aJ(aK, "Gummy Beacon")
+		end
+	end
+	if av"gummy_beacon"and av"gummy_beacon_activate"and aC"Gummy Beacon"then
+		if aI("Gummy Beacon", "gummy_beacon_activate") == "done" then
+			return true
+		end
+	end
+	return false
+end
+
+const function d()	
+const e = ag.ClockTime >= 19 or ag.ClockTime <= 5
+	const f= {
+		{
+			switch = "memorymatch_night",
+			toy = "Night Memory Match",
+			min_bees = 30,
+			extra = function()
+				return e and ax() > 5000000
+			end,
+		},
+		{
+			switch = "memorymatch_basic",
+			toy = "Memory Match",
+			min_bees = 10,
+			extra = function()
+				return ax() > 25000
+			end,
+		},
+		{
+			switch = "memorymatch_mega",
+			toy = "Mega Memory Match",
+			min_bees = 15,
+			extra = function()
+				return ax() > 500000
+			end,
+		},
+		{ switch = "memorymatch_winter", toy = "Winter Memory Match", min_bees = 15 },
+		{
+			switch = "memorymatch_extreme",
+			toy = "Extreme Memory Match",
+			min_bees = 35,
+			extra = function()
+				return ax() > 25000000
+			end,
+		},
+	}
+	for g, h in f do
+		if not av(h.switch) or not aC(h.toy) then
+			continue
+		end
+		if h.min_bees and aw() < h.min_bees then
+			continue
+		end
+		if h.extra and not h.extra() then
+			continue
+		end
+		if aI(h.toy, h.switch) == "done" then
+			task.wait(1)
+			const i, j = pcall(ak)
+			if not i then
+				ar("Memory Match solver error:", j)
+			end
+			aD(h.toy, 300)
+			return true
+		end
+	end
+	return false
+end
+
+
+
+const e= {
+	["rbxassetid://2908769047"] = "Dandelion Field",
+	["rbxassetid://2908769405"] = "Sunflower Field",
+	["rbxassetid://2908769124"] = "Mushroom Field",
+	["rbxassetid://2908768973"] = "Clover Field",
+	["rbxassetid://2908768899"] = "Blue Flower Field",
+	["rbxassetid://2908768829"] = "Bamboo Field",
+	["rbxassetid://2908769301"] = "Spider Field",
+	["rbxassetid://2908769330"] = "Strawberry Field",
+	["rbxassetid://2908769153"] = "Pineapple Patch",
+	["rbxassetid://2908769372"] = "Stump Field",
+	["rbxassetid://2908768937"] = "Cactus Field",
+	["rbxassetid://2908769220"] = "Pumpkin Patch",
+	["rbxassetid://2908769190"] = "Pine Tree Forest",
+	["rbxassetid://2908818982"] = "Rose Field",
+	["rbxassetid://2908769086"] = "Mountain Top Field",
+	["rbxassetid://2908769010"] = "Coconut Field",
+	["http://www.roblox.com/asset/?id=3835712489"] = "Pepper Patch",
+}
+const f= {
+	["8137322789"] = "Comforting",
+	["8137317537"] = "Motivating",
+	["8137320184"] = "Satisfying",
+	["8137318809"] = "Refreshing",
+	["8137321630"] = "Invigorating",
+}
+
+
+
+
+
+
+
+
+const function g()	
+const h= { fields = {}, winds = {}, nectar = {}, sticker_stacker = false }
+	const i = af.PlayerGui:FindFirstChild"ScreenGui"	
+if not i then
+		return h
+	end
+	const j = {}
+	for k, l in i:GetChildren() do
+		if l.Name == "TileGrid" then
+			table.insert(j, l)
+		end
+	end
+	table.sort(j, function(k, l)
+		return k.AbsolutePosition.Y < l.AbsolutePosition.Y
+	end)
+	const k = j[1]
+	if not k then
+		return h
+	end
+	for l, m in k:GetChildren() do
+		const n = m:FindFirstChild"BG"		
+if not n then
+			continue
+		end
+		const o = n:FindFirstChild"Icon"		
+const p = n:FindFirstChild"Bar"		
+const q = n:FindFirstChild"Text"		
+if not o or not p or not q then
+			continue
+		end
+		const r = (o ).Image
+		const s = string.match(r, "%d+")
+		if s == "15943639398" then
+			h.sticker_stacker = true
+			continue
+		end
+		const t = if s then f[s] else nil
+		if t then
+			h.nectar[t] = (p ).Size.Y.Scale
+			continue
+		end
+		const u = e[r]
+		if not u then
+			continue
+		end
+		const v = tonumber((string.gsub((q ).Text, "x", ""))) or 1
+		const w = (p ).BackgroundColor3
+		if w == Color3.fromRGB(255, 228, 81) then
+			h.fields[u] = { amount = v, percent = (p ).Size.Y.Scale }
+		elseif w == Color3.fromRGB(231, 248, 255) then
+			h.winds[u] = v
+		end
+	end
+	return h
+end
+
+const function h(i, j)	
+const k = au(i)
+	return type(k) == "table" and k[j] == true
+end
+
+
+const function i(j, k)	
+local l	
+local m = -1	
+local n = 0
+	local o = 0
+	if av"boosters_enabled"then
+		for p, q in j.fields do
+			if q.amount < k or h("boosters_fields_bl", p) then
+				continue
+			end
+			if p == "Coconut Field" and ah.IsMobReady"CoconutCrab"then
+				continue
+			end
+			const r = q.amount + 10
+			if r > m then
+				l, m, n, o = p, r, q.amount, q.percent
+			end
+		end
+	end
+	if av"winds_farm"then
+		for p, q in j.winds do
+			if h("winds_fields_bl", p) then
+				continue
+			end
+			if q > m then
+				l, m, n, o = p, q, q, 0
+			end
+		end
+	end
+	return l, n, o
+end
+
+const function j(k)	
+if az(aB(k)) <= 0 then
+		return false
+	end
+	ar("Using", k)
+	ah.Event.PlayerActivesCommand({ Name = k } )
+	task.wait(0.5)
+	return true
+end
+
+const function k()	
+if not av"boosters_enabled"and not av"winds_farm"then
+		return false
+	end
+	const l = g()
+	const m = math.max(1, math.floor(tonumber(au"boosters_min") or 1))
+	const n = math.max(1, math.floor(tonumber(au"boosters_wanted") or 1))
+	const o, p, q = i(l, 1)
+
+	if o and p >= m then
+		aJ(o, "Field Boost/Wind")
+	end
+
+	if not av"boosters_enabled"then
+		return false
+	end
+	const r = au"boosters_allowed"	
+if type(r) ~= "table" or not next(r) then
+		at("boosters_none", "Auto Boosters bật nhưng chưa chọn Allowed Boosters")
+		return false
+	end
+	if p >= n then
+		return false
+	end
+
+	
+	for s, t in { "Blue Field Booster", "Field Booster", "Red Field Booster" } do
+		if r[t] and aC(t) then
+			if t == "Field Booster" and aw() < 25 then
+				continue
+			end
+			if t == "Red Field Booster" and aw() < 15 then
+				continue
+			end
+			const u = aI(t, "boosters_enabled")
+			if u == "locked" then
+				
+				const v = table.clone(r)
+				v[t] = nil
+				ab.Set("boosters_allowed", v)
+				as("Auto Boosters", `{t} chưa mở khóa, đã bỏ khỏi Allowed Boosters`)
+			end
+			if u == "done" then
+				return true
+			end
+		end
+	end
+
+	
+	
+	if av"boosters_required"and p == 0 then
+		return false
+	end
+	if p == 0 then
+		return false
+	end
+	const s = tonumber(au"boosters_dice_time") or 90
+	if q * 900 < s then
+		return false
+	end
+	if not aC"booster_dice"then
+		return false
+	end
+	const t = if n >= 4
+		then { "Loaded Dice", "Field Dice", "Smooth Dice", "Glitter" }
+		else { "Field Dice", "Smooth Dice", "Glitter", "Loaded Dice" }
+	for u, v in t do
+		if not r[v] then
+			continue
+		end
+		if v == "Glitter" and ac.field ~= o then
+			
+			
+			continue
+		end
+		if j(v) then
+			aD("booster_dice", if v == "Glitter" then 900 else 120)
+			return true
+		end
+	end
+	return false
+end
+
+const function l()	
+if not av"windshrine"or aw() < 35 or not aC"Wind Shrine"then
+		return false
+	end
+	const m = ay().SystemTimes or {}
+	const n = m.WindShrine
+	if type(n) == "number" and workspace:GetServerTimeNow() - n < 3600 then
+		aD("Wind Shrine", 3600 - (workspace:GetServerTimeNow() - n))
+		return false
+	end
+	const o = au"windshrine_item"	
+if type(o) ~= "string" or o == "" then
+		at("shrine_item", "Wind Shrine: chưa nhập Item Name")
+		aD("Wind Shrine", 300)
+		return false
+	end
+	const p = az(aB(o))
+	if p <= 0 then
+		at("shrine_owned", "Wind Shrine: không có", o)
+		aD("Wind Shrine", 300)
+		return false
+	end
+	const q = math.clamp(math.floor(tonumber(au"windshrine_amount") or 1), 1, math.min(500, p))
+	const r = workspace:FindFirstChild"NPCs"	
+const s = if r then r:FindFirstChild"Wind Shrine"else nil
+	const t = if s then s:FindFirstChild"Platform"else nil
+	if not t or not t:IsA"BasePart"then
+		aD("Wind Shrine", 300)
+		return false
+	end
+	ar("Donating", q, o, "to Wind Shrine")
+	if not aE(t.Position, "Wind Shrine") then
+		aD("Wind Shrine", 120)
+		return false
+	end
+	ah.Event.WindShrineDonation(aB(o), q)
+	task.wait(0.5)
+	ah.Event.WindShrineTrigger()
+	task.wait(0.5)
+	aD("Wind Shrine", 3600)
+	return true
+end
+
+const function m(n)	
+const o = au(n)
+	if type(o) ~= "table" then
+		return {}
+	end
+	const p = {}
+	for q, r in pairs(o) do
+		if r then
+			p[q] = true
+		end
+	end
+	return p
+end
+
+const function n()	
+	
+if av"stacker_discard"and aC"discard_stickers"then
+		aD("discard_stickers", 120)
+		const o = m"discard_stickers"		
+if not next(o) then
+			ab.Set("stacker_discard", false)
+			as("Auto Discard Stickers", "Chưa chọn sticker để xóa (Configure Stickers)")
+		else
+			const p = ay().Stickers or {}
+			local q = 0
+			for r, s in { "Book", "Inbox" } do
+				for t, u in ipairs(p[s] or {}) do
+					if type(u) ~= "table" and type(u) ~= "userdata" then
+						continue
+					end
+					const v = (u ).GetTypeName
+					if type(v) ~= "function" then
+						at("discard_shape", "Sticker entry không có GetTypeName, bỏ qua discard")
+						continue
+					end
+					const w, x = pcall(ah.SecureCall, v, u)
+					if
+						w
+						and type(x) == "string"
+						and o[x]
+						and not string.find(x, "Star Sign", 1, true)
+						and not string.find(x, "Cub Skin", 1, true)
+					then
+						ar("Discarding sticker", x)
+						ah.Event.StickerDiscard(u, false)
+						q += 1
+						task.wait(0.25)
+					end
+				end
+			end
+			if q > 0 then
+				return true
+			end
+		end
+	end
+
+	
+	if av"stacker"and aw() >= 15 and aC"Sticker Stack"then
+		const o = g()
+		if o.sticker_stacker then
+			aD("Sticker Stack", 120)
+		else
+			const p = m"stacker_stickers"			
+local q			
+local r			
+if next(p) then
+				const s, t = pcall(function()
+					return ah.SecureCall((am ).StickerStack.GetDonatableStickerFiles, ay())
+				end)
+				if s and type(t) == "table" then
+					for u, v in t do
+						const w = (v ).GetTypeName
+						if type(w) ~= "function" then
+							continue
+						end
+						const x, y = pcall(ah.SecureCall, w, v)
+						if
+							x
+							and type(y) == "string"
+							and p[y]
+							and not string.find(y, "Star Sign", 1, true)
+							and not string.find(y, "Cub Skin", 1, true)
+						then
+							q, r = v, y
+							break
+						end
+					end
+				end
+			end
+			if q then
+local s, t =aF"Sticker Stack"				
+if t and aE(t.Position, "Sticker Stack") then
+					ar("Doing Sticker Stacker (" .. tostring(r) .. ")")
+					ah.Event.StickerStackActivate(q)
+					aD("Sticker Stack", 300)
+					return true
+				end
+				aD("Sticker Stack", 120)
+			elseif av"stacker_tickets"and az"Ticket">= 25 then
+local s, t =aF"Sticker Stack"				
+if t and aE(t.Position, "Sticker Stack") then
+					ar"Doing Sticker Stacker (Tickets)"					
+ah.Event.StickerStackActivate"Tickets"					
+aD("Sticker Stack", 300)
+					return true
+				end
+				aD("Sticker Stack", 120)
+			elseif not next(p) and not av"stacker_tickets"then
+				ab.Set("stacker", false)
+				as("Auto Sticker Stacker", "Chưa chọn sticker và Use Tickets đang tắt")
+			else
+				aD("Sticker Stack", 300)
+			end
+		end
+	end
+
+	
+	if av"printer"and aw() >= 25 and aC"Sticker Printer"then
+		const o = ay().SystemTimes or {}
+		const p = o.StickerPrinter
+		if type(p) == "number" and workspace:GetServerTimeNow() - p < 3600 then
+			aD("Sticker Printer", 3600 - (workspace:GetServerTimeNow() - p))
+			return false
+		end
+		const q = m"printer_eggs"		
+if not next(q) then
+			ab.Set("printer", false)
+			as("Auto Sticker Printer", "Chưa chọn Egg Types")
+			return false
+		end
+		local r		
+for s in q do
+			if az(aB(s)) > 0 then
+				r = s
+				break
+			end
+		end
+		if not r then
+			aD("Sticker Printer", 300)
+			return false
+		end
+local s, t =aF"Sticker Printer"		
+if t and aE(t.Position, "Sticker Printer") then
+			ar("Doing Sticker Printer (" .. r .. ")")
+			ah.Event.StickerPrinterActivate(r)
+			task.wait(3)
+			aD("Sticker Printer", 3608)
+			return true
+		end
+		aD("Sticker Printer", 120)
+	end
+	return false
+end
+
+const function o()	
+if not av"condenser"or aw() < 35 or not aC"Nectar Condenser"then
+		return false
+	end
+	const p = m"condenser_nectars"	
+if not next(p) then
+		ab.Set("condenser", false)
+		as("Auto Nectar Condenser", "Chưa chọn nectar")
+		return false
+	end
+	aD("Nectar Condenser", 60)
+	const q = g()
+	for r in p do
+		const s = q.nectar[r]
+		if s and s > 0.5 and az(r .. "Vial") < 10 then
+local t, u =aF"Nectar Condenser"			
+if not u then
+				return false
+			end
+			ar("Condensing", r, "Nectar")
+			if not aE(u.Position, "Nectar Condenser") then
+				return false
+			end
+			ah.Event.NectarCondenser(r)
+			task.wait(0.5)
+			return true
+		end
+	end
+	return false
+end
+
+
+
+
+
+
+const p = {
+	"Supreme Star Amulet Generator",
+	"Diamond Star Amulet Generator",
+	"Gold Star Amulet Generator",
+	"Silver Star Amulet Generator",
+	"Bronze Star Amulet Generator",
+}
+
+const function q(r)
+	if not r then
+		return
+	end
+	if firesignal then
+		pcall(firesignal, (r ).MouseButton1Click)
+		return
+	end
+	for s, t in getconnections((r ).MouseButton1Click) do
+		if t.Function then
+			pcall(ah.SecureCall, t.Function, r)
+		end
+	end
+end
+
+const function r()	
+for s, t in p do
+		const u, v = aF(t)
+		if not u or not v then
+			continue
+		end
+		const w, x, y = pcall(ah.Button, "Toys", true, af, u)
+		if w and y ~= "Red" then
+			return t, u, v, if type(x) == "string" then x else nil
+		end
+	end
+	return nil, nil, nil, nil
+end
+
+const function s()local
+t, u, v, w =r()
+	if not t or not w then
+		return nil, t
+	end
+	local x	
+for y in string.gmatch(w, "[%d,]+") do
+		const z = tonumber((string.gsub(y, ",", "")))
+		if z and z >= 1000000 and (not x or z > x) then
+			x = z
+		end
+	end
+	if not x then
+		return nil, t
+	end
+	return math.floor(ax() / x), t
+end
+
+const function t()
+	const v = ab.GetUpdateEvent"star_amulet_rolls"	
+if not v then
+		return
+	end
+	const w, x = s()
+	if w then
+		v(`Available Rolls: {w} ({x})`)
+	else
+		v"Available Rolls: ?"	
+end
+end
+
+const function v()	
+if not av"star_amulet"or not aC"Star Amulet"then
+		return false
+	end
+	const w = af.PlayerGui:FindFirstChild"ScreenGui"	
+const x = if w then w:FindFirstChild"RewardsPopUp"else nil
+	if x and (x ).Visible then
+		
+		aD("Star Amulet", 60)
+		return false
+	end
+	const y, z, A = r()
+	if not y or not z or not A then
+		as("Auto Star Amulet", "Không có generator nào mở khóa/đủ điều kiện")
+		ab.Set("star_amulet", false)
+		return false
+	end
+	ar("Rolling", y)
+	if not aE(A.Position, y) then
+		aD("Star Amulet", 120)
+		return false
+	end
+	ah.Button("Toys", nil, af, z)
+
+	
+	const B = if w then w:FindFirstChild"QuestionBox"else nil
+	const C = os.clock() + 6
+	while os.clock() < C do
+		if B and (B ).Visible then
+			const D = B:FindFirstChild"Box"			
+const E = if D
+				then D:FindFirstChild(if av"star_amulet_double"then "YesButton" else "NoButton")
+				else nil
+			q(E)
+			task.wait(0.5)
+		end
+		if x and (x ).Visible then
+			break
+		end
+		task.wait(0.2)
+	end
+
+	ab.Set("star_amulet", false)
+	if x and (x ).Visible then
+		as(
+			"Auto Star Amulet",
+			"Đã roll 1 lần — kiểm tra popup và tự chọn giữ/bỏ (chưa có cấu hình mod để tự khớp)"
+		)
+	else
+		as("Auto Star Amulet", "Đã bấm generator nhưng không thấy popup, đã tắt switch để tránh roll tiếp")
+	end
+	aD("Star Amulet", 60)
+	t()
+	return true
+end
+
+
+
+local w
+local x = 0
+
+
+
+
+
+
+
+
+
+
+const function y()	
+const z= {}
+	const A = ay().Honeycomb
+	if type(A) ~= "table" then
+		return z
+	end
+	for B, C in pairs(A) do
+		const D = tonumber(string.match(tostring(B), "%d+"))
+		if not D or type(C) ~= "table" then
+			continue
+		end
+		for E, F in pairs(C) do
+			const G = tonumber(string.match(tostring(E), "%d+"))
+			if not G or type(F) ~= "table" or type(F.Type) ~= "string" then
+				continue
+			end
+			
+			
+			
+			local H = F.Type
+			if string.sub(H, -3) == "Bee" and H ~= "Bee" then
+				H = string.sub(H, 1, -4)
+			end
+			local I = F.Gifted == true
+			if not I then
+				const J = af:FindFirstChild"Honeycomb"				
+const K = if J then (J ).Value else nil
+				const L = if K then K:FindFirstChild"Cells"else nil
+				const M = if L
+					then L:FindFirstChild(`C{D},{G}`)
+					else nil
+				I = M ~= nil and M:FindFirstChild"GiftedCell"~= nil
+			end
+			table.insert(z, {
+				x = D,
+				y = G,
+				type_name = H,
+				level = tonumber(F.Lvl) or 1,
+				bond = tonumber(F.Bond) or 0,
+				gifted = I,
+			})
+		end
+	end
+	table.sort(z, function(B, C)
+		if B.x ~= C.x then
+			return B.x < C.x
+		end
+		return B.y < C.y
+	end)
+	return z
+end
+
+const function z()	
+if not w then
+		return nil
+	end
+	for A, B in y() do
+		if B.x == w.x and B.y == w.y then
+			return B
+		end
+	end
+	return nil
+end
+
+const function A()
+	const B = y()
+	if #B == 0 then
+		as("Hive", "Không đọc được tổ ong (Honeycomb trống)")
+		return
+	end
+	x = x % #B + 1
+	const C = B[x]
+	w = { x = C.x, y = C.y }
+	as(
+		"Hive",
+		`Đã chọn ô {C.x},{C.y}: {C.type_name} Lv{C.level}{if C.gifted then " (Gifted)" else ""} — bấm lại để chọn ô tiếp theo`
+	)
+end
+
+
+
+
+const function B(C)
+	ah.Event.PlayerSettingsEvent("RollToLegendary", false)
+	ah.Event.PlayerSettingsEvent("RollToMythic", false)
+	ah.Event.PlayerSettingsEvent("RollToGifted", false)
+	ah.Event.PlayerSettingsEvent("RollToBeeType", false)
+	ah.Event.PlayerSettingsEvent("RollToMutation", C)
+end
+
+const function C(D, E, F, G)	
+if E <= 0 then
+		return true
+	end
+	local H = E
+	while H > 0 do
+		const I = if F then H else math.min(G, H)
+		ar("Buying", I, D)
+		const J, K = pcall(function()
+			return ah.Event.ItemPackageEvent("Purchase", {
+				Category = "Eggs",
+				Type = D,
+				Amount = I,
+			})
+		end)
+		if not J or K == false then
+			ar("Purchase failed:", D, K)
+			return false
+		end
+		H -= I
+		task.wait(0.25)
+	end
+	return true
+end
+
+const function D()	
+const E = af.SpawnPos.Value.Position
+	if (ad.Root.Position - E).Magnitude <= 9 then
+		return true
+	end
+	return aE(E, "Hive")
+end
+
+const function E(F, G, H)	
+if not D() then
+		return false
+	end
+local I, J, K =pcall(function()
+		return ah.Event.ConstructHiveCellFromEgg(F.x, F.y, G, H, false)
+	end)
+	if not I or K == false then
+		ar("Feed failed:", G, "at", F.x, F.y)
+		return false
+	end
+	task.wait(0.3)
+	return true
+end
+
+const function F(G)	
+const H, I = pcall(function()
+		const H = (am ).BeeTypes
+		const I = ah.SecureCall(H.Get, H, G)
+		return if type(I) == "table" then I.Rarity else nil
+	end)
+	return if H and type(I) == "string" then I else nil
+end
+
+const function G()	
+	
+if av"hive_gifted_basic"then
+		const H = z()
+		if not H then
+			ab.Set("hive_gifted_basic", false)
+			as("Auto Gifted Basic Bee", "Chưa chọn ô ong — bấm Select Position (Bee) trước")
+			return false
+		end
+		if H.type_name == "Basic" and H.gifted then
+			ab.Set("hive_gifted_basic", false)
+			as("Auto Gifted Basic Bee", "Ô đã chọn đã là Gifted Basic Bee")
+			return false
+		end
+		B(false)
+		for I = 1, 20 do
+			if not av"hive_gifted_basic"then
+				break
+			end
+			const J = z()
+			if not J or (J.type_name == "Basic" and J.gifted) then
+				break
+			end
+			const K = if J.type_name == "Basic" then "RoyalJelly" else "Basic"
+			if az(K) <= 0 then
+				local L = false
+				if K == "Basic" and av"hive_buy_eggs"then
+					L = C(
+						"Basic",
+						math.floor(tonumber(au"hive_eggs_amount") or 10),
+						av"hive_buy_all",
+						1
+					)
+				elseif K == "RoyalJelly" and av"hive_buy_rj"then
+					L = C(
+						"RoyalJelly",
+						math.floor(tonumber(au"hive_rj_amount") or 100),
+						av"hive_buy_all",
+						10
+					)
+				end
+				if not L or az(K) <= 0 then
+					ab.Set("hive_gifted_basic", false)
+					as("Auto Gifted Basic Bee", `Hết {K} và không mua được, đã dừng`)
+					break
+				end
+			end
+			if not E(J, K, 1) then
+				aD("hive_roll", 60)
+				break
+			end
+		end
+		return true
+	end
+
+	
+	if av"hive_rj"then
+		const H = m"hive_rj_bee_types"		
+const I = m"hive_rj_rarity"		
+if not next(H) and not next(I) then
+			ab.Set("hive_rj", false)
+			as("Auto Royal Jelly", "Chưa chọn Bee Types hoặc Stop On Bee Rarity")
+			return false
+		end
+		const J = z()
+		if not J then
+			ab.Set("hive_rj", false)
+			as("Auto Royal Jelly", "Chưa chọn ô ong — bấm Select Position (Bee) trước")
+			return false
+		end
+		const function K(L)			
+if av"hive_rj_stop_gifted"and L.gifted then
+				return true
+			end
+			if H[L.type_name] then
+				return true
+			end
+			const M = F(L.type_name)
+			return M ~= nil and I["Any " .. M] == true
+		end
+		if K(J) then
+			ab.Set("hive_rj", false)
+			as("Auto Royal Jelly", `Ô đã chọn đã đạt điều kiện dừng ({J.type_name})`)
+			return false
+		end
+		B(false)
+		for L = 1, 20 do
+			if not av"hive_rj"then
+				break
+			end
+			const M = z()
+			if not M or K(M) then
+				ab.Set("hive_rj", false)
+				as("Auto Royal Jelly", "Đã đạt điều kiện dừng")
+				break
+			end
+			if az"RoyalJelly"<= 0 then
+				local N = false
+				if av"hive_buy_rj"then
+					N = C(
+						"RoyalJelly",
+						math.floor(tonumber(au"hive_rj_amount") or 100),
+						av"hive_buy_all",
+						10
+					)
+				end
+				if not N or az"RoyalJelly"<= 0 then
+					ab.Set("hive_rj", false)
+					as("Auto Royal Jelly", "Hết Royal Jelly và không mua được, đã dừng")
+					break
+				end
+			end
+			if not E(M, "RoyalJelly", 1) then
+				aD("hive_roll", 60)
+				break
+			end
+		end
+		return true
+	end
+	return false
+end
+
+const H = {
+	0, 10, 50, 250, 1000, 5000, 20000, 80000, 350000, 800000, 2000000, 4000000,
+	8000000, 15000000, 30000000, 150000000, 600000000, 2500000000, 10000000000,
+	25000000000, 500000000000, 5000000000000, 100000000000000, 1000000000000000, 1e16,
+}
+
+const function I(J)	
+local K = 0
+	local L	
+local M = math.huge
+	for N, O in y() do
+		if O.level >= J then
+			continue
+		end
+		const P = (H[J] or 0) - O.bond
+		const Q = math.max(0, math.ceil(P / 10))
+		K += Q
+		if Q < M then
+			L, M = O, Q
+		end
+	end
+	return K, L, if L then M else 0
+end
+
+const function J(K)	
+if K <= 0 then
+		return 0
+	end
+	const L, M = pcall(function()
+		return ah.SecureCall(
+			(am ).ItemPackages.GetCost,
+			{ Category = "Eggs", Type = "Treat", Amount = K },
+			ay()
+		)
+	end)
+	if not L or type(M) ~= "table" then
+		return nil
+	end
+	local N = 0
+	const O = if M[1] then M else { M }
+	for P, Q in O do
+		if type(Q) ~= "table" or Q.Category ~= "Honey" or type(Q.Amount) ~= "number" then
+			return nil
+		end
+		N += Q.Amount
+	end
+	return N
+end
+
+const function K()
+	const L = ab.GetUpdateEvent"hive_honey_needed"	
+if not L then
+		return
+	end
+	const M = math.clamp(math.floor(tonumber(au"hive_target_lvl") or 10), 2, #H)
+	const N = I(M)
+	const O = math.max(0, N - az"Treat")
+	const P = J(O)
+	if P then
+		L(`Honey Needed: {al.FormatNum(P)} ({O} Treats, target Lv{M})`)
+	else
+		L(`Honey Needed: ? ({O} Treats, target Lv{M})`)
+	end
+end
+
+const function L()	
+if not av"hive_lvl_up"or not aC"hive_level"then
+		return false
+	end
+	const M = math.clamp(math.floor(tonumber(au"hive_target_lvl") or 10), 2, #H)
+	const N, O, P = I(M)
+	if N <= 0 or not O then
+		aD("hive_level", 300)
+		at("hive_level_done", "Hive đã đạt target level", M)
+		return false
+	end
+	if az"Treat"< P then
+		if not av"hive_buy_treats"then
+			aD("hive_level", 300)
+			at("hive_level_treats", "Không đủ Treat để lên cấp, Auto Buy Treats đang tắt")
+			return false
+		end
+		const Q = N - az"Treat"		
+const R = J(Q)
+		if R and R > ax() then
+			aD("hive_level", 300)
+			at("hive_level_honey", "Không đủ honey mua Treat:", al.FormatNum(R))
+			return false
+		end
+		if not C("Treat", Q, av"hive_lvl_up_buy_all", 100) then
+			aD("hive_level", 120)
+			return false
+		end
+	end
+	const Q = math.min(P, az"Treat")
+	if Q <= 0 then
+		aD("hive_level", 120)
+		return false
+	end
+	ar("Feeding", Q, "Treats to", O.type_name, "at", O.x, O.y)
+	if E(O, "Treat", Q) then
+		K()
+		return true
+	end
+	aD("hive_level", 60)
+	return false
+end
+
+
+
+local M= {}
+
+const function N(O)
+	if not O then
+		for P, Q in M do
+			pcall(restorefunction, Q)
+		end
+		table.clear(M)
+		return
+	end
+	if #M > 0 then
+		return
+	end
+	const P, Q = pcall(function()
+		const P = require((am ).Gui.BeequipMenus.BeequipRow)
+		const Q = P.UpdateAppearance
+		hookfunction(Q, newcclosure(function(R)
+			Q(R)
+			if R.Gui and R.Gui.Parent and R.File then
+				R.Gui.TypeName.Text = R.File:GetTypeDef().DisplayName
+					.. " [⭐"
+					.. math.round(R.File.Q * 5 * 100) / 100
+					.. "]"
+			end
+		end))
+		table.insert(M, Q)
+
+		const R = require((am ).Gui.BeequipMenus.BeequipInspector)
+		const S = R.SetBeequipFile
+		hookfunction(S, function(T, U)
+			S(T, U)
+			const V = T.GeneralInfoGuiBox.BoxQuality
+			V.Text = " Potential: " .. math.round(U.Q * 5 * 100) / 100
+			V.TextLabel.Text = ""
+		end)
+		table.insert(M, S)
+
+		const T = require((am ).ItemPackages.Bundle)
+		const U = T.Description
+		hookfunction(U, newcclosure(function(V)
+			const W = ah.SecureCall(
+				(am ).ShopTools.CyclingShopTools.GetBundleInfo,
+				V.Type
+			)
+			const X = U(V)
+			if type(W) == "table" and W.Packs and W.Packs[1] then
+				return (string.gsub(
+					X,
+					"Potential:[^\n]*",
+					"Potential: " .. math.round(W.Packs[1].Quality * 5 * 100) / 100
+				))
+			end
+			return X
+		end))
+		table.insert(M, U)
+	end)
+	if not P then
+		as("Show Real Potential", "Không hook được: " .. tostring(Q))
+		ab.Set("bq_real_pot", false)
+	end
+end
+
+const O = {
+	"honeystorm", "wealth_clock", "sprout_summoner", "meteor", "boosters_enabled",
+	"beesmas_feast", "candles", "gingerbread_house", "onett_lid_art", "samovar",
+	"stockings", "snow_machine", "gummy_beacon", "dispenser_blueberry",
+	"dispenser_honey", "dispenser_strawberry", "dispenser_treat",
+	"dispenser_coconut", "dispenser_antpass", "dispenser_robopass",
+	"dispenser_royaljelly", "dispenser_glue", "memorymatch_basic",
+	"memorymatch_mega", "memorymatch_night", "memorymatch_extreme",
+	"memorymatch_winter", "windshrine", "winds_farm", "stacker",
+	"stacker_discard", "printer", "condenser",
+}
+
+const function P()	
+if an or ad.Humanoid.Health <= 0 then
+		return false
+	end
+	an = true
+	const Q, R = pcall(function()		
+if v() then
+			return true
+		end
+		if aC"hive_roll"and G() then
+			return true
+		end
+		if L() then
+			return true
+		end
+		if not av"toys_enabled"then
+			for Q, R in O do
+				if av(R) then
+					at(
+						"master_off",
+						"Có switch Toys đang bật nhưng Auto Toys (master) đang tắt — bật Auto Toys để chạy"
+					)
+					break
+				end
+			end
+			return false
+		end
+		if c() then
+			return true
+		end
+		if d() then
+			return true
+		end
+		if l() then
+			return true
+		end
+		if n() then
+			return true
+		end
+		if o() then
+			return true
+		end
+		if k() then
+			return true
+		end
+		return false
+	end)
+	an = false
+	if not Q then
+		ar("step error:", R)
+		return false
+	end
+	return R == true
+end
+
+const function Q()
+	if ao then
+		return
+	end
+	ao = true
+	aM()
+
+	ab.OnChange("check_gingerbread_house", function()
+		const R = aF"Gingerbread House"		
+if not R then
+			as("Gingerbread House", "Không thấy Gingerbread House (ngoài Beesmas?)")
+			return
+		end
+		const S, T, U = pcall(ah.Button, "Toys", true, af, R)
+		as("Gingerbread House", if S and type(T) == "string" then T else "Không đọc được trạng thái")
+		ar("Gingerbread House:", T, U)
+	end)
+
+	ab.OnChange("windshrine_check_favour", function()
+		const R = ay()
+		const S = if type(R.WindShrine) == "table" then R.WindShrine.WindyFavor else nil
+		as("Wind Shrine Favour", "Favour: " .. al.FormatNum(tonumber(S) or 0))
+	end)
+
+	ab.OnChange("star_amulet_refresh", function()
+		t()
+		const R, S = s()
+		as(
+			"Auto Star Amulet",
+			if R
+				then `Available Rolls: {R} ({S})`
+				else "Không đọc được chi phí generator"
+		)
+	end)
+
+	ab.OnChange("hive_bee_open", A)
+
+	ab.OnChange("hive_refresh_honey", function()
+		K()
+		const R = math.clamp(math.floor(tonumber(au"hive_target_lvl") or 10), 2, #H)
+		const S = I(R)
+		const T = math.max(0, S - az"Treat")
+		const U = J(T)
+		as(
+			"Hive",
+			`Cần {T} Treats tới Lv{R}` .. (if U then ` (~{al.FormatNum(U)} honey)` else "")
+		)
+	end)
+
+	ab.OnChange("bq_real_pot", function(R)
+		N(R == true)
+	end)
+	if av"bq_real_pot"then
+		N(true)
+	end
+
+	
+	
+	aj.Add("toys", function()
+		const R = au"toys_int_wl"		
+const S = type(R) == "table" and R.Toys == true
+		if av"toys_interrupt"or S then
+			P()
+		end
+		return true
+	end)
+	aj.EnabledTasks.toys = true
+
+	
+	task.spawn(function()
+		local R = 0
+		while true do
+			task.wait(2)
+			R += 1
+			if R % 3 == 0 then
+				pcall(t)
+				pcall(K)
+			end
+			if not av"autofarm"then
+				P()
+			end
+		end
+	end)
+	ar"loaded (mặc định tắt, bật Auto Toys + switch từng món)"
+end
+
+return { Start = Q }
+end a.cu=function()local ab=a.cache.cu if not ab then ab={c=aa()}a.cache.cu=ab end return ab.c end end end
 
 
 
@@ -27694,4 +34695,9 @@ a.cm().Start()
 a.cn().Start()
 a.co().Start()
 a.cp().Start()
+a.cq().Start()
+a.cr().Start()
+a.cs().Start()
+a.ct().Start()
+a.cu().Start()
 print"[T-Roblox Group Ver1.3] loaded"
