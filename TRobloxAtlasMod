@@ -894,10 +894,24 @@ local state = {
 	whitefields = {},
 	conversions = 0,
 	honeyatstart = localPlayer.CoreStats.Honey.Value,
+	sessionHoneyGain = 0,
+	sessionHoneyLast = localPlayer.CoreStats.Honey.Value,
 	beesmas = workspace.Toys:FindFirstChild("Beesmas Tree") ~= nil,
 	start = os.clock(),
 	language = "en",
 }
+
+-- Session Honey accumulates only positive deltas (upstream 5578b68):
+-- spending honey must not lower Session Honey / Honey Per Hour.
+state.SessionHoney = function()
+	local current = localPlayer.CoreStats.Honey.Value
+	local delta = current - (state.sessionHoneyLast or current)
+	if delta > 0 then
+		state.sessionHoneyGain = (state.sessionHoneyGain or 0) + delta
+	end
+	state.sessionHoneyLast = current
+	return state.sessionHoneyGain or 0
+end
 
 -- Xmas Quests Only priority order (2026-12-27).
 state.xmasPriorityOrder = "Mother Bear > Brown Bear > Black Bear > Science Bear > others"
@@ -1728,14 +1742,16 @@ local function formatNumber(number)
 		return tostring(absolute)
 	end
 	local suffixes = { "k", "M", "B", "T", "Qd", "Qn", "Sx", "Sp", "O", "N" }
-	local suffixIndex = 0
-	local formatted = ""
+	local suffixIndex = 1
+	local scale = 1000
 
-	while absolute > 999 do
+	while absolute >= scale * 1000 do
 		suffixIndex += 1
-		absolute /= 1000
-		formatted = math.floor(absolute * 100) / 100 .. (suffixes[suffixIndex] or "?")
+		scale *= 1000
 	end
+
+	-- Divide directly into hundredths so 1150 displays as 1.15k.
+	local formatted = math.floor(absolute / (scale / 100)) / 100 .. (suffixes[suffixIndex] or "?")
 
 	return negative and "-" .. formatted or formatted
 end
@@ -1864,6 +1880,8 @@ _G.AtlasTeardown = function()
 	if state then state.stop = true end
 	pcall(function() threads:CancelAll() end)
 	pcall(function() connections:CancelAll() end)
+	if _G.AtlasHookRestore then pcall(_G.AtlasHookRestore) _G.AtlasHookRestore = nil end
+	_G.AtlasTokenHookGen = nil
 end
 
 local i18n
@@ -3846,24 +3864,14 @@ end))
 		end)
 		clone.Parent = Frame8
 
-		-- Ver1.3 collapse model: one collapsed state, idempotent SetCollapsed,
-		-- indicator Activated toggles, UIDragDetector drags. No dragState/InputBegan.
+		-- Collapse model 2026-12-29: no UIDragDetector on the Bar (it sinks
+		-- child button clicks); manual drag excludes the arrow area.
 		local consoleCollapsed = false
 		Frame8.ClipsDescendants = true
-
-		local function setConsoleCollapsed(value)
-			if consoleCollapsed == value then return end
-			consoleCollapsed = value
-			local resizeHandle = Frame8:FindFirstChild("Resize")
-			if resizeHandle then resizeHandle.Visible = not value end
-			clone.Frame.Visible = not value
-			TweenService:Create(indicator, TweenInfo.new(0.12, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = value and 180 or 90 }):Play()
-			TweenService:Create(Frame8, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, vector24.X, 0, value and 25 or vector24.Y) }):Play()
-			if logger and logger.log then logger.log("Console", value and "collapsed" or "expanded") end
-		end
-
 		clone.Active = true
-		indicator.ZIndex = 50
+		clone.Title.Active = false
+		indicator.Active = false
+		indicator.ZIndex = 998
 		local hitButton = Instance.new("TextButton")
 		hitButton.Name = "CollapseHit"
 		hitButton.Text = ""
@@ -3871,47 +3879,55 @@ end))
 		hitButton.BackgroundTransparency = 1
 		hitButton.BorderSizePixel = 0
 		hitButton.Active = true
-		hitButton.ZIndex = 51
+		hitButton.ZIndex = 999
 		hitButton.Position = UDim2.new(1, -48, 0, 0)
 		hitButton.Size = UDim2.new(0, 48, 0, 25)
-		hitButton.Parent = clone
-		local lastPress = 0
-		local function pressIndicator()
-			local now = os.clock()
-			if now - lastPress < 0.3 then return end
-			lastPress = now
-			if logger and logger.log then logger.log("Console indicator pressed") end
-			setConsoleCollapsed(not consoleCollapsed)
+		hitButton.Parent = Frame8
+		local function setConsoleCollapsed(value)
+			if consoleCollapsed == value then
+				if logger and logger.log then logger.log("Console collapse: already", value and "collapsed" or "expanded", "size =", Frame8.AbsoluteSize) end
+				return
+			end
+			local before = Frame8.AbsoluteSize
+			consoleCollapsed = value
+			local resizeHandle = Frame8:FindFirstChild("Resize")
+			if resizeHandle then resizeHandle.Visible = not value end
+			clone.Frame.Visible = not value
+			indicator.Rotation = value and 180 or 90
+			Frame8.Size = UDim2.new(0, vector24.X, 0, value and 25 or vector24.Y)
+			if logger and logger.log then logger.log("Console", value and "collapsed" or "expanded", "size", before, "->", Frame8.AbsoluteSize) end
 		end
-		hitButton.Activated:Connect(pressIndicator)
-		hitButton.MouseButton1Click:Connect(pressIndicator)
-		indicator.Activated:Connect(pressIndicator)
-
-		local barDrag = Instance.new("UIDragDetector")
-		barDrag.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
-		barDrag.Parent = clone
+		hitButton.MouseButton1Click:Connect(function()
+			if logger and logger.log then logger.log("Console indicator pressed, collapsed =", consoleCollapsed) end
+			setConsoleCollapsed(not consoleCollapsed)
+		end)
 		local dragStartPos, dragStartWindowPos
-		barDrag.DragStart:Connect(function(position)
-			dragStartPos = position
+		clone.InputBegan:Connect(function(n)
+			if n.UserInputType ~= Enum.UserInputType.MouseButton1 and n.UserInputType ~= Enum.UserInputType.Touch then return end
+			if n.Position.X >= clone.AbsolutePosition.X + clone.AbsoluteSize.X - 48 then return end
+			dragStartPos = n.Position
 			dragStartWindowPos = Frame8.Position
 		end)
-		barDrag.DragContinue:Connect(function(position)
+		connections:Add("consolebardrag", UserInputService.InputChanged:Connect(function(n)
 			if not (dragStartPos and dragStartWindowPos) then return end
-			local delta = position - dragStartPos
+			if n.UserInputType ~= Enum.UserInputType.MouseMovement and n.UserInputType ~= Enum.UserInputType.Touch then return end
+			local delta = n.Position - dragStartPos
 			local screenSize = ScreenGui.AbsoluteSize
 			local absX = dragStartWindowPos.X.Scale * screenSize.X + dragStartWindowPos.X.Offset + delta.X
 			local absY = dragStartWindowPos.Y.Scale * screenSize.Y + dragStartWindowPos.Y.Offset + delta.Y
 			local newOffsetX = math.clamp(absX, 0, math.max(0, screenSize.X - Frame8.AbsoluteSize.X)) - dragStartWindowPos.X.Scale * screenSize.X
 			local newOffsetY = math.clamp(absY, 0, math.max(0, screenSize.Y - 25)) - dragStartWindowPos.Y.Scale * screenSize.Y
 			Frame8.Position = UDim2.new(dragStartWindowPos.X.Scale, newOffsetX, dragStartWindowPos.Y.Scale, newOffsetY)
-		end)
-		barDrag.DragEnd:Connect(function()
+		end))
+		connections:Add("consolebarend", UserInputService.InputEnded:Connect(function(n)
+			if n.UserInputType ~= Enum.UserInputType.MouseButton1 and n.UserInputType ~= Enum.UserInputType.Touch then return end
+			if not dragStartPos then return end
 			dragStartPos = nil
 			dragStartWindowPos = nil
 			cfg.misc.consoleposx = Frame8.Position.X.Offset
 			cfg.misc.consoleposy = Frame8.Position.Y.Offset
 			saveConfig()
-		end)
+		end))
 
 		logger.toggle = function(visible2)
 			logger.visible = visible2
@@ -4146,24 +4162,14 @@ end))
 		clone.Title.Text = "T-Roblox Group"
 		clone.Parent = ImageLabel
 
-		-- Ver1.3 collapse model: one collapsed state, idempotent SetCollapsed,
-		-- indicator Activated toggles, UIDragDetector drags. No dragState/InputBegan.
+		-- Collapse model 2026-12-29: no UIDragDetector on the Bar (it sinks
+		-- child button clicks); manual drag excludes the arrow area.
 		local windowCollapsed = false
 		ImageLabel.ClipsDescendants = true
-
-		local function setWindowCollapsed(value)
-			if windowCollapsed == value then return end
-			windowCollapsed = value
-			local resizeHandle = ImageLabel:FindFirstChild("Resize")
-			if resizeHandle then resizeHandle.Visible = not value end
-			clone.Frame.Visible = not value
-			TweenService:Create(indicator, TweenInfo.new(0.12, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = value and 180 or 90 }):Play()
-			TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, vector22.X, 0, value and 25 or vector22.Y) }):Play()
-			if logger and logger.log then logger.log("Window", value and "collapsed" or "expanded") end
-		end
-
 		clone.Active = true
-		indicator.ZIndex = 50
+		clone.Title.Active = false
+		indicator.Active = false
+		indicator.ZIndex = 998
 		local hitButton = Instance.new("TextButton")
 		hitButton.Name = "CollapseHit"
 		hitButton.Text = ""
@@ -4171,44 +4177,52 @@ end))
 		hitButton.BackgroundTransparency = 1
 		hitButton.BorderSizePixel = 0
 		hitButton.Active = true
-		hitButton.ZIndex = 51
+		hitButton.ZIndex = 999
 		hitButton.Position = UDim2.new(1, -48, 0, 0)
 		hitButton.Size = UDim2.new(0, 48, 0, 25)
-		hitButton.Parent = clone
-		local lastPress = 0
-		local function pressIndicator()
-			local now = os.clock()
-			if now - lastPress < 0.3 then return end
-			lastPress = now
-			if logger and logger.log then logger.log("Window indicator pressed") end
-			setWindowCollapsed(not windowCollapsed)
+		hitButton.Parent = ImageLabel
+		local function setWindowCollapsed(value)
+			if windowCollapsed == value then
+				if logger and logger.log then logger.log("Window collapse: already", value and "collapsed" or "expanded", "size =", ImageLabel.AbsoluteSize) end
+				return
+			end
+			local before = ImageLabel.AbsoluteSize
+			windowCollapsed = value
+			local resizeHandle = ImageLabel:FindFirstChild("Resize")
+			if resizeHandle then resizeHandle.Visible = not value end
+			clone.Frame.Visible = not value
+			indicator.Rotation = value and 180 or 90
+			ImageLabel.Size = UDim2.new(0, vector22.X, 0, value and 25 or vector22.Y)
+			if logger and logger.log then logger.log("Window", value and "collapsed" or "expanded", "size", before, "->", ImageLabel.AbsoluteSize) end
 		end
-		hitButton.Activated:Connect(pressIndicator)
-		hitButton.MouseButton1Click:Connect(pressIndicator)
-		indicator.Activated:Connect(pressIndicator)
-
-		local barDrag = Instance.new("UIDragDetector")
-		barDrag.ResponseStyle = Enum.UIDragDetectorResponseStyle.CustomOffset
-		barDrag.Parent = clone
+		hitButton.MouseButton1Click:Connect(function()
+			if logger and logger.log then logger.log("Window indicator pressed, collapsed =", windowCollapsed) end
+			setWindowCollapsed(not windowCollapsed)
+		end)
 		local dragStartPos, dragStartWindowPos
-		barDrag.DragStart:Connect(function(position)
-			dragStartPos = position
+		clone.InputBegan:Connect(function(n)
+			if n.UserInputType ~= Enum.UserInputType.MouseButton1 and n.UserInputType ~= Enum.UserInputType.Touch then return end
+			if n.Position.X >= clone.AbsolutePosition.X + clone.AbsoluteSize.X - 48 then return end
+			dragStartPos = n.Position
 			dragStartWindowPos = ImageLabel.Position
 		end)
-		barDrag.DragContinue:Connect(function(position)
+		connections:Add("windowbardrag", UserInputService.InputChanged:Connect(function(n)
 			if not (dragStartPos and dragStartWindowPos) then return end
-			local delta = position - dragStartPos
+			if n.UserInputType ~= Enum.UserInputType.MouseMovement and n.UserInputType ~= Enum.UserInputType.Touch then return end
+			local delta = n.Position - dragStartPos
 			local screenSize = ScreenGui.AbsoluteSize
 			local absX = dragStartWindowPos.X.Scale * screenSize.X + dragStartWindowPos.X.Offset + delta.X
 			local absY = dragStartWindowPos.Y.Scale * screenSize.Y + dragStartWindowPos.Y.Offset + delta.Y
 			local newOffsetX = math.clamp(absX, 0, math.max(0, screenSize.X - ImageLabel.AbsoluteSize.X)) - dragStartWindowPos.X.Scale * screenSize.X
 			local newOffsetY = math.clamp(absY, 0, math.max(0, screenSize.Y - 25)) - dragStartWindowPos.Y.Scale * screenSize.Y
 			ImageLabel.Position = UDim2.new(dragStartWindowPos.X.Scale, newOffsetX, dragStartWindowPos.Y.Scale, newOffsetY)
-		end)
-		barDrag.DragEnd:Connect(function()
+		end))
+		connections:Add("windowbarend", UserInputService.InputEnded:Connect(function(n)
+			if n.UserInputType ~= Enum.UserInputType.MouseButton1 and n.UserInputType ~= Enum.UserInputType.Touch then return end
+			if not dragStartPos then return end
 			dragStartPos = nil
 			dragStartWindowPos = nil
-		end)
+		end))
 	end
 
 	local Frame8 = Instance.new("Frame")
@@ -7482,7 +7496,9 @@ end))
 
 		connections:Add("collectibles", workspace.Collectibles.ChildAdded:Connect(function(n)
 			if state.invalidatePickCache then state.invalidatePickCache() end
-			local u = n.FrontDecal.Texture
+			local decal = n:FindFirstChild("FrontDecal")
+			if not decal then return end
+			local u = decal.Texture
 
 			if cfg.detected.fastraretween and not state.stop and not state.fasttween and not state.stopfasttween and (state.rares[string.match(u, "%d+")] or state.rares.Sticker and n:FindFirstChild("Spots")) then
 				v69(n.Position)
@@ -53040,24 +53056,24 @@ end
 		TokenSpawn = function(tokenData)
 			if not cfg.detected.fastraretween or not (not state.stop and not state.fasttween and not state.stopfasttween and not (not state.rares[string.match(tokenData.Icon, "%d+")] and (not state.rares.Sticker or not tokenData.Rainbow))) then
 				if tokenData.Icon ~= "rbxassetid://1629547638" then
-					local tokenEntry = { Name = true, Position = tokenData.Pos, Rainbow = tokenData.Rainbow, Icon = tokenData.Icon, ExpiresAt = os.clock() + (tokenData.Dur or 0) }
+					local tokenEntry = { Name = true, Position = tokenData.Pos, Rainbow = tokenData.Rainbow, Icon = tokenData.Icon, ExpiresAt = os.clock() + ((tokenData.Dur and tokenData.Dur > 0) and tokenData.Dur or 30) }
 					threadCount += 1
 					tracked.tokens[tokenEntry] = true
 						if state.invalidatePickCache then state.invalidatePickCache() end
 
-					threads.list[threadCount] = task.delay(tokenData.Dur, function()
+					threads.list[threadCount] = task.delay((tokenData.Dur and tokenData.Dur > 0) and tokenData.Dur or 30, function()
 						if tracked then
 							tracked.tokens[tokenEntry] = nil
 						if state.invalidatePickCache then state.invalidatePickCache() end
 						end
 					end)
 				else
-					local tokenEntry = { Name = true, Position = tokenData.Pos, Rainbow = tokenData.Rainbow, Icon = tokenData.Icon, ExpiresAt = os.clock() + (tokenData.Dur or 0) }
+					local tokenEntry = { Name = true, Position = tokenData.Pos, Rainbow = tokenData.Rainbow, Icon = tokenData.Icon, ExpiresAt = os.clock() + ((tokenData.Dur and tokenData.Dur > 0) and tokenData.Dur or 30) }
 					threadCount += 1
 					tracked.tokenlink[tokenEntry] = true
 						if state.invalidatePickCache then state.invalidatePickCache() end
 
-					threads.list[threadCount] = task.delay(tokenData.Dur, function()
+					threads.list[threadCount] = task.delay((tokenData.Dur and tokenData.Dur > 0) and tokenData.Dur or 30, function()
 						if tracked then
 							tracked.tokenlink[tokenEntry] = nil
 						if state.invalidatePickCache then state.invalidatePickCache() end
@@ -53114,6 +53130,11 @@ end
 			end
 		end,
 	}
+
+	_G.AtlasHookRestore = function()
+		for k in pairs(tokenFilter.list) do pcall(function() restorefunction(k) end) end
+		table.clear(tokenFilter.list)
+	end
 
 	memoryMatch = {
 		blacklist = {},
@@ -54441,7 +54462,7 @@ end
 			uptime = 1
 		end
 
-		local number2 = localPlayer.CoreStats.Honey.Value - state.honeyatstart
+		local number2 = state.SessionHoney()
 		local number3 = number2 / uptime * 3600
 
 		local statsPayload = {
@@ -54724,11 +54745,11 @@ Content-Disposition: form-data; name="payload_json"
 		local now = os.time()
 		local start = v121.start
 		local sessionSeconds = now - (start or os.time())
-		local sessionHoney = value - state.honeyatstart
-		local improved = value - graph.honey_values["0"] > (state.honey_earned or 0)
+		local sessionHoney = state.SessionHoney()
+		local improved = sessionHoney > (state.honey_earned or 0)
 		local averageDelta = state.honey_average and sessionHoney / sessionSeconds * 3600 - state.honey_average or 0
 		local changeText = averageDelta == 0 and "(+0%)" or averageDelta > 0 and "(+" .. math.floor(averageDelta * 100 / math.abs(state.honey_average)) .. "%)" or "(" .. math.floor(averageDelta * 100 / math.abs(state.honey_average)) .. "%)"
-		state.honey_earned = value - graph.honey_values["0"]
+		state.honey_earned = sessionHoney
 		state.honey_average = sessionHoney / sessionSeconds * 3600
 		local planterList = {}
 
@@ -55124,7 +55145,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		local ok2, result2 = pcall(function()
 			local start = state.start
 			local elapsed = os.clock() - start
-			local sessionHoney = localPlayer.CoreStats.Honey.Value - state.honeyatstart
+			local sessionHoney = state.SessionHoney()
 
 			local payload = {
 				dapper_bear_shop = { items = {} },
@@ -56733,7 +56754,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 					for k in pairs(tracked.tokens) do
 						tokenIsCached = k.Name == true
-						icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+						icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 						if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 							tokenDistance = distanceTo(k.Position, true)
@@ -56750,7 +56771,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 									if buffTile then
 										timerStart = buffTile.TimerStart
 										timerDur = buffTile.TimerDur
-										buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+										buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 									end
 								end
 
@@ -57120,7 +57141,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 						for k in pairs(tracked.tokens) do
 							tokenIsCached = k.Name == true
-							icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+							icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 							if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 								tokenDistance = distanceTo(k.Position, true)
@@ -57137,7 +57158,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 										if buffTile then
 											timerStart = buffTile.TimerStart
 											timerDur = buffTile.TimerDur
-											buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+											buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 										end
 									end
 
@@ -57530,7 +57551,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 					for k in pairs(tracked.tokens) do
 						tokenIsCached = k.Name == true
-						icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+						icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 						if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 							tokenDistance = distanceTo(k.Position, true)
@@ -57547,7 +57568,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 									if buffTile then
 										timerStart = buffTile.TimerStart
 										timerDur = buffTile.TimerDur
-										buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+										buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 									end
 								end
 
@@ -58213,7 +58234,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 					for k in pairs(tracked.tokens) do
 						tokenIsCached = k.Name == true
-						icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+						icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 						if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 							tokenDistance = distanceTo(k.Position, true)
@@ -58230,7 +58251,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 									if buffTile then
 										timerStart = buffTile.TimerStart
 										timerDur = buffTile.TimerDur
-										buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+										buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 									end
 								end
 
@@ -58608,7 +58629,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 					for k in pairs(tracked.tokens) do
 						tokenIsCached = k.Name == true
-						icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+						icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 						if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 							tokenDistance = distanceTo(k.Position, true)
@@ -58625,7 +58646,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 									if buffTile then
 										timerStart = buffTile.TimerStart
 										timerDur = buffTile.TimerDur
-										buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+										buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 									end
 								end
 
@@ -58991,7 +59012,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 				for k in pairs(tracked.tokens) do
 					tokenIsCached = k.Name == true
-					icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+					icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 					if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 						tokenDistance = distanceTo(k.Position, true)
@@ -59008,7 +59029,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 								if buffTile then
 									timerStart = buffTile.TimerStart
 									timerDur = buffTile.TimerDur
-									buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+									buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 								end
 							end
 
@@ -59663,7 +59684,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 							for k in pairs(tracked.tokens) do
 								tokenIsCached = k.Name == true
-								icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+								icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 								if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 									tokenDistance = distanceTo(k.Position, true)
@@ -59680,7 +59701,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 											if buffTile then
 												timerStart = buffTile.TimerStart
 												timerDur = buffTile.TimerDur
-												buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+												buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 											end
 										end
 
@@ -60058,7 +60079,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 							for k in pairs(tracked.tokens) do
 								tokenIsCached = k.Name == true
-								icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+								icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 								if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 									tokenDistance = distanceTo(k.Position, true)
@@ -60075,7 +60096,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 											if buffTile then
 												timerStart = buffTile.TimerStart
 												timerDur = buffTile.TimerDur
-												buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+												buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 											end
 										end
 
@@ -60441,7 +60462,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 						for k in pairs(tracked.tokens) do
 							tokenIsCached = k.Name == true
-							icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+							icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 							if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 								tokenDistance = distanceTo(k.Position, true)
@@ -60458,7 +60479,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 										if buffTile then
 											timerStart = buffTile.TimerStart
 											timerDur = buffTile.TimerDur
-											buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+											buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 										end
 									end
 
@@ -61142,7 +61163,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 				for k in pairs(tracked.tokens) do
 					tokenIsCached = k.Name == true
-					icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+					icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 					if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 						tokenDistance = distanceTo(k.Position, true)
@@ -61159,7 +61180,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 								if buffTile then
 									timerStart = buffTile.TimerStart
 									timerDur = buffTile.TimerDur
-									buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+									buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 								end
 							end
 
@@ -61537,7 +61558,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 				for k in pairs(tracked.tokens) do
 					tokenIsCached = k.Name == true
-					icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+					icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 					if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 						tokenDistance = distanceTo(k.Position, true)
@@ -61554,7 +61575,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 								if buffTile then
 									timerStart = buffTile.TimerStart
 									timerDur = buffTile.TimerDur
-									buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+									buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 								end
 							end
 
@@ -61920,7 +61941,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			for k in pairs(tracked.tokens) do
 				tokenIsCached = k.Name == true
-				icon = tokenIsCached and k.Icon or k.FrontDecal.Texture
+				icon = tokenIsCached and k.Icon or (k:FindFirstChild("FrontDecal") and k.FrontDecal.Texture) or ""
 
 				if not (not opts.loot2 and not (not autofarm.ignorehoneytokens and not opts.loot or not (icon == "rbxassetid://1472135114" or icon == "rbxassetid://2028574353")) or not ((not opts.checkheight or math.abs(k.Position.Y - getRootPart().Position.Y) < 6) and not ((not opts.ignorefield or getFieldAt(k.Position)) and not (not opts.ignorefield and getFieldAt(k.Position) == currentField) or not (not opts.avoid or not isPathClear(k.Position, opts.avoid))))) then
 					tokenDistance = distanceTo(k.Position, true)
@@ -61937,7 +61958,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							if buffTile then
 								timerStart = buffTile.TimerStart
 								timerDur = buffTile.TimerDur
-								buffTimeLeft = (buffTile.TimerDur - (os.time() - timerStart)) / timerDur
+								buffTimeLeft = (buffTile.TimerDur - (workspace:GetServerTimeNow() - timerStart)) / timerDur
 							end
 						end
 
@@ -62854,20 +62875,49 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
                 tokenWalk.deadline = token.ExpiresAt
             end
             -- Check the swept path too, so a fast runner can pass a token between ticks.
-            local crossed = combat:SegmentDistance(point, tokenWalk.previous, root.Position) < 4
+            -- Pickup radius is tighter than 4 studs: passing at 3 studs used to
+            -- delete tracking (table tokens never re-track) without collecting.
+            local crossed = combat:SegmentDistance(point, tokenWalk.previous, root.Position) < 2.5
                 and math.abs(delta.Y) < 6
             tokenWalk.previous = root.Position
+            if distance < 4 and distance >= 1.8 and not crossed and now < tokenWalk.deadline then
+                tokenWalk.nearSince = tokenWalk.nearSince or now
+                if now - tokenWalk.nearSince < 0.45 then
+                    humanoid:MoveTo(point)
+                    return true
+                end
+            elseif distance >= 4 then
+                tokenWalk.nearSince = nil
+            end
             if distance < 4 or crossed or now >= tokenWalk.deadline or delta.Magnitude > 200 then
+                local reached = distance < 4 or crossed
+                local wasLink = tracked.tokenlink[token] ~= nil
                 tracked.tokenlink[token], tracked.tokens[token] = nil, nil
                 if state.invalidatePickCache then state.invalidatePickCache() end
                 tokenWalk = nil
                 nextMoveTime = nil
+                if not reached or typeof(token) == "Instance" then
+                    if not reached and (not state.tokenSkipLogAt or now - state.tokenSkipLogAt > 30) then
+                        state.tokenSkipLogAt = now
+                        logger.log("Token pickup: gave up walk (", delta.Magnitude > 200 and "too far" or "deadline", ") distance", math.floor(distance), "- token re-tracked in 5s if still in field")
+                    end
+                    local gen = state.atlasGen
+                    task.delay(reached and 1.2 or 5, function()
+                        if not tracked or state.atlasGen ~= gen then return end
+                        local alive = (type(token) == "table" and (not token.ExpiresAt or token.ExpiresAt > os.clock()))
+                            or (typeof(token) == "Instance" and token.Parent ~= nil)
+                        if alive then
+                            if wasLink then tracked.tokenlink[token] = true else tracked.tokens[token] = true end
+                            if state.invalidatePickCache then state.invalidatePickCache() end
+                        end
+                    end)
+                end
                 return false
             end
             local goal = point
             local options = combat.activeOptions or {}
             -- Walk through the pickup instead of braking at its center.
-            if currentField and getFieldAt(point) == currentField and distance > 0 then
+            if currentField and getFieldAt(point) == currentField and distance > 8 then
                 local ahead = point + Vector3.new(delta.X, 0, delta.Z).Unit * 4
                 local mobs = options.rbc and combat:Mobs(currentField, root.Position) or {}
                 if combat:Safe(ahead, root.Position, currentField, mobs, nil, options) then goal = ahead end
@@ -62901,6 +62951,25 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 		end
 		function moveArbiter:Release(owner)
 			if self.owner == owner then self.owner = nil self.since = 0 end
+		end
+		state.stickBugInfo = function()
+			local sg = localPlayer.PlayerGui:FindFirstChild("ScreenGui")
+			local ci = sg and sg:FindFirstChild("ChallengeInfo")
+			local info = ci and ci:FindFirstChild("SBChallengeInfo")
+			return info, info ~= nil and info.Visible and info.Position.X.Scale < 0.9
+		end
+		state.stickBugBlocking = function()
+			local _, active = state.stickBugInfo()
+			if active then
+				if not state.stickBugActive then logger.log("Stick Bug: challenge active - staying to fight, quest/farm paused") end
+				state.stickBugActive = true
+				state.stickBugSeenAt = os.clock()
+			elseif state.stickBugActive and os.clock() - (state.stickBugSeenAt or state.stickBugAcceptedAt or 0) > 15 then
+				state.stickBugActive = false
+				if state.stickBugRestoreMovement then cfg.vars.movement = state.stickBugRestoreMovement state.stickBugRestoreMovement = nil logger.log("Stick Bug: challenge ended - movement restored to", cfg.vars.movement) end
+				if state.moveArbiter then state.moveArbiter:Release("combat") end
+			end
+			return state.stickBugActive == true
 		end
 
 		-- pickTarget wrapper: urgent expiring token + 0.1s result
@@ -63039,6 +63108,46 @@ if targetObject and targetObject.Position then for _tb in pairs(tracked.tunnelbe
 			if kind == nil or lowKind[kind] or (kind == "Token" and not isPriorityToken(object)) then
 				local urgentKind, urgent = urgentCandidate(opts, now)
 				if urgent and urgent ~= object then return urgentKind, urgent end
+			end
+			if (kind == nil or lowKind[kind]) and tracked and currentField and not opts.loot and not opts.combo and not opts.ignorefield then
+				local rootPart = getRootPart()
+				if rootPart then
+					local bestToken, bestDist = nil, nil
+					local function considerFallback(token)
+						local ok, pos = pcall(function() return token.Position end)
+						if not ok or not pos then return end
+						if type(token) == "table" and token.ExpiresAt and token.ExpiresAt <= now then return end
+						if typeof(token) == "Instance" and not token.Parent then return end
+						local iconId = tokenIconId(token)
+						if cfg.autofarm.ignorehoneytokens and (iconId == "1472135114" or iconId == "2028574353") then return end
+						if opts.range and opts.origin and (opts.origin - pos).Magnitude >= opts.range then return end
+						if opts.checkheight and math.abs(pos.Y - rootPart.Position.Y) >= 6 then return end
+						if getFieldAt(pos) ~= currentField then return end
+						if opts.avoid and isPathClear(pos, opts.avoid) then return end
+						local d = Vector3.new(pos.X - rootPart.Position.X, 0, pos.Z - rootPart.Position.Z).Magnitude
+						if not bestDist or d < bestDist then bestToken, bestDist = token, d end
+					end
+					for token in pairs(tracked.tokens) do considerFallback(token) end
+					for token in pairs(tracked.tokenlink) do considerFallback(token) end
+					if bestToken then
+						if not state.tokenFallbackLogAt or now - state.tokenFallbackLogAt > 30 then
+							state.tokenFallbackLogAt = now
+							logger.log("Token pickup: fallback nearest in-field token distance", math.floor(bestDist), "field =", tostring(currentFieldName), "rawKind =", tostring(kind), "farmballoons2 =", tostring(cfg.autofarm.farmballoons2), "farmmarks =", tostring(cfg.autofarm.farmmarks), "- overlap/priority gates skipped it")
+						end
+						return "Token", bestToken
+					end
+				end
+			end
+			if kind == nil and tracked and not opts.loot and not opts.rbc then
+				if not state.tokenDiagAt or now - state.tokenDiagAt > 30 then
+					local tokenCount, linkCount, inField = 0, 0, 0
+					for t in pairs(tracked.tokens) do tokenCount += 1 if t.Position and currentField and getFieldAt(t.Position) == currentField then inField += 1 end end
+					for t in pairs(tracked.tokenlink) do linkCount += 1 end
+					if tokenCount + linkCount > 0 then
+						state.tokenDiagAt = now
+						logger.log("Token pickup: pickTarget nil while tracked tokens =", tokenCount, "links =", linkCount, "in current field =", inField, "field =", tostring(currentFieldName), "Hide Tokens =", tostring(cfg.antilag and cfg.antilag.tokens), "- tokens outside field/priority/overlap gates are skipped")
+					end
+				end
 			end
 			return kind, object
 		end
@@ -64709,8 +64818,23 @@ end
 
 		farmStep = function(options)
 			if state.atlasGen ~= _G.AtlasGeneration then return end
+			if not state.tokenRescanAt or os.clock() - state.tokenRescanAt > 2 then
+				state.tokenRescanAt = os.clock()
+				local folder = workspace:FindFirstChild("Collectibles")
+				if folder and tracked then
+					for _, n in ipairs(folder:GetChildren()) do
+						if not tracked.tokens[n] and not tracked.tokenlink[n] then
+							local decal = n:FindFirstChild("FrontDecal")
+							if decal then
+								if decal.Texture == "rbxassetid://1629547638" then tracked.tokenlink[n] = true else tracked.tokens[n] = true end
+								if state.invalidatePickCache then state.invalidatePickCache() end
+							end
+						end
+					end
+				end
+			end
 			if state.moveArbiter then
-				local owner = (state.roboRepair and state.roboRepair:IsActive() and "robo") or (options.rbc and "combat") or "farming"
+				local owner = (state.roboRepair and state.roboRepair:IsActive() and "robo") or (state.stickBugActive and "combat") or (options.rbc and "combat") or "farming"
 				if not state.moveArbiter:Claim(owner) then return end
 			end
 			if state.tunnelFighting then return end
@@ -65686,7 +65810,7 @@ end
 											local questTask = quest.Tasks[k]
 											local entry = {}
 
-											if not (questTask.Type ~= "Collect Tokens" or not string.find(questTask.Tag, "Planter")) then
+											if not (questTask.Type ~= "Collect Tokens" or not string.find(tostring(questTask.Tag or ""), "Planter", 1, true)) then
 												entry.Type = "Planter Tokens"
 											elseif questTask.Type ~= "Collect Items" or questTask.Source ~= "Planter" then
 												if questTask.Type == "Collect Nectar" then
@@ -65942,7 +66066,7 @@ end
 												local questTask = quest.Tasks[k]
 												local entry = {}
 
-												if not (questTask.Type ~= "Collect Tokens" or not string.find(questTask.Tag, "Planter")) then
+												if not (questTask.Type ~= "Collect Tokens" or not string.find(tostring(questTask.Tag or ""), "Planter", 1, true)) then
 													entry.Type = "Planter Tokens"
 												elseif questTask.Type ~= "Collect Items" or questTask.Source ~= "Planter" then
 													if questTask.Type == "Collect Nectar" then
@@ -68406,9 +68530,11 @@ end
 			local bagFillPercent = localPlayer.CoreStats.Pollen.Value / localPlayer.CoreStats.Capacity.Value * 100
 
 			if cfg.convert.waitBeforeConverting then
-				if not state.lastfullbag and cfg.convert.convertHoneyAt <= bagFillPercent then
+				local fullAt = math.min(cfg.convert.convertHoneyAt, 95)
+
+				if not state.lastfullbag and fullAt <= bagFillPercent then
 					state.lastfullbag = os.clock()
-				elseif bagFillPercent < cfg.convert.convertHoneyAt then
+				elseif bagFillPercent < fullAt then
 					state.lastfullbag = nil
 				end
 			end
@@ -69995,7 +70121,7 @@ do
 						end
 
 						reportStatus(3)
-						logger.log("Doing Stick Bug Challenge")
+						state.stickBugActive = true state.stickBugAcceptedAt = os.clock() logger.log("Doing Stick Bug Challenge")
 						local stickBug = workspace.NPCs["Stick Bug"]
 						goTo(stickBug.Platform.Position, "Stick Bug")
 						local npc = localPlayer.PlayerGui.ScreenGui.NPC
@@ -70110,7 +70236,7 @@ do
 							if not v122 then
 								local now2 = os.clock()
 
-								while (not sbChallengeInfo.Visible or sbChallengeInfo.Position.X.Scale > 0.9) and os.clock() - now2 < 4 do
+								while (not sbChallengeInfo.Visible or sbChallengeInfo.Position.X.Scale > 0.9) and os.clock() - now2 < 10 do
 									RunService.Heartbeat:Wait()
 								end
 
@@ -70126,6 +70252,14 @@ do
 			local targetValue = sbChallengeInfo.TargetValue
 			local label = findMatch(availableFields, targetValue.Text, true)
 			if not label then
+				for k in pairs(tracked.stickbug) do
+					local hrp = k:FindFirstChild("HumanoidRootPart")
+					local f = hrp and getFieldAt(hrp.Position)
+					if f and availableFields[f.Name] then label = f.Name break end
+				end
+			end
+			if not label then
+				if not state.stickBugBlockLogAt or os.clock() - state.stickBugBlockLogAt > 30 then state.stickBugBlockLogAt = os.clock() logger.log("Stick Bug: challenge active but field not recognised:", tostring(targetValue.Text), "- staying and retrying") end
 				return
 			end
 
@@ -70145,7 +70279,17 @@ do
 			end
 
 			if not humanoidRootPart then
-				error("return", 0)
+				local waitStart = os.clock()
+				while not humanoidRootPart and os.clock() - waitStart < 5 do
+					RunService.Heartbeat:Wait()
+					for k in pairs(tracked.stickbug) do
+						if k:FindFirstChild("HumanoidRootPart") and string.find(k.Name, "Stick Bug", 1, true) then humanoidRootPart = k.HumanoidRootPart break end
+					end
+				end
+			end
+			if not humanoidRootPart then
+				if not state.stickBugBlockLogAt or os.clock() - state.stickBugBlockLogAt > 30 then state.stickBugBlockLogAt = os.clock() logger.log("Stick Bug: challenge active but mob not tracked yet - staying and retrying") end
+				return
 			end
 
 			if not (not cfg.combat.demonmask or not cfg.combat.dmwhitelist or not cfg.combat.dmwhitelist["Stick Bug"]) then
@@ -71377,8 +71521,12 @@ do
 			local combat = cfg.combat
 			local bees = state.bees
 
-			if not (not cfg.stickbug.enabled or cfg.vars.movement ~= "Tween") and not (state.roboRepair and state.roboRepair:IsActive()) then
+			local sbActive = false
+			if state.stickBugInfo then local _, a = state.stickBugInfo() sbActive = a end
+			if sbActive and cfg.vars.movement ~= "Tween" and not state.stickBugRestoreMovement then state.stickBugRestoreMovement = cfg.vars.movement cfg.vars.movement = "Tween" logger.log("Stick Bug: forcing Tween during challenge (was", state.stickBugRestoreMovement, ")") end
+			if (cfg.stickbug.enabled or sbActive) and not (state.roboRepair and state.roboRepair:IsActive()) then
 				stickBugChallenge()
+				if state.stickBugBlocking and state.stickBugBlocking() then return end
 			end
 
 			if (combat.killkingbeetle or (state.roboRepair and state.roboRepair.forceKing)) and not (state.roboRepair and state.roboRepair:IsActive() and not state.roboRepair.forceKing) and (not combat.babylove or buffs.BabyLove) then
@@ -72960,7 +73108,11 @@ do
 			if not cfg.autoquest.xmasonly then
 				return true
 			end
-			if string.find(label, "Bee Bear") or string.find(label, "Gummy Bear") then
+			if string.find(label, "Bee Bear", 1, true) or string.find(label, "Gummy Bear", 1, true)
+				or label == "Mother Bear" or label == "Brown Bear" or label == "Black Bear" or label == "Science Bear" then
+				return true
+			end
+			if type(cfg.autoquest.claim2) == "table" and cfg.autoquest.claim2[label] then
 				return true
 			end
 			local now = os.clock()
@@ -72995,6 +73147,10 @@ do
 		end
 
 		local function v132(label)
+			if cfg.autoquest.xmasonly and not xmasClaimCache.npcs[label] then
+				local lastClaim = state.xmasClaimAt and state.xmasClaimAt[label]
+				if lastClaim and os.clock() - lastClaim < 45 then return end
+			end
 			local v134 = 0
 			local dialog = gameGui.Dialog
 			local OnettWithStickers, imageLabel
@@ -73008,11 +73164,11 @@ do
 			end
 
 			if imageLabel.ImageTransparency == 0 or not (label ~= "Polar Bear" or gameApi:Cache({ "NPCs", label })) then
-				logger.log("Auto Quest: Claiming", label)
+				state.xmasClaimAt = state.xmasClaimAt or {} state.xmasClaimAt[label] = os.clock() logger.log("Auto Quest: Claiming", label)
 				local exitTo = nil
 
 				while true do
-					if not (v134 < ((cfg.autoquest.xmasonly and not string.find(label, "Bee Bear") and not string.find(label, "Gummy Bear") and not (state.roboRepair and state.roboRepair:IsActive())) and 1 or 3)) or not (imageLabel.ImageTransparency == 0 or not (label ~= "Polar Bear" or gameApi:Cache({ "NPCs", label }))) then
+					if not (v134 < 3) or not (imageLabel.ImageTransparency == 0 or not (label ~= "Polar Bear" or gameApi:Cache({ "NPCs", label }))) then
 						exitTo = 1
 						break
 					else
@@ -75251,7 +75407,7 @@ do
 												v140.Type = "Farm"
 											elseif not (v139.Type ~= "Collect Goo" or not autoquest.goo or (bluePreSSA and (npc == "Onett" or npc == "Spirit Bear" or npc == "Science Bear" or npc == "Dapper Bear"))) then
 												v140.Type = "Goo"
-											elseif not (v139.Type ~= "Defeat Monsters" or not autoquest.ants or not (not not (state.bees >= 15) and string.find(v139.MonsterType, "Ant"))) then
+											elseif not (v139.Type ~= "Defeat Monsters" or not autoquest.ants or not (not not (state.bees >= 15) and string.find(tostring(v139.MonsterType or ""), "Ant", 1, true))) then
 												v140.Type = "Ant"
 											elseif not (v139.Type ~= "Defeat Monsters" or not autoquest.mobs) then
 												v140.Type = "Mob"
@@ -75259,13 +75415,15 @@ do
 												v140.Type = "Duped"
 											elseif not (v139.Type ~= "Collect Tokens" or not autoquest.ragetokens or v139.Tag ~= "Rage") then
 												v140.Type = "Rage"
-											elseif not (v139.Type ~= "Match Pairs" or not autoquest.memorymatch) then
+											elseif v139.Type == "Collect Tokens" then
+												v140.Type = "Farm"
+										elseif not (v139.Type ~= "Match Pairs" or not autoquest.memorymatch) then
 												v140.Type = "Match"
-											elseif not (not string.find(v139.Type, "Puffshrooms") or not autoquest.puffshrooms) then
+											elseif not (not string.find(tostring(v139.Type or ""), "Puffshrooms", 1, true) or not autoquest.puffshrooms) then
 												v140.Type = "Puffshrooms"
 											elseif not (v139.Type ~= "Donate To Wind Shrine" or not autoquest.windshrine or state.bees ~= 35) then
 												v140.Type = "Donate"
-											elseif not (v139.Type ~= "Use Toy" or not autoquest.toys or not string.find(v139.Toy, "Field Booster") and not string.find(v139.Toy, "Portal")) then
+											elseif not (v139.Type ~= "Use Toy" or not autoquest.toys or not string.find(tostring(v139.Toy or ""), "Field Booster", 1, true) and not string.find(v139.Toy, "Portal")) then
 												v140.Type = "Toy"
 											elseif not (v139.Type ~= "Share Jelly Beans" or not autoquest.sharebeans) then
 												v140.Type = "Share"
@@ -75283,6 +75441,10 @@ do
 												v140.Type = "Items"
 											end
 
+											if not v140.Type and v136.Theme == "Xmas" then
+												state.xmasSkipped = state.xmasSkipped or {}
+												state.xmasSkipped[tostring(v139.Type) .. " (" .. tostring(npc) .. ")"] = true
+											end
 											if v140.Type then
 												local description = v139.Description
 
@@ -75310,6 +75472,10 @@ do
 																v140.Type = "Tool"
 																v140.Tool = v139.Tag
 																table.insert(data2, v140)
+															else
+																v140.Type2 = "Field"
+																v140.Field = (cfg.autofarm.field1 and availableFields[cfg.autofarm.field1] and cfg.autofarm.field1) or "Sunflower Field"
+																table.insert(data, v140)
 															end
 														else
 															v140.Type2 = "Color"
@@ -75333,10 +75499,8 @@ do
 													elseif not v139.Tag[4] then
 														local match = findMatch(questData.petaltypes, v140.Description)
 
-														if match then
-															v140.Color = match
-															table.insert(data, v140)
-														end
+															v140.Color = match or "Any Bloom"
+														table.insert(data, v140)
 													else
 														v140.Field = v139.Tag[4]
 														table.insert(data, v140)
@@ -75351,6 +75515,14 @@ do
 					end
 
 					if autoquest.xmasonly then data, data2 = state.xmasFilterEntries(data, data2) end
+					if autoquest.xmasonly and #data == 0 and #data2 == 0 then
+						if not state.xmasDiagAt or os.clock() - state.xmasDiagAt > 30 then
+							state.xmasDiagAt = os.clock()
+							local skipped = {}
+							for k in pairs(state.xmasSkipped or {}) do table.insert(skipped, k) end
+							logger.log("Xmas Quests Only: no workable Xmas task found - waiting for Auto Claim to accept/turn in; skipped task types:", #skipped > 0 and table.concat(skipped, ", ") or "none (no active Xmas quest yet)")
+						end
+					end
 					questData.time = os.clock()
 					questData.data = data
 					questData.data2 = data2
@@ -76628,7 +76800,7 @@ do
 							end
 							local fieldName = nil
 							local ipairs_ = ipairs
-							local v136 = questData.petalfields[string.gsub(v134.Color, " Bloom", "")] or {}
+							local v136 = (v134.Color ~= "Any Bloom" and questData.petalfields[string.gsub(v134.Color, " Bloom", "")]) or { cfg.autofarm.field1, "Dandelion Field" }
 
 							for _, v137 in ipairs_(v136) do
 								if not (not availableFields[v137] or not ((v137 ~= "Stump Field" or mobCooldown(monsterSpawners.StumpSnail)) and (v137 ~= "Coconut Field" or mobCooldown(monsterSpawners.CoconutCrab)) and (v137 ~= "Mountain Top Field" or not tracked.mondo))) then
@@ -81688,12 +81860,73 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
   end
   return steps>0
  end
+ function p:EarlyGiftedStep(cells,data)
+  local bees=#cells
+  if bees<25 or bees>=45 then return false end
+  local target,honeyGate
+  if bees>=40 then target,honeyGate=15,3e9
+  elseif bees>=35 then target,honeyGate=10,2e9
+  else target,honeyGate=5,1e9 end
+  local gifted,normal=self:Counts(cells)
+  local giftedCount=0
+  for _,v in pairs(gifted) do giftedCount+=v end
+  local honey=localPlayer.CoreStats.Honey.Value
+  local function logMilestone(reason)
+   local key=bees.."/"..giftedCount.."/"..target.."/"..reason
+   if self._earlyGiftedLogKey==key and os.clock()<(self._earlyGiftedLogAt or 0)+30 then return end
+   self._earlyGiftedLogKey=key;self._earlyGiftedLogAt=os.clock()
+   logger.log("Early Gifted milestone: bees =",bees,"gifted =",giftedCount,"/",target,"honey =",formatNumber(honey),"/",formatNumber(honeyGate),"-",reason)
+  end
+  if giftedCount>=target then
+   logMilestone("milestone reached")
+   return false
+  end
+  if state.motherBearPriority then
+   self:Status("Early Gifted: Mother Bear priority first ("..giftedCount.."/"..target.." Gifted)")
+   logMilestone("Mother Bear priority, not rolling")
+   return false
+  end
+  if honey<honeyGate then
+   self:Status("Early Gifted: Need "..formatNumber(honeyGate).." Honey ("..formatNumber(honey).."/"..formatNumber(honeyGate)..") for "..target.." Gifted ("..giftedCount.."/"..target.."); farming first")
+   logMilestone("saving honey, not rolling")
+   return false
+  end
+  local cheap={}
+  for i=1,19 do cheap[self.rollableBelowLeg[i]]=true end
+  local cell
+  for _,c in ipairs(cells) do
+   if cheap[c.bee.Type] and not self:Gifted(c.bee) and (normal[c.bee.Type] or 0)>1 then cell=c;break end
+  end
+  if not cell then
+   for _,c in ipairs(cells) do
+    if cheap[c.bee.Type] and not self:Gifted(c.bee) then cell=c;break end
+   end
+  end
+  if not cell then
+   self:Status("Early Gifted: no ungifted Rare/Epic cell to roll ("..giftedCount.."/"..target..")")
+   logMilestone("no cheap rolling cell")
+   return false
+  end
+  self:Status("Early Gifted: Rolling "..cell.id.." ("..cell.bee.Type..") for "..target.." Gifted ("..giftedCount.."/"..target..")")
+  logMilestone("rolling cheap Rare/Epic cell "..cell.id.." "..cell.bee.Type)
+  self.hiveWork=true
+  self:FastRollBatch(cell,function(newBee)
+   return self:Gifted(newBee)
+  end,500,150,{
+   rollToGifted=true,rollToLegendary=false,rollToMythic=false,rollToMutation=false,honeyGate=honeyGate,
+   continueFn=function() return cfg.progression.autoplaybook and cfg.progression.targetbuild=="Blue" and cfg.progression.pbhive end,
+   maxBatches=5,maxRJs=2000,
+  })
+  self.nextAction=os.clock()+0.15
+  return true
+ end
  function p:RunBlueHiveStep(cells,data)
   local eggs=data.Eggs or {}
   local function continueBlue()
    return cfg.progression.autoplaybook and cfg.progression.targetbuild=="Blue" and cfg.progression.pbhive
   end
   if self:BlueStarTreatStep(cells,eggs) then self.hiveWork=true;self.nextAction=os.clock()+0.2;return true end
+  if self:EarlyGiftedStep(cells,data) then return true end
   if #cells<45 then return false end
   local honey=localPlayer.CoreStats.Honey.Value
   local missing28,hasBasic,giftedMythics,gifted,normal=self:CountBelowLegGifted(cells)
@@ -81854,7 +82087,12 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
  end
  function p:MotherBearFeedStep(cells)
   if not cfg.autoquest.motherbear or state.stop then state.motherBearPriority=false return false end
-  if state.bees < 35 then state.motherBearPriority=false return false end
+  if state.bees < 40 then
+   state.motherBearPriority=false
+   if not self._motherGateLogged then self._motherGateLogged=true logger.log("Mother Bear priority: off below 40 bees (bees =",state.bees,") - quest runs normally, no honey lock") end
+   return false
+  end
+  self._motherGateLogged=false
   local data=gameApi:Cache() or {}
   local active=data.Quests and data.Quests.Active or {}
   local motherSet={}
@@ -82034,7 +82272,7 @@ if cfg.autofarm.autodig and controls["Auto Dig"] and not threads:Get("autodig") 
    end
    local observed=0;for _ in pairs(self.account.gifted) do observed+=1 end
    local ssaGiftedGoal=c.ssa and observed<40 and not self:SSAReady()
-   if ssaGiftedGoal or c.prefercolor and self:NeedsColor(cells) then
+   if (ssaGiftedGoal or c.prefercolor and self:NeedsColor(cells)) and not (c.autoplaybook and c.targetbuild=="Blue" and c.pbhive and #cells<45) then
     local cell=self:Replacement(cells)
     if not cell then
      self:Status("No unprotected surplus bee to replace")
@@ -82320,7 +82558,7 @@ do
  function pb:Evaluate(force)
   if self._evaluating then return end
   if not force and os.clock() < (self.nextEval or 0) then return end
-  if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-27 11:00") end
+  if not self._buildLogged then self._buildLogged=true logger.log("Atlas build 2026-12-29 16:25") end
   self._evaluating = true
   local evalDone = false
   local okEval, errEval = pcall(function()
@@ -83459,7 +83697,11 @@ end
 					local viciousFighting = state.viciousHop and state.viciousHop:IsActive() and state.viciousHop.fighting
 					if viciousFighting or (not (state.sproutHop and state.sproutHop:IsActive()) and not (state.viciousHop and state.viciousHop:IsActive())) then
 						v127()
-						v134()
+						if state.stickBugBlocking and state.stickBugBlocking() then
+							if not state.stickBugBlockLogAt or os.clock() - state.stickBugBlockLogAt > 30 then state.stickBugBlockLogAt = os.clock() logger.log("Stick Bug: quest/farm paused until challenge ends") end
+						else
+							v134()
+						end
 					end
 				end)
 
@@ -83779,7 +84021,7 @@ end
 
 	local function refreshHomeStats()
 		local n = os.clock() - state.start
-		local P = localPlayer.CoreStats.Honey.Value - state.honeyatstart
+		local P = state.SessionHoney()
 		local H = P / math.max(0.001, n) * 3600
 		uptimeLabel.Text = ui.Tr("Uptime: ") .. formatTime(n)
 		serverUptimeLabel.Text = ui.Tr("Server Uptime: ") .. formatTime(workspace.ServerTime.Value)
@@ -85031,6 +85273,10 @@ which bees and get all 3 targets if
 					controls["Xmas Quests Only"] = questSettingsFolder.AddSwitch("Xmas Quests Only", function(n)
 						if n then
 							cfg.autoquest.xmas = true
+							cfg.autoquest.enabled = true
+							if type(cfg.autoquest.claim2) ~= "table" then cfg.autoquest.claim2 = {} end
+							for _, npcName in ipairs({ "Mother Bear", "Brown Bear", "Black Bear", "Science Bear", "Bee Bear", "Gummy Bear" }) do cfg.autoquest.claim2[npcName] = true end
+							if controls["Auto Quest"] and controls["Auto Quest"].Set then controls["Auto Quest"].Set(true) end
 							cfg.autoquest.beebear = true
 							cfg.autoquest.gummybear = true
 							if controls["Do Xmas Quests"] and controls["Do Xmas Quests"].Set then
@@ -87627,7 +87873,15 @@ Are you sure you want to enable it?]])
 						local n, p = pcall(function()
 							local u = require(ReplicatedStorage.CollectiblesAnimator)
 
+							if isfunctionhooked(u.Spawn) and _G.AtlasTokenHookGen ~= state.atlasGen then
+								logger.log("Hide Tokens: stale hook from previous execute found - restoring and re-hooking token tracking")
+								pcall(function() restorefunction(u.Spawn) end)
+								pcall(function() restorefunction(u.AnimateCollect) end)
+								pcall(function() restorefunction(u.Destroy) end)
+								pcall(function() restorefunction(u.Update) end)
+							end
 							if not isfunctionhooked(u.Spawn) then
+								_G.AtlasTokenHookGen = state.atlasGen
 								local P
 
 								P = hookfunction(u.Spawn, function(...)
